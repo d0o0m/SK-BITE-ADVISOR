@@ -1347,109 +1347,145 @@
   <!-- ===== TACKLE ===== -->
   <div class="panel" id="panel-tackle" style="display:none;">
 
+    <!-- TARGETING COACH HERO -->
     <div class="today-tackle" id="todayTackle">
       <div class="tab-hero-label">Live Conditions Advisor</div>
       <div class="tab-hero-title">🎯 Targeting Coach</div>
       <div class="tab-hero-sub" style="margin-bottom:14px;">Recommendations update with live conditions · Based on solunar theory, barometric science &amp; Saskatchewan fishing consensus</div>
       <div class="tc-grid" id="tcGrid">
-        <div class="tc-item">
-          <div class="tc-item-label">Target Depth</div>
-          <div class="tc-item-value" id="tcDepth">—</div>
-          <div class="tc-item-reason" id="tcDepthReason">Calculating...</div>
+        <div class="tc-item"><div class="tc-item-label">Target Depth</div><div class="tc-item-value" id="tcDepth">—</div><div class="tc-item-reason" id="tcDepthReason">Calculating...</div></div>
+        <div class="tc-item"><div class="tc-item-label">Structure</div><div class="tc-item-value" id="tcStructure">—</div><div class="tc-item-reason" id="tcStructureReason">Calculating...</div></div>
+        <div class="tc-item"><div class="tc-item-label">Bathymetry</div><div class="tc-item-value" id="tcBathy">—</div><div class="tc-item-reason" id="tcBathyReason">Calculating...</div></div>
+        <div class="tc-item"><div class="tc-item-label">Bottom</div><div class="tc-item-value" id="tcBottom">—</div><div class="tc-item-reason" id="tcBottomReason">Calculating...</div></div>
+        <div class="tc-item tc-item-full"><div class="tc-item-label">Colour Rationale</div><div class="tc-item-value" id="tcColour">—</div><div class="tc-item-reason" id="tcColourReason">Calculating...</div></div>
+      </div>
+    </div>
+
+    <!-- LURE SELECTOR — collapsed -->
+    <div class="catches-section-header" style="margin-top:4px;">🎣 Lure Selector</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <button onclick="toggleLureSelector()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;align-items:center;text-align:left;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Lure Selector: <span id="lureSelectorLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+      </button>
+      <div id="lureSelectorBody" style="display:none;padding:16px;">
+        <div class="select-row">
+          <label>Target Species</label>
+          <select id="lureSpecies" onchange="selectedSpecies=this.value">
+            <option value="Walleye">Walleye</option>
+            <option value="Northern Pike">Northern Pike</option>
+            <option value="Yellow Perch">Yellow Perch</option>
+            <option value="Lake Trout">Lake Trout</option>
+            <option value="Lake Whitefish">Lake Whitefish</option>
+            <option value="Burbot">Burbot</option>
+            <option value="Arctic Grayling">Arctic Grayling</option>
+            <option value="Brook Trout">Brook Trout</option>
+            <option value="Brown Trout">Brown Trout</option>
+            <option value="Rainbow Trout">Rainbow Trout</option>
+            <option value="Sauger">Sauger</option>
+            <option value="Splake">Splake</option>
+            <option value="Lake Sturgeon">Lake Sturgeon</option>
+            <option value="Channel Catfish">Channel Catfish</option>
+            <option value="Cutthroat Trout">Cutthroat Trout</option>
+            <option value="Tiger Trout">Tiger Trout</option>
+            <option value="Largemouth Bass">Largemouth Bass</option>
+            <option value="Common Carp">Common Carp</option>
+          </select>
         </div>
-        <div class="tc-item">
-          <div class="tc-item-label">Structure</div>
-          <div class="tc-item-value" id="tcStructure">—</div>
-          <div class="tc-item-reason" id="tcStructureReason">Calculating...</div>
+        <div class="select-row">
+          <label>Water Type</label>
+          <select id="waterType">
+            <option value="open">Open Water</option>
+            <option value="ice">Ice / Hard Water</option>
+          </select>
         </div>
-        <div class="tc-item">
-          <div class="tc-item-label">Bathymetry</div>
-          <div class="tc-item-value" id="tcBathy">—</div>
-          <div class="tc-item-reason" id="tcBathyReason">Calculating...</div>
+        <div class="select-row">
+          <label>Fishing Location</label>
+          <select id="fishingLocation">
+            <option value="boat">Boat</option>
+            <option value="bank">Bank</option>
+            <option value="kayak">Kayak</option>
+            <option value="dock">Dock / Tight Quarters</option>
+            <option value="icehut">Ice Hut / Permanent</option>
+          </select>
         </div>
-        <div class="tc-item">
-          <div class="tc-item-label">Bottom</div>
-          <div class="tc-item-value" id="tcBottom">—</div>
-          <div class="tc-item-reason" id="tcBottomReason">Calculating...</div>
+        <div class="select-row">
+          <label>Depth: <span id="depthVal">15</span> ft</label>
+          <input type="range" id="depthRange" min="2" max="60" value="15" oninput="document.getElementById('depthVal').textContent=this.value">
         </div>
-        <div class="tc-item tc-item-full">
-          <div class="tc-item-label">Colour Rationale</div>
-          <div class="tc-item-value" id="tcColour">—</div>
-          <div class="tc-item-reason" id="tcColourReason">Calculating...</div>
+        <div class="select-row">
+          <label>Water Clarity</label>
+          <select id="clarity">
+            <option value="clear">Clear / High Visibility</option>
+            <option value="stained">Slightly Stained</option>
+            <option value="murky">Murky / Low Visibility</option>
+          </select>
+        </div>
+        <div class="select-row">
+          <label>Structure / Location</label>
+          <select id="structure">
+            <option value="weed">Weed Edge / Vegetation</option>
+            <option value="rock">Rocky Shoal / Point</option>
+            <option value="deepflat">Deep Flat / Basin</option>
+            <option value="drop">Drop-off / Break</option>
+            <option value="mid">Mid-water / Open</option>
+          </select>
+        </div>
+        <div class="select-row">
+          <label>Water Temp: <span id="waterTempVal">10</span>°C</label>
+          <input type="range" id="waterTempRange" min="0" max="28" value="10" oninput="document.getElementById('waterTempVal').textContent=this.value">
+        </div>
+        <div class="select-row">
+          <label>Light Conditions</label>
+          <select id="lightCond">
+            <option value="bright">Bright Sun / Clear Sky</option>
+            <option value="overcast">Overcast / Cloudy</option>
+            <option value="low">Low Light (dawn, dusk, night)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="getLureRec()">🎯 Get Recommendations</button>
+        <div id="lureRecOutput"></div>
+      </div>
+    </div>
+
+    <!-- ROD & SETUP GUIDE — collapsed -->
+    <div class="catches-section-header" style="margin-top:14px;">🎣 Rod &amp; Setup Guide</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <button onclick="toggleRodGuide()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;align-items:center;text-align:left;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Rod &amp; Setup Guide: <span id="rodGuideLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+      </button>
+      <div id="rodGuideBody" style="display:none;">
+        <div style="padding:12px 16px 4px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Rod Power</div>
+          <div id="rodPowerCards"></div>
+        </div>
+        <div style="padding:12px 16px 4px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Rod Action</div>
+          <div id="rodActionCards"></div>
+        </div>
+        <div style="padding:12px 16px 4px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">SK Species Quick Reference</div>
+          <div id="rodSpeciesCards"></div>
+        </div>
+        <div style="padding:12px 16px 8px;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Fishing Environment</div>
+          <div id="rodEnvCards"></div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">🎣 Lure Selector</div>
-
-      <div class="select-row">
-        <label>Target Species</label>
-        <div class="species-chips" id="speciesChips">
-          <div class="chip active" data-species="Walleye">🐟 Walleye</div>
-          <div class="chip" data-species="Northern Pike">🐊 N. Pike</div>
-          <div class="chip" data-species="Yellow Perch">🟡 Perch</div>
-          <div class="chip" data-species="Lake Trout">🧊 L. Trout</div>
-          <div class="chip" data-species="Whitefish">⬜ Whitefish</div>
-          <div class="chip" data-species="Burbot">🍌 Burbot</div>
-        </div>
+    <!-- LURE REFERENCE — collapsed -->
+    <div class="catches-section-header" style="margin-top:14px;">📚 Lure Reference</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <button onclick="toggleLureRef()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;align-items:center;text-align:left;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Lure Reference: <span id="lureRefLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+      </button>
+      <div id="lureRefBody" style="display:none;padding:14px 16px 8px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Tap any lure to search photos on Google Images</div>
+        <div id="lureRefList"></div>
       </div>
-
-      <div class="select-row" style="margin-top:12px;">
-        <label>Water Condition</label>
-        <select id="waterType">
-          <option value="open">Open Water</option>
-          <option value="ice">Ice / Hard Water</option>
-        </select>
-      </div>
-
-      <div class="select-row">
-        <label>Depth: <span id="depthVal">15</span> ft</label>
-        <input type="range" id="depthRange" min="2" max="60" value="15" oninput="document.getElementById('depthVal').textContent=this.value">
-      </div>
-
-      <div class="select-row">
-        <label>Water Clarity</label>
-        <select id="clarity">
-          <option value="clear">Clear / High Visibility</option>
-          <option value="stained">Slightly Stained</option>
-          <option value="murky">Murky / Low Visibility</option>
-        </select>
-      </div>
-
-      <div class="select-row">
-        <label>Structure / Location</label>
-        <select id="structure">
-          <option value="weed">Weed Edge / Vegetation</option>
-          <option value="rock">Rocky Shoal / Point</option>
-          <option value="deepflat">Deep Flat / Basin</option>
-          <option value="drop">Drop-off / Break</option>
-          <option value="mid">Mid-water / Open</option>
-        </select>
-      </div>
-
-      <div class="select-row">
-        <label>Water Temp: <span id="waterTempVal">10</span>°C</label>
-        <input type="range" id="waterTempRange" min="0" max="28" value="10" oninput="document.getElementById('waterTempVal').textContent=this.value">
-      </div>
-
-      <div class="select-row">
-        <label>Light Conditions</label>
-        <select id="lightCond">
-          <option value="bright">Bright Sun / Clear Sky</option>
-          <option value="overcast">Overcast / Cloudy</option>
-          <option value="low">Low Light (dawn, dusk, night)</option>
-        </select>
-      </div>
-
-      <button class="btn-primary" onclick="getLureRec()">🎯 Get Recommendations</button>
-
-      <div id="lureRecOutput"></div>
     </div>
 
-    <div class="section-divider">Lure Reference</div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;padding:0 2px;">Tap any lure to search photos on Google Images</div>
-    <div id="lureRefList"></div>
+    <div style="height:16px;"></div>
 
   </div>
 
@@ -3345,6 +3381,8 @@ function getLureSpecificAdvice(lureName) {
 }
 
 function getLureRec() {
+  const lureSpeciesSel = document.getElementById('lureSpecies');
+  if (lureSpeciesSel) selectedSpecies = lureSpeciesSel.value;
   const species   = selectedSpecies;
   const waterType = document.getElementById('waterType').value;
   const depth     = parseInt(document.getElementById('depthRange').value);
@@ -3526,7 +3564,25 @@ function getLureRec() {
       <div class="rec-tip" style="margin-top:8px;">${tempNote}</div>
     </div>`;
 
-  document.getElementById('lureRecOutput').innerHTML = output;
+  // Rod & Setup Recommendation
+  const fishingLocation = document.getElementById('fishingLocation')?.value || 'boat';
+  const rodRec = getRodRecommendation(species, waterType, depth, fishingLocation);
+  let rodHtml = '';
+  if (rodRec) {
+    rodHtml = `
+      <div style="margin-top:14px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">🎣 Rod &amp; Setup Recommendation</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px;">
+          <div><span style="color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Power </span><strong>${rodRec.power}</strong></div>
+          <div><span style="color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Action </span><strong>${rodRec.action}</strong></div>
+          <div><span style="color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Line </span>${rodRec.line}</div>
+          <div><span style="color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Setup </span>${rodRec.setup}</div>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);padding-top:6px;border-top:1px solid var(--border);">${rodRec.locationNote}${rodRec.depthNote} ${rodRec.tip}</div>
+      </div>`;
+  }
+
+  document.getElementById('lureRecOutput').innerHTML = output + rodHtml;
 }
 
 // ===================== LURE REFERENCE LIST =====================
@@ -4451,6 +4507,362 @@ function toggleMA() {
   body.style.display = isOpen ? 'none' : 'block';
   if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
 }
+
+// ===================== TACKLE TAB TOGGLES =====================
+function toggleLureSelector() {
+  const body = document.getElementById('lureSelectorBody');
+  const lbl  = document.getElementById('lureSelectorLabel');
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if (lbl) lbl.textContent = open ? 'Click to view' : 'Click to hide';
+}
+
+function toggleRodGuide() {
+  const body = document.getElementById('rodGuideBody');
+  const lbl  = document.getElementById('rodGuideLabel');
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if (lbl) lbl.textContent = open ? 'Click to view' : 'Click to hide';
+  if (!open) renderRodGuide();
+}
+
+function toggleLureRef() {
+  const body = document.getElementById('lureRefBody');
+  const lbl  = document.getElementById('lureRefLabel');
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if (lbl) lbl.textContent = open ? 'Click to view' : 'Click to hide';
+}
+
+// ===================== ROD & SETUP DATA =====================
+const rodPowerData = [
+  { power: 'Ultra Light', line: 'Up to 4 lb', lureWt: '1/64-1/16 oz', skSpecies: 'Yellow Perch, Whitefish (small)', uses: 'Hook & bobber, tiny jigs, micro spinners' },
+  { power: 'Light', line: '4-8 lb', lureWt: '1/32-1/8 oz', skSpecies: 'Yellow Perch, Arctic Grayling, small Trout', uses: 'Bobber rigs, small spinners, light jigs' },
+  { power: 'Medium Light', line: '6-12 lb', lureWt: '1/8-1/2 oz', skSpecies: 'Walleye, Perch, Trout, Sauger, Whitefish', uses: 'Jigs, soft plastics, light jigging rapalas' },
+  { power: 'Medium', line: '4-12 lb', lureWt: '1/8-3/8 oz', skSpecies: 'Walleye, Bass, Trout, Catfish (small)', uses: 'Crankbaits, spinnerbaits, finesse techniques' },
+  { power: 'Medium Heavy', line: '8-14 lb', lureWt: '3/16-1/2 oz', skSpecies: 'Northern Pike, Bass, large Walleye, Carp', uses: 'Jigs, Texas rigs, spinnerbaits, topwater' },
+  { power: 'Heavy', line: '15-25 lb', lureWt: 'Up to 1.5 oz', skSpecies: 'Pike, Lake Sturgeon, large Catfish', uses: 'Swimbaits, bottom rigs, deep structure, trolling' },
+  { power: 'Extra Heavy', line: '25 lb+', lureWt: '1.5 oz+', skSpecies: 'Lake Sturgeon, Trophy Pike', uses: 'Heavy bottom rigs, oversized baits, bank casting' },
+];
+
+const rodActionData = [
+  { action: 'Slow', bend: 'Nearly whole rod', best: 'Panfish, treble hook lures', notes: 'Acts as shock absorber - great for light-biting perch and whitefish. Fish often self-hook.' },
+  { action: 'Moderate', bend: 'Top half', best: 'Crankbaits, topwater, spinners', notes: 'Better casting distance. Forgives mistakes on hooksets. Good all-around open water action.' },
+  { action: 'Fast', bend: 'Top third', best: 'Walleye jigging, Pike, Trout', notes: 'Most versatile SK action. Great sensitivity for detecting subtle walleye bites. Single hooks.' },
+  { action: 'Extra Fast', bend: 'Tip only', best: 'Jigging, Catfish, Sturgeon, Bass', notes: 'Maximum sensitivity and hookset speed. Requires experience to avoid pulling hooks on light-biters.' },
+];
+
+const skSpeciesRodData = {
+  'Walleye':         { power: 'Medium Light - Medium', action: 'Fast - Extra Fast', line: '6-10 lb fluorocarbon', setup: 'Spinning', tip: 'Walleye are very line-shy. Light fluoro improves bite detection and reduces visibility.' },
+  'Northern Pike':   { power: 'Medium Heavy - Heavy', action: 'Fast', line: '15-20 lb braid + wire leader', setup: 'Spinning or Baitcaster', tip: 'Wire leader essential - pike will bite through mono. Fast action for quick hooksets.' },
+  'Yellow Perch':    { power: 'Ultra Light - Light', action: 'Slow - Moderate', line: '2-6 lb mono or fluoro', setup: 'Ultralight spinning', tip: 'Go as light as possible. Perch have small mouths - tiny hooks and light line dramatically improve catch rates.' },
+  'Lake Trout':      { power: 'Medium - Medium Heavy', action: 'Fast', line: '10-15 lb braid or mono', setup: 'Spinning or Baitcaster', tip: 'Aggressive rip-jigging needs fast action with backbone. Lakers hit hard - medium heavy for deep water.' },
+  'Lake Whitefish':  { power: 'Ultra Light - Light', action: 'Slow', line: '2-4 lb mono', setup: 'Ultralight spinning', tip: 'Extremely light touch required. Whitefish inhale bait - slow action absorbs the strike.' },
+  'Burbot':          { power: 'Medium - Medium Heavy', action: 'Fast', line: '10-15 lb mono or braid', setup: 'Spinning', tip: 'Bottom feeders - need backbone for bite detection through ice or deep water. Scent over action.' },
+  'Arctic Grayling': { power: 'Light - Medium Light', action: 'Fast', line: '4-6 lb fluoro', setup: 'Light spinning', tip: 'Found in clear northern rivers. Light fluoro essential. Small spinners and spoons.' },
+  'Brook Trout':     { power: 'Light - Medium Light', action: 'Fast', line: '4-8 lb fluoro', setup: 'Light spinning', tip: 'Light line essential - brook trout in clear SK lakes spook easily. Fast for spinner and spoon work.' },
+  'Brown Trout':     { power: 'Medium Light - Medium', action: 'Fast', line: '6-10 lb fluoro', setup: 'Spinning', tip: 'Larger and more wary than brook trout. Step up slightly in power for Diefenbaker fish.' },
+  'Rainbow Trout':   { power: 'Medium Light - Medium', action: 'Fast', line: '6-10 lb fluoro', setup: 'Spinning', tip: 'Diefenbaker rainbows run big - medium power minimum. Fast action for aggressive hooksets.' },
+  'Sauger':          { power: 'Medium Light - Medium', action: 'Fast - Extra Fast', line: '6-10 lb fluoro', setup: 'Spinning', tip: 'Near-identical to walleye setup. River current requires slightly heavier jig heads.' },
+  'Splake':          { power: 'Medium Light - Medium', action: 'Fast', line: '6-10 lb mono or fluoro', setup: 'Spinning', tip: 'Hybrid trout behaviour - aggressive but cautious. Medium light for clear lakes.' },
+  'Lake Sturgeon':   { power: 'Heavy - Extra Heavy', action: 'Fast', line: '30-50 lb braid', setup: 'Heavy casting or conventional', tip: 'Saskatchewan River sturgeon are massive. Heavy braid, large circle hooks, slip sinker rig. Patience game.' },
+  'Channel Catfish': { power: 'Medium - Medium Heavy', action: 'Fast', line: '15-20 lb mono', setup: 'Spinning or Baitcaster', tip: 'Bottom rig with slip sinker. Medium/fast is the universal catfish setup. Match hook size to target.' },
+  'Cutthroat Trout': { power: 'Light - Medium Light', action: 'Fast', line: '4-8 lb fluoro', setup: 'Light spinning', tip: 'Found in clear mountain-fed SK lakes. Light fluoro essential. Small spoons and inline spinners.' },
+  'Tiger Trout':     { power: 'Light - Medium Light', action: 'Fast', line: '4-8 lb fluoro', setup: 'Light spinning', tip: 'Aggressive hybrid. Fast action for reaction strikes on spinners and small rapalas.' },
+  'Largemouth Bass': { power: 'Medium - Medium Heavy', action: 'Moderate - Fast', line: '10-17 lb mono or braid', setup: 'Spinning or Baitcaster', tip: 'Boundary Reservoir bass. Moderate for crankbaits, fast for jigs and soft plastics.' },
+  'Common Carp':     { power: 'Medium Light - Medium Heavy', action: 'Fast', line: '10-17 lb mono', setup: 'Spinning', tip: 'Gentle presentation critical - carp spook easily. Hair rig or slip sinker. Step up for large SK carp.' },
+};
+
+const fishingEnvData = [
+  { env: 'Boat', icon: 'boat', rec: 'Medium power, standard length (6-8ft)', notes: 'Most versatile platform. Match rod to species. Longer rods for trolling, shorter for vertical jigging.' },
+  { env: 'Bank', icon: 'bank', rec: 'Medium-Heavy, longer rod (7-9ft)', notes: 'Extra length helps cast farther from shore. Moderate action helps manage line slack on long casts.' },
+  { env: 'Kayak', icon: 'kayak', rec: 'Medium, shorter rod (6-7ft)', notes: 'Shorter rods reduce tangles and improve control in tight quarters. Medium power is the best all-around kayak choice.' },
+  { env: 'Dock / Tight Quarters', icon: 'dock', rec: 'Medium Light, Fast action', notes: 'Need backbone to direct lures into tight windows and skip under docks. Short to medium length.' },
+  { env: 'Ice', icon: 'ice', rec: 'Short ice rod (24-36"), Ultra Light-Medium', notes: 'Dedicated ice rods are much shorter. Ultra Light to Medium depending on species. Fast or Extra Fast for bite detection.' },
+  { env: 'Rocky Bottom', icon: 'rock', rec: 'Medium-Heavy, abrasion-resistant line', notes: 'Line gets abraded on rocks. Step up line weight. Medium or heavier for bottom contact.' },
+  { env: 'Heavy Weeds / Cover', icon: 'weeds', rec: 'Medium Heavy-Heavy, braid', notes: 'Heavy braid punches through weeds. Need backbone to pull fish out of vegetation.' },
+  { env: 'Deep Structure / Basin', icon: 'deep', rec: 'Medium-Heavy, Extra Fast action', notes: 'Extra fast maximises sensitivity at depth. Heavier jig heads needed. Braid with fluoro leader.' },
+];
+
+const envIconMap = { boat: '⛵', bank: '🏞', kayak: '🛶', dock: '🚧', ice: '🧊', rock: '🪨', weeds: '🌿', deep: '🌊' };
+
+// ===================== ROD GUIDE RENDER =====================
+function renderRodGuide() {
+  const card = function(bg, content) {
+    return '<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-bottom:8px;">' + content + '</div>';
+  };
+
+  const powerEl = document.getElementById('rodPowerCards');
+  if (powerEl && !powerEl.innerHTML) {
+    powerEl.innerHTML = rodPowerData.map(r => card('', `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:var(--water-deep);">${r.power}</span>
+        <span style="font-size:11px;color:var(--text-muted);">${r.lureWt}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;margin-bottom:5px;">
+        <div><span style="color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Line </span>${r.line}</div>
+        <div><span style="color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Species </span>${r.skSpecies}</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);">${r.uses}</div>`)).join('');
+  }
+
+  const actionEl = document.getElementById('rodActionCards');
+  if (actionEl && !actionEl.innerHTML) {
+    actionEl.innerHTML = rodActionData.map(r => card('', `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:var(--water-deep);">${r.action}</span>
+        <span style="font-size:11px;color:var(--text-muted);">Bend: ${r.bend}</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${r.best}</div>
+      <div style="font-size:11px;color:var(--text-secondary);">${r.notes}</div>`)).join('');
+  }
+
+  const speciesEl = document.getElementById('rodSpeciesCards');
+  if (speciesEl && !speciesEl.innerHTML) {
+    speciesEl.innerHTML = Object.entries(skSpeciesRodData).map(([sp, d]) => card('', `
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--water-deep);margin-bottom:5px;">${sp}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;margin-bottom:5px;">
+        <div><span style="color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Power </span>${d.power}</div>
+        <div><span style="color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Action </span>${d.action}</div>
+        <div><span style="color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Line </span>${d.line}</div>
+        <div><span style="color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Setup </span>${d.setup}</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);border-top:1px solid var(--border);padding-top:5px;">${d.tip}</div>`)).join('');
+  }
+
+  const envEl = document.getElementById('rodEnvCards');
+  if (envEl && !envEl.innerHTML) {
+    envEl.innerHTML = fishingEnvData.map(e => `
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;">
+        <span style="font-size:22px;flex-shrink:0;">${envIconMap[e.icon] || '🎣'}</span>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--water-deep);margin-bottom:2px;">${e.env}</div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${e.rec}</div>
+          <div style="font-size:11px;color:var(--text-secondary);">${e.notes}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ===================== ROD RECOMMENDATION =====================
+function getRodRecommendation(species, waterType, depth, fishingLocation) {
+  const d = skSpeciesRodData[species];
+  if (!d) return null;
+
+  let locationNote = '';
+  if (fishingLocation === 'bank') locationNote = 'Bank fishing - longer rod (7-9ft) helps casting distance.';
+  else if (fishingLocation === 'kayak') locationNote = 'Kayak - keep rod under 7ft for control in tight quarters.';
+  else if (fishingLocation === 'dock') locationNote = 'Dock fishing - shorter fast-action rod for skipping into tight spaces.';
+  else if (fishingLocation === 'icehut') locationNote = 'Ice hut - use a short dedicated ice rod (24-36") for this species.';
+  else locationNote = 'Boat - standard length works well. Match to technique.';
+
+  const depthNote = depth > 30 ? ' Extra Fast action maximises bite detection at depth.'
+    : depth < 8 ? ' Moderate action helps on shallow presentations.' : '';
+
+  return { power: d.power, action: d.action, line: d.line, setup: d.setup, tip: d.tip, locationNote, depthNote };
+}
+
+// ===================== EXTENDED LURE DATABASE =====================
+const lureDatabaseExtended = {
+  'Arctic Grayling': {
+    open: {
+      weed:     { clear: ['Small Inline Spinner #0-1', 'Small Spoon 1/8oz', 'Floating Rapala #5'], murky: ['Chartreuse Spinner', 'Bright Small Spoon'] },
+      rock:     { clear: ['Small Inline Spinner #0-1', 'Small Spoon 1/8oz', 'Jigging Rapala #3'], murky: ['Chartreuse Spinner', 'Glow Small Spoon'] },
+      deepflat: { clear: ['Small Spoon 1/8oz', 'Jigging Rapala #3', 'Small Inline Spinner'], murky: ['Chartreuse Spoon', 'Bright Spinner'] },
+      drop:     { clear: ['Small Inline Spinner #0-1', 'Jigging Rapala #3', 'Small Spoon'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      mid:      { clear: ['Small Inline Spinner #0-1', 'Small Spoon 1/8oz', 'Jigging Rapala #3'], murky: ['Chartreuse Spinner', 'Bright Small Spoon'] }
+    },
+    ice: {
+      weed:     { clear: ['Tiny Jig 1/32oz + Twister', 'Small Teardrop', 'Micro Spoon'], murky: ['Glow Micro Jig', 'Glow Teardrop'] },
+      rock:     { clear: ['Tiny Jig 1/32oz + Twister', 'Swedish Pimple #1', 'Small Teardrop'], murky: ['Glow Micro Jig', 'Glow Teardrop'] },
+      deepflat: { clear: ['Small Teardrop', 'Deadstick + Dead Minnow', 'Micro Spoon'], murky: ['Glow Teardrop', 'Glow Deadstick'] },
+      drop:     { clear: ['Tiny Jig 1/32oz + Twister', 'Small Teardrop', 'Micro Spoon'], murky: ['Glow Micro Jig', 'Glow Teardrop'] },
+      mid:      { clear: ['Small Teardrop', 'Micro Spoon', 'Tiny Jig 1/32oz'], murky: ['Glow Teardrop', 'Glow Micro Spoon'] }
+    }
+  },
+  'Brook Trout': {
+    open: {
+      weed:     { clear: ['Small Inline Spinner #1', 'Small Spoon 1/8oz', 'Floating Rapala #5'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      rock:     { clear: ['Small Inline Spinner #1', 'Jigging Rapala #3', 'Small Spoon'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      deepflat: { clear: ['Small Spoon 1/8oz', 'Jigging Rapala #3', 'Trolling Spoon (small)'], murky: ['Chartreuse Spoon', 'Glow Spoon'] },
+      drop:     { clear: ['Small Inline Spinner #1', 'Small Spoon', 'Jigging Rapala #3'], murky: ['Bright Spinner', 'Chartreuse Spoon'] },
+      mid:      { clear: ['Small Inline Spinner #1', 'Trolling Spoon (small)', 'Floating Rapala #5'], murky: ['Bright Spinner', 'Chartreuse Spoon'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #3', 'Swedish Pimple #1', 'Deadstick + Dead Minnow'], murky: ['Glow Jigging Rapala #3', 'Glow Swedish Pimple'] },
+      rock:     { clear: ['Swedish Pimple #1', 'Jigging Rapala #3', 'Small Blade Bait'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #3'] },
+      deepflat: { clear: ['Deadstick + Dead Minnow', 'Jigging Rapala #3', 'Balanced Jig'], murky: ['Glow Deadstick', 'Glow Jigging Rapala #3'] },
+      drop:     { clear: ['Jigging Rapala #3', 'Small Blade Bait', 'Swedish Pimple #1'], murky: ['Glow Jigging Rapala #3', 'Glow Blade Bait'] },
+      mid:      { clear: ['Jigging Rapala #3', 'Balanced Jig', 'Swedish Pimple #1'], murky: ['Glow Jigging Rapala #3', 'Glow Balanced Jig'] }
+    }
+  },
+  'Brown Trout': {
+    open: {
+      weed:     { clear: ['Floating Rapala #7-9', 'Inline Spinner #2', 'Jig + Paddle Tail'], murky: ['Chartreuse Spinner', 'Lipless Crankbait'] },
+      rock:     { clear: ['Jigging Rapala #5', 'Spoon 1/4oz', 'Inline Spinner #2'], murky: ['Chartreuse Spoon', 'Bright Spinner'] },
+      deepflat: { clear: ['Trolling Spoon', 'Jigging Rapala #5', 'Spoon 1/4oz'], murky: ['Chartreuse Spoon', 'Glow Spoon'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Spoon 1/4oz', 'Inline Spinner #2'], murky: ['Bright Spoon', 'Chartreuse Spinner'] },
+      mid:      { clear: ['Trolling Spoon', 'Floating Rapala #7-9', 'Inline Spinner #2'], murky: ['Chartreuse Spoon', 'Lipless Crankbait'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #5', 'Swedish Pimple #3', 'Deadstick + Dead Minnow'], murky: ['Glow Jigging Rapala #5', 'Glow Swedish Pimple'] },
+      rock:     { clear: ['Swedish Pimple #3', 'Jigging Rapala #5', 'Blade Bait 1/4oz'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #5'] },
+      deepflat: { clear: ['Deadstick + Dead Minnow', 'Jigging Rapala #5', 'Balanced Jig'], murky: ['Glow Deadstick', 'Glow Jigging Rapala #5'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Blade Bait 1/4oz', 'Swedish Pimple #3'], murky: ['Glow Jigging Rapala #5', 'Glow Blade Bait'] },
+      mid:      { clear: ['Balanced Jig', 'Jigging Rapala #5', 'Swedish Pimple #3'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5'] }
+    }
+  },
+  'Rainbow Trout': {
+    open: {
+      weed:     { clear: ['Floating Rapala #7-9', 'Inline Spinner #2-3', 'Spoon 1/4oz'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      rock:     { clear: ['Jigging Rapala #5-7', 'Spoon 1/4oz', 'Inline Spinner #3'], murky: ['Chartreuse Spoon', 'Bright Spinner'] },
+      deepflat: { clear: ['Trolling Spoon', 'Jigging Rapala #5-7', 'Spoon 1/4oz'], murky: ['Chartreuse Spoon', 'Glow Spoon'] },
+      drop:     { clear: ['Jigging Rapala #5-7', 'Spoon 1/4oz', 'Inline Spinner #3'], murky: ['Bright Spoon', 'Chartreuse Spinner'] },
+      mid:      { clear: ['Trolling Spoon', 'Floating Rapala #7-9', 'Inline Spinner #3'], murky: ['Chartreuse Spoon', 'Bright Spinner'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #5', 'Swedish Pimple #3', 'Deadstick + Dead Minnow'], murky: ['Glow Jigging Rapala #5', 'Glow Swedish Pimple'] },
+      rock:     { clear: ['Swedish Pimple #3', 'Jigging Rapala #5', 'Blade Bait 1/4oz'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #5'] },
+      deepflat: { clear: ['Deadstick + Dead Minnow', 'Jigging Rapala #7', 'Balanced Jig'], murky: ['Glow Deadstick', 'Glow Jigging Rapala #7'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Blade Bait 1/4oz', 'Swedish Pimple #3'], murky: ['Glow Jigging Rapala #5', 'Glow Blade Bait'] },
+      mid:      { clear: ['Balanced Jig', 'Jigging Rapala #5', 'Swedish Pimple #3'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5'] }
+    }
+  },
+  'Sauger': {
+    open: {
+      weed:     { clear: ['Floating Rapala #7-9', 'Jig + Twister Tail', 'Weedless Soft Plastic'], murky: ['Blade Bait', 'Lipless Crankbait', 'Chartreuse Jig'] },
+      rock:     { clear: ['Jigging Rapala #5', 'Tube Jig 3"', 'Blade Bait 1/4oz'], murky: ['Blade Bait', 'Marabou Jig', 'Lipless Crankbait'] },
+      deepflat: { clear: ['Jigging Spoon 1/2oz', 'Bottom Bouncer + Spinner Harness', 'Jig + Paddle Tail'], murky: ['Heavy Jig + Curly Tail', 'Lipless Crankbait', 'Marabou Jig'] },
+      drop:     { clear: ['Jig + Paddle Tail', 'Jigging Rapala #7', 'Blade Bait 1/4oz'], murky: ['Blade Bait', 'Marabou Jig', 'Jigging Rapala #7'] },
+      mid:      { clear: ['Shad Rap #7-8', 'Jigging Rapala #7', 'Lipless Crankbait'], murky: ['Lipless Crankbait', 'Blade Bait', 'Marabou Jig'] }
+    },
+    ice: {
+      weed:     { clear: ['Tungsten Jig 1/8oz + Dead Minnow Head', 'Deadstick + Dead Fathead', 'Jigging Rapala #5'], murky: ['Glow Jig', 'Glow Deadstick', 'Glow Jigging Rapala #5'] },
+      rock:     { clear: ['Swedish Pimple #3', 'Blade Bait 1/4oz', 'Jigging Rapala #5'], murky: ['Glow Swedish Pimple', 'Glow Blade Bait', 'Glow Jigging Rapala #5'] },
+      deepflat: { clear: ['Deadstick + Dead Fathead', 'Jigging Spoon 1/2oz', 'Jigging Rapala #7'], murky: ['Glow Deadstick', 'Glow Jigging Spoon', 'Glow Jigging Rapala #7'] },
+      drop:     { clear: ['Jigging Spoon 1/2oz', 'Blade Bait 1/4oz', 'Jigging Rapala #5'], murky: ['Glow Spoon', 'Glow Blade Bait', 'Glow Jigging Rapala #5'] },
+      mid:      { clear: ['Balanced Jig', 'Jigging Rapala #5', 'Deadstick + Dead Fathead'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5', 'Glow Deadstick'] }
+    }
+  },
+  'Splake': {
+    open: {
+      weed:     { clear: ['Inline Spinner #2', 'Small Spoon 1/4oz', 'Jigging Rapala #5'], murky: ['Chartreuse Spinner', 'Glow Spoon'] },
+      rock:     { clear: ['Jigging Rapala #5', 'Spoon 1/4oz', 'Tube Jig 3"'], murky: ['Glow Spoon', 'Chartreuse Spinner'] },
+      deepflat: { clear: ['Trolling Spoon', 'Jigging Rapala #5', 'Spoon 1/4oz'], murky: ['Glow Spoon', 'Chartreuse Spoon'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Spoon 1/4oz', 'Inline Spinner #2'], murky: ['Glow Spoon', 'Chartreuse Spinner'] },
+      mid:      { clear: ['Trolling Spoon', 'Jigging Rapala #5', 'Inline Spinner #2'], murky: ['Glow Spoon', 'Chartreuse Spinner'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #5', 'Swedish Pimple #3', 'Deadstick + Dead Minnow'], murky: ['Glow Jigging Rapala #5', 'Glow Swedish Pimple'] },
+      rock:     { clear: ['Swedish Pimple #3', 'Jigging Rapala #5', 'Blade Bait 1/4oz'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #5'] },
+      deepflat: { clear: ['Large Balanced Jig', 'Jigging Rapala #7', 'Deadstick + Dead Minnow'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #7'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Blade Bait 1/4oz', 'Swedish Pimple #3'], murky: ['Glow Jigging Rapala #5', 'Glow Blade Bait'] },
+      mid:      { clear: ['Large Balanced Jig', 'Jigging Rapala #5', 'Swedish Pimple #3'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5'] }
+    }
+  },
+  'Lake Sturgeon': {
+    open: {
+      weed:     { clear: ['Slip Sinker Rig + Dead Sucker', 'Bottom Bouncer + Octopus Hook', 'Heavy Jig + Dead Bait'], murky: ['Slip Sinker Rig + Dead Sucker', 'Glow Heavy Jig + Dead Bait'] },
+      rock:     { clear: ['Slip Sinker Rig + Dead Sucker', 'Egg Sinker Rig + Goldeye Fillet', 'Heavy Jig + Dead Bait'], murky: ['Slip Sinker Rig + Dead Sucker', 'Egg Sinker Rig + Goldeye Fillet'] },
+      deepflat: { clear: ['Slip Sinker Rig + Dead Sucker', 'Egg Sinker Rig + Cut Bait', 'Three-Way Rig + Sucker'], murky: ['Slip Sinker Rig + Dead Sucker', 'Three-Way Rig + Sucker'] },
+      drop:     { clear: ['Slip Sinker Rig + Dead Sucker', 'Three-Way Rig + Sucker', 'Egg Sinker Rig + Goldeye'], murky: ['Slip Sinker Rig + Dead Sucker', 'Three-Way Rig + Sucker'] },
+      mid:      { clear: ['Slip Sinker Rig + Dead Sucker', 'Egg Sinker Rig + Cut Bait', 'Three-Way Rig + Sucker'], murky: ['Slip Sinker Rig + Dead Sucker', 'Egg Sinker Rig + Cut Bait'] }
+    },
+    ice: {
+      weed:     { clear: ['Tip-up + Dead Sucker', 'Heavy Jig + Dead Sucker Piece', 'Deadstick + Dead Sucker'], murky: ['Tip-up + Dead Sucker', 'Heavy Jig + Dead Sucker'] },
+      rock:     { clear: ['Tip-up + Dead Sucker', 'Heavy Jig 1/2oz + Dead Bait', 'Three-Way Rig + Sucker'], murky: ['Tip-up + Dead Sucker', 'Heavy Jig + Dead Bait'] },
+      deepflat: { clear: ['Tip-up + Dead Sucker', 'Three-Way Rig + Sucker', 'Slip Sinker Rig + Dead Bait'], murky: ['Tip-up + Dead Sucker', 'Three-Way Rig + Sucker'] },
+      drop:     { clear: ['Tip-up + Dead Sucker', 'Heavy Jig 1/2oz + Dead Bait', 'Three-Way Rig + Sucker'], murky: ['Tip-up + Dead Sucker', 'Heavy Jig + Dead Bait'] },
+      mid:      { clear: ['Tip-up + Dead Sucker', 'Three-Way Rig + Sucker', 'Deadstick + Dead Sucker'], murky: ['Tip-up + Dead Sucker', 'Three-Way Rig + Sucker'] }
+    }
+  },
+  'Channel Catfish': {
+    open: {
+      weed:     { clear: ['Slip Sinker Rig + Cut Goldeye', 'Egg Sinker + Octopus Hook + Cut Bait', 'Slip Bobber + Stink Bait'], murky: ['Slip Sinker Rig + Cut Goldeye', 'Egg Sinker + Cut Bait'] },
+      rock:     { clear: ['Slip Sinker Rig + Cut Goldeye', 'Three-Way Rig + Cut Bait', 'Egg Sinker + Cut Sucker'], murky: ['Slip Sinker Rig + Cut Goldeye', 'Three-Way Rig + Cut Bait'] },
+      deepflat: { clear: ['Slip Sinker Rig + Cut Goldeye', 'Three-Way Rig + Cut Bait', 'Egg Sinker + Cut Sucker'], murky: ['Slip Sinker Rig + Cut Goldeye', 'Three-Way Rig + Cut Bait'] },
+      drop:     { clear: ['Slip Sinker Rig + Cut Goldeye', 'Egg Sinker + Cut Sucker', 'Three-Way Rig + Cut Bait'], murky: ['Slip Sinker Rig + Cut Goldeye', 'Three-Way Rig + Cut Bait'] },
+      mid:      { clear: ['Slip Bobber + Stink Bait', 'Slip Sinker Rig + Cut Goldeye', 'Egg Sinker + Cut Sucker'], murky: ['Slip Sinker Rig + Cut Goldeye', 'Slip Bobber + Stink Bait'] }
+    },
+    ice: {
+      weed:     { clear: ['Tip-up + Cut Goldeye', 'Heavy Jig + Cut Bait', 'Deadstick + Cut Sucker'], murky: ['Tip-up + Cut Goldeye', 'Glow Jig + Cut Bait'] },
+      rock:     { clear: ['Tip-up + Cut Goldeye', 'Heavy Jig 1/2oz + Cut Bait', 'Deadstick + Cut Sucker'], murky: ['Tip-up + Cut Goldeye', 'Heavy Jig + Cut Bait'] },
+      deepflat: { clear: ['Tip-up + Cut Goldeye', 'Deadstick + Cut Sucker', 'Heavy Jig + Cut Bait'], murky: ['Tip-up + Cut Goldeye', 'Deadstick + Cut Bait'] },
+      drop:     { clear: ['Tip-up + Cut Goldeye', 'Heavy Jig 1/2oz + Cut Bait', 'Deadstick + Cut Sucker'], murky: ['Tip-up + Cut Goldeye', 'Glow Jig + Cut Bait'] },
+      mid:      { clear: ['Tip-up + Cut Goldeye', 'Deadstick + Cut Sucker', 'Heavy Jig + Cut Bait'], murky: ['Tip-up + Cut Goldeye', 'Deadstick + Cut Bait'] }
+    }
+  },
+  'Cutthroat Trout': {
+    open: {
+      weed:     { clear: ['Small Inline Spinner #1', 'Small Spoon 1/8oz', 'Floating Rapala #5'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      rock:     { clear: ['Small Inline Spinner #1', 'Small Spoon 1/8oz', 'Jigging Rapala #3'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      deepflat: { clear: ['Small Spoon 1/8oz', 'Trolling Spoon (small)', 'Jigging Rapala #3'], murky: ['Chartreuse Spoon', 'Glow Spoon'] },
+      drop:     { clear: ['Small Inline Spinner #1', 'Small Spoon 1/8oz', 'Jigging Rapala #3'], murky: ['Bright Spinner', 'Chartreuse Spoon'] },
+      mid:      { clear: ['Small Inline Spinner #1', 'Trolling Spoon (small)', 'Floating Rapala #5'], murky: ['Chartreuse Spinner', 'Bright Spoon'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #3', 'Swedish Pimple #1', 'Deadstick + Dead Minnow'], murky: ['Glow Jigging Rapala #3', 'Glow Swedish Pimple'] },
+      rock:     { clear: ['Swedish Pimple #1', 'Jigging Rapala #3', 'Tiny Jigging Spoon'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #3'] },
+      deepflat: { clear: ['Deadstick + Dead Minnow', 'Balanced Jig', 'Jigging Rapala #3'], murky: ['Glow Deadstick', 'Glow Balanced Jig'] },
+      drop:     { clear: ['Jigging Rapala #3', 'Tiny Jigging Spoon', 'Swedish Pimple #1'], murky: ['Glow Jigging Rapala #3', 'Glow Jigging Spoon'] },
+      mid:      { clear: ['Balanced Jig', 'Jigging Rapala #3', 'Swedish Pimple #1'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #3'] }
+    }
+  },
+  'Tiger Trout': {
+    open: {
+      weed:     { clear: ['Inline Spinner #2', 'Small Spoon 1/4oz', 'Floating Rapala #5-7'], murky: ['Chartreuse Spinner', 'Bright Spoon'] },
+      rock:     { clear: ['Jigging Rapala #5', 'Spoon 1/4oz', 'Inline Spinner #2'], murky: ['Chartreuse Spoon', 'Bright Spinner'] },
+      deepflat: { clear: ['Trolling Spoon', 'Jigging Rapala #5', 'Spoon 1/4oz'], murky: ['Chartreuse Spoon', 'Glow Spoon'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Spoon 1/4oz', 'Inline Spinner #2'], murky: ['Bright Spoon', 'Chartreuse Spinner'] },
+      mid:      { clear: ['Trolling Spoon', 'Floating Rapala #7-9', 'Inline Spinner #2'], murky: ['Chartreuse Spoon', 'Bright Spinner'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #5', 'Swedish Pimple #3', 'Deadstick + Dead Minnow'], murky: ['Glow Jigging Rapala #5', 'Glow Swedish Pimple'] },
+      rock:     { clear: ['Swedish Pimple #3', 'Jigging Rapala #5', 'Blade Bait 1/4oz'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #5'] },
+      deepflat: { clear: ['Balanced Jig', 'Jigging Rapala #5', 'Deadstick + Dead Minnow'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Blade Bait 1/4oz', 'Swedish Pimple #3'], murky: ['Glow Jigging Rapala #5', 'Glow Blade Bait'] },
+      mid:      { clear: ['Balanced Jig', 'Jigging Rapala #5', 'Swedish Pimple #3'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5'] }
+    }
+  },
+  'Largemouth Bass': {
+    open: {
+      weed:     { clear: ['Weedless Johnson Spoon', 'Spinnerbait 3/4oz', 'Buzzbait'], murky: ['Spinnerbait 3/4oz', 'Lipless Crankbait', 'Buzzbait'] },
+      rock:     { clear: ['Jig + Paddle Tail', 'Jigging Rapala #7', 'Tube Jig 4"'], murky: ['Spinnerbait 3/4oz', 'Lipless Crankbait', 'Blade Bait'] },
+      deepflat: { clear: ['Jig + Paddle Tail', 'Large Swimbait 5-6"', 'Jigging Rapala #7'], murky: ['Lipless Crankbait', 'Spinnerbait 3/4oz', 'Large Jigging Spoon'] },
+      drop:     { clear: ['Jig + Paddle Tail', 'Jerkbait', 'Jigging Rapala #7'], murky: ['Lipless Crankbait', 'Spinnerbait 3/4oz', 'Blade Bait'] },
+      mid:      { clear: ['Large Rapala #11-13', 'Shad Rap #7-8', 'Large Swimbait 5-6"'], murky: ['Lipless Crankbait', 'Spinnerbait 3/4oz', 'Large Lipless Crankbait'] }
+    },
+    ice: {
+      weed:     { clear: ['Jigging Rapala #5', 'Deadstick + Dead Fathead', 'Balanced Jig'], murky: ['Glow Jigging Rapala #5', 'Glow Deadstick'] },
+      rock:     { clear: ['Swedish Pimple #3', 'Jigging Rapala #5', 'Blade Bait 1/4oz'], murky: ['Glow Swedish Pimple', 'Glow Jigging Rapala #5'] },
+      deepflat: { clear: ['Deadstick + Dead Fathead', 'Balanced Jig', 'Jigging Rapala #5'], murky: ['Glow Deadstick', 'Glow Balanced Jig'] },
+      drop:     { clear: ['Jigging Rapala #5', 'Blade Bait 1/4oz', 'Balanced Jig'], murky: ['Glow Jigging Rapala #5', 'Glow Blade Bait'] },
+      mid:      { clear: ['Balanced Jig', 'Jigging Rapala #5', 'Deadstick + Dead Fathead'], murky: ['Glow Balanced Jig', 'Glow Jigging Rapala #5'] }
+    }
+  },
+  'Common Carp': {
+    open: {
+      weed:     { clear: ['Hair Rig + Boilie', 'Slip Sinker + Corn', 'Method Feeder + Dough Bait'], murky: ['Slip Sinker + Corn', 'Hair Rig + Boilie'] },
+      rock:     { clear: ['Slip Sinker + Corn', 'Hair Rig + Boilie', 'Slip Sinker + Dough Bait'], murky: ['Slip Sinker + Corn', 'Hair Rig + Boilie'] },
+      deepflat: { clear: ['Slip Sinker + Corn', 'Hair Rig + Boilie', 'Method Feeder + Dough Bait'], murky: ['Slip Sinker + Corn', 'Hair Rig + Boilie'] },
+      drop:     { clear: ['Slip Sinker + Corn', 'Hair Rig + Boilie', 'Method Feeder'], murky: ['Slip Sinker + Corn', 'Hair Rig + Boilie'] },
+      mid:      { clear: ['Slip Bobber + Corn', 'Slip Sinker + Dough Bait', 'Hair Rig + Boilie'], murky: ['Slip Sinker + Corn', 'Hair Rig + Boilie'] }
+    },
+    ice: {
+      weed:     { clear: ['Deadstick + Corn on Hook', 'Tip-up + Dough Bait', 'Heavy Jig + Corn'], murky: ['Deadstick + Corn', 'Tip-up + Dough Bait'] },
+      rock:     { clear: ['Deadstick + Corn on Hook', 'Heavy Jig + Corn', 'Tip-up + Dough Bait'], murky: ['Deadstick + Corn', 'Heavy Jig + Corn'] },
+      deepflat: { clear: ['Deadstick + Corn on Hook', 'Tip-up + Dough Bait', 'Heavy Jig + Corn'], murky: ['Deadstick + Corn', 'Tip-up + Dough Bait'] },
+      drop:     { clear: ['Deadstick + Corn on Hook', 'Tip-up + Dough Bait', 'Heavy Jig + Corn'], murky: ['Deadstick + Corn', 'Tip-up + Dough Bait'] },
+      mid:      { clear: ['Deadstick + Corn on Hook', 'Tip-up + Dough Bait', 'Slip Bobber + Corn'], murky: ['Deadstick + Corn', 'Tip-up + Dough Bait'] }
+    }
+  }
+};
+
+// Merge extended lure database into main lureDatabase
+Object.assign(lureDatabase, lureDatabaseExtended);
 
 </script>
 </body>
