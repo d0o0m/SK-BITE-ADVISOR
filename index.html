@@ -363,11 +363,11 @@
     margin-top: -28px;
   }
 
-  /* TODAY'S TACKLE */
+  /* TODAY'S TARGET COACH */
   .today-tackle {
     background: linear-gradient(135deg, var(--water-deep) 0%, var(--water-mid) 100%);
     border-radius: var(--radius);
-    padding: 18px 20px;
+    padding: 20px;
     margin-bottom: 14px;
     color: white;
     position: relative;
@@ -376,33 +376,56 @@
   .today-tackle::before {
     content: '';
     position: absolute;
-    top: -20px; right: -20px;
-    width: 100px; height: 100px;
+    top: -24px; right: -24px;
+    width: 110px; height: 110px;
     border-radius: 50%;
     background: rgba(255,255,255,0.06);
+    pointer-events: none;
   }
   .tt-label {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 2.5px;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.65);
-    margin-bottom: 6px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 5px;
   }
-  .today-tackle h3 {
+  /* 2-column grid for coach items */
+  .tc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tc-item {
+    background: rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm);
+    padding: 10px 11px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .tc-item-full {
+    grid-column: 1 / -1;
+  }
+  .tc-item-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 3px;
+  }
+  .tc-item-value {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 26px;
+    font-size: 17px;
     font-weight: 800;
     color: white;
-    margin-bottom: 8px;
     line-height: 1.1;
+    margin-bottom: 3px;
   }
-  .today-tackle p {
-    font-size: 13px;
-    color: rgba(255,255,255,0.8);
-    line-height: 1.6;
-    margin: 0;
+  .tc-item-reason {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.4;
   }
 
   /* SECTION DIVIDER */
@@ -1325,9 +1348,36 @@
   <div class="panel" id="panel-tackle" style="display:none;">
 
     <div class="today-tackle" id="todayTackle">
-      <div class="tt-label">⭐ Today's Tackle</div>
-      <h3 id="ttTitle">Loading conditions...</h3>
-      <p id="ttBody">Based on current moon, pressure and season.</p>
+      <div class="tab-hero-label">Live Conditions Advisor</div>
+      <div class="tab-hero-title">🎯 Targeting Coach</div>
+      <div class="tab-hero-sub" style="margin-bottom:14px;">Recommendations update with live conditions · Based on solunar theory, barometric science &amp; Saskatchewan fishing consensus</div>
+      <div class="tc-grid" id="tcGrid">
+        <div class="tc-item">
+          <div class="tc-item-label">Target Depth</div>
+          <div class="tc-item-value" id="tcDepth">—</div>
+          <div class="tc-item-reason" id="tcDepthReason">Calculating...</div>
+        </div>
+        <div class="tc-item">
+          <div class="tc-item-label">Structure</div>
+          <div class="tc-item-value" id="tcStructure">—</div>
+          <div class="tc-item-reason" id="tcStructureReason">Calculating...</div>
+        </div>
+        <div class="tc-item">
+          <div class="tc-item-label">Bathymetry</div>
+          <div class="tc-item-value" id="tcBathy">—</div>
+          <div class="tc-item-reason" id="tcBathyReason">Calculating...</div>
+        </div>
+        <div class="tc-item">
+          <div class="tc-item-label">Bottom</div>
+          <div class="tc-item-value" id="tcBottom">—</div>
+          <div class="tc-item-reason" id="tcBottomReason">Calculating...</div>
+        </div>
+        <div class="tc-item tc-item-full">
+          <div class="tc-item-label">Colour Rationale</div>
+          <div class="tc-item-value" id="tcColour">—</div>
+          <div class="tc-item-reason" id="tcColourReason">Calculating...</div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -1748,15 +1798,12 @@
           <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">🏅 Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.8;">Click to view</span></div>
           <span id="recordsChevron" style="display:none;"></span>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
-          <button id="recordsFetchBtn" onclick="event.stopPropagation();fetchLiveRecords()" style="background:white;border:none;border-radius:8px;color:var(--water-deep);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;padding:8px 14px;cursor:pointer;white-space:nowrap;">🔄 Check live SCPO data</button>
-        </div>
       </button>
       <div id="recordsBody" style="display:none;">
         <div id="recordsDiffBanner" style="display:none;"></div>
         <div id="recordsTableWrap"></div>
         <div style="padding:8px 12px 12px;font-size:11px;color:var(--text-muted);line-height:1.7;border-top:1px solid var(--border);">
-          📅 App data last verified: <strong>March 2026</strong> · Tap <strong>🔄 Check</strong> to compare against live SCPO data.<br>
+          📅 App data last verified: <strong>March 2026</strong><br>
           <a href="https://scpo.ca/tip/angling-records/" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">View full records at scpo.ca →</a>
         </div>
       </div>
@@ -1780,7 +1827,7 @@
           <div class="photo-upload-label">Tap to add photo</div>
           <div class="photo-upload-sub">📐 Landscape orientation looks best</div>
         </div>
-        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoSelect(event)">
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
 
         <!-- SPECIES -->
         <div class="log-field" style="margin-bottom:12px;">
@@ -1978,7 +2025,7 @@ function initLocation() {
 
 async function loadWeather(lat, lon) {
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover&hourly=surface_pressure&timezone=auto&forecast_days=1`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover&hourly=pressure_msl&timezone=auto&forecast_days=1`;
     const res = await fetch(url);
     const data = await res.json();
     weatherData = data.current;
@@ -2004,23 +2051,30 @@ function updateConditions(data) {
   const c = data.current;
   const tempC = c.temperature_2m;
   const tempF = (tempC * 9/5 + 32).toFixed(1);
-  const presHpa = c.surface_pressure;
+  // Use sea-level pressure (matches AccuWeather and consumer weather apps)
+  const presHpa = c.pressure_msl || c.surface_pressure;
   const presInhg = (presHpa * 0.02953).toFixed(2);
   const windKph = c.wind_speed_10m;
   const windMph = (windKph * 0.621371).toFixed(1);
   const windDir = getWindDir(c.wind_direction_10m);
   const cloud = c.cloud_cover !== undefined ? c.cloud_cover : '—';
 
-  // Pressure trend from hourly
-  let trend = 'Steady';
-  if (data.hourly && data.hourly.surface_pressure && data.hourly.surface_pressure.length >= 4) {
-    const pressures = data.hourly.surface_pressure;
-    const diff = pressures[0] - pressures[3];
-    if (diff > 2) trend = '↑ Rising';
-    else if (diff < -2) trend = '↓ Falling';
-    else if (diff > 0.8) trend = '↑ Rising slowly';
-    else if (diff < -0.8) trend = '↓ Falling slowly';
-    else trend = '→ Steady';
+  // Pressure trend — compare 3hrs ago to now using current hour index
+  let trend = '→ Steady';
+  if (data.hourly && data.hourly.pressure_msl && data.hourly.time) {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const pressures = data.hourly.pressure_msl;
+    // Find the index matching current hour
+    const curIdx = data.hourly.time.findIndex(t => new Date(t).getHours() === currentHour);
+    if (curIdx >= 3) {
+      const diff = pressures[curIdx] - pressures[curIdx - 3];
+      if (diff > 2)        trend = '↑↑ Rising fast';
+      else if (diff > 0.8) trend = '↑ Rising slowly';
+      else if (diff < -2)  trend = '↓↓ Falling fast';
+      else if (diff < -0.8)trend = '↓ Falling slowly';
+      else                 trend = '→ Steady';
+    }
   }
 
   document.getElementById('condTemp').textContent = `${tempC.toFixed(1)}°C`;
@@ -2256,7 +2310,7 @@ function updateBiteRating(data) {
   const solunar = getSolunarPeriods(now, lat, lon);
 
   // ── 1. BAROMETRIC PRESSURE ABSOLUTE (hPa) ──
-  const presHpa = c.surface_pressure;
+  const presHpa = c.pressure_msl || c.surface_pressure;
   let pressScore, pressColor, pressReason;
   if (presHpa >= 1020) { pressScore = 15; pressColor = 'green'; pressReason = 'High & stable'; }
   else if (presHpa >= 1010) { pressScore = 12; pressColor = 'green'; pressReason = 'Normal range'; }
@@ -2271,8 +2325,12 @@ function updateBiteRating(data) {
   // stable low = suppressed fish
   let trendScore, trendColor, trendVal, trendReason;
   let pressureDiff = 0;
-  if (data.hourly?.surface_pressure?.length >= 4) {
-    pressureDiff = data.hourly.surface_pressure[0] - data.hourly.surface_pressure[3];
+  if (data.hourly?.pressure_msl && data.hourly?.time) {
+    const nowH = new Date().getHours();
+    const curIdx = data.hourly.time.findIndex(t => new Date(t).getHours() === nowH);
+    if (curIdx >= 3) {
+      pressureDiff = data.hourly.pressure_msl[curIdx] - data.hourly.pressure_msl[curIdx - 3];
+    }
   }
   if (Math.abs(pressureDiff) < 0.8) {
     trendScore = 15; trendColor = 'green'; trendVal = '→ Steady'; trendReason = 'Stable — best bite conditions';
@@ -2533,148 +2591,227 @@ function updateMoonDisplay(moon) {
 
 // ===================== TODAY'S TACKLE =====================
 function updateTodayTackle(data) {
-  const now     = new Date();
-  const month   = now.getMonth() + 1;
-  const hour    = now.getHours();
-  const moon    = getMoonPhase(now);
+  updateTargetCoach(data);
+}
 
-  // Determine water type from season (same logic as rest of app)
-  const isIce   = month >= 11 || month <= 3;
-  const waterLabel = isIce ? '🧊 Ice' : '🌊 Open Water';
+function updateTargetCoach(data) {
+  const now    = new Date();
+  const month  = now.getMonth() + 1;
+  const hour   = now.getHours();
+  const moon   = getMoonPhase(now);
+  const isIce  = month >= 11 || month <= 3;
+  const airTemp = data.current?.temperature_2m ?? 10;
+  const cloud   = data.current?.cloud_cover ?? 50;
+  const windKph = data.current?.wind_speed_10m ?? 0;
 
   // Pressure trend
   let pressureTrend = 'stable';
   let pressureDiff  = 0;
-  if (data.hourly?.surface_pressure?.length >= 4) {
-    pressureDiff = data.hourly.surface_pressure[0] - data.hourly.surface_pressure[3];
-    if (Math.abs(pressureDiff) < 0.8)  pressureTrend = 'stable';
-    else if (pressureDiff <= -2.0)     pressureTrend = 'falling_fast';
-    else if (pressureDiff < -0.8)      pressureTrend = 'falling';
-    else if (pressureDiff >= 2.0)      pressureTrend = 'rising_fast';
-    else                               pressureTrend = 'rising';
+  if (data.hourly?.pressure_msl && data.hourly?.time) {
+    const nowHT = now.getHours();
+    const curIdxT = data.hourly.time.findIndex(t => new Date(t).getHours() === nowHT);
+    if (curIdxT >= 3) pressureDiff = data.hourly.pressure_msl[curIdxT] - data.hourly.pressure_msl[curIdxT - 3];
+    if (Math.abs(pressureDiff) < 0.8)   pressureTrend = 'stable';
+    else if (pressureDiff <= -2.0)      pressureTrend = 'falling_fast';
+    else if (pressureDiff <  -0.8)      pressureTrend = 'falling';
+    else if (pressureDiff >=  2.0)      pressureTrend = 'rising_fast';
+    else                                pressureTrend = 'rising';
   }
 
-  // Air temp proxy for water temp if no water temp available
-  const airTemp  = data.current?.temperature_2m;
-  const coldAir  = airTemp !== null && airTemp < 5;
-
-  // Bite score modifier (same as lure selector)
+  // Bite modifier
   let biteModifier = 'standard';
   if (currentBiteScore >= 72)      biteModifier = 'aggressive';
   else if (currentBiteScore >= 52) biteModifier = 'standard';
   else if (currentBiteScore >= 34) biteModifier = 'finesse';
   else if (currentBiteScore > 0)   biteModifier = 'deadstick';
 
-  // Time of day context
-  const lat  = currentLat || 52.13;
-  const lon  = currentLon || -106.67;
+  // Time of day
+  const lat  = currentLat || 52.13, lon = currentLon || -106.67;
   const sun  = getSunTimes(now, lat, lon);
   const srH  = sun.sunrise.getHours() + sun.sunrise.getMinutes() / 60;
   const ssH  = sun.sunset.getHours()  + sun.sunset.getMinutes()  / 60;
   const hourF = hour + now.getMinutes() / 60;
   const isDawn  = hourF >= srH - 0.5 && hourF <= srH + 1.5;
   const isDusk  = hourF >= ssH - 1.0 && hourF <= ssH + 0.75;
-  const isNight = hourF < srH - 0.5 || hourF > ssH + 0.75;
+  const isNight = hourF < srH - 0.5  || hourF > ssH + 0.75;
   const isMid   = hourF >= 11 && hourF < 14;
+  const isOvercast = cloud >= 60;
 
-  // Season descriptor
-  let season = '';
+  // Season
+  let season = 'spring';
   if ([5,6].includes(month))        season = 'spring';
   else if ([7,8].includes(month))   season = 'summer';
   else if ([9,10].includes(month))  season = 'fall';
   else if ([11,12].includes(month)) season = 'earlyice';
   else if (month === 1)             season = 'midwinter';
   else if ([2,3].includes(month))   season = 'lateice';
-  else                              season = 'spring'; // April
 
-  let title, body;
-
-  // ── ICE FISHING ──
+  // ── TARGET DEPTH ──
+  let depth, depthReason;
   if (isIce) {
-
     if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
-      title = `${waterLabel} — Deadstick + Dead Fathead`;
-      body  = `${pressureTrend === 'falling_fast' ? 'Pressure is dropping fast — bite is shutting down.' : 'Poor conditions right now.'} Lay a dead fathead on a small glow jig 2–4ft off bottom as a deadstick on your second rod. Primary rod: barely 2–3" lifts every 10 sec on a tungsten jig. Patience only.`;
-
-    } else if (biteModifier === 'aggressive' || (isDawn || isDusk)) {
-      if (moon.phase < 0.12 || moon.phase > 0.88) {
-        title = `${waterLabel} — Jigging Rapala #5–7 + Glow Jig`;
-        body  = `New moon + ${isDawn ? 'dawn' : isDusk ? 'dusk' : 'excellent'} conditions — predators are active. Work a Jigging Rapala #5 aggressively on your primary hole with 14–18" rips. Drop a glow tungsten jig tipped with dead minnow head on a second hole as a backup. Don't leave productive water — walleye are moving.`;
-      } else {
-        title = `${waterLabel} — Swedish Pimple #3 + Deadstick`;
-        body  = `${isDawn ? 'Dawn window' : isDusk ? 'Dusk window' : 'Strong conditions'} — fish are feeding. Work a Swedish Pimple #3 with 8–10" lifts and flutter. Tip treble with a dead minnow eye. Run a deadstick with dead fathead on a second hole 2–4ft off bottom. Classic SK walleye ice setup.`;
-      }
-
-    } else if (pressureTrend === 'falling') {
-      title = `${waterLabel} — Tungsten Jig + Deadstick`;
-      body  = `Pressure is slowly falling — fish are going neutral. Drop to a small tungsten jig (1/8oz) tipped with a dead minnow head. Slow down to 2–3" lifts with 5 sec pauses. Run a deadstick with dead fathead on your second hole. Let the fish come to you.`;
-
-    } else if (season === 'midwinter' || coldAir) {
-      title = `${waterLabel} — Deadstick + Jigging Rapala #3`;
-      body  = `Mid-winter cold — fish metabolism is minimal. Primary rod: Jigging Rapala #3 with tiny 4–6" lifts and long pauses. Second rod: dead fathead deadstick on the bottom. Fish are there but not chasing — present bait directly to them.`;
-
+      depth = '25–40 ft'; depthReason = 'Pressure dropping — fish retreating to deepest basin';
+    } else if (isDawn || isDusk || biteModifier === 'aggressive') {
+      depth = '12–22 ft'; depthReason = 'Active bite window — fish pushing to mid-depth feeding zones';
+    } else if (season === 'midwinter') {
+      depth = '20–35 ft'; depthReason = 'Mid-winter cold — fish suspended deep, metabolism low';
     } else if (season === 'earlyice') {
-      title = `${waterLabel} — Swedish Pimple + Jigging Rapala`;
-      body  = `Early ice — fish are still active from fall feeding. Run a Swedish Pimple #3 on your primary hole with 8–12" rips. Second hole: Jigging Rapala #5 with deadstick backup. Walleye and perch are catchable throughout the day. Move if no action in 20 min.`;
-
+      depth = '10–20 ft'; depthReason = 'Early ice — fish still active from fall, holding at mid-depth';
     } else if (isNight) {
-      title = `${waterLabel} — Glow Jig + Deadstick`;
-      body  = `Night ice session — glow and dead bait dominate. Work a glow tungsten jig or glow jigging rapala on one hole. Deadstick dead fathead on a second hole 2–4ft off bottom. Walleye move under cover of dark — keep holes open and be patient between jigging.`;
-
+      depth = '15–25 ft'; depthReason = 'Night session — walleye roaming mid-depth under cover of dark';
     } else {
-      // Standard stable ice conditions
-      title = `${waterLabel} — Jigging Spoon + Tungsten Jig`;
-      body  = `Stable ice conditions. Run a jigging spoon (1/2oz) on one hole to attract fish from a distance with flash. Drop a tungsten jig tipped with a dead minnow head on a nearby second hole to close the deal. Classic two-rod SK ice setup for walleye and perch.`;
+      depth = '15–25 ft'; depthReason = 'Standard ice depth range for SK walleye and perch';
     }
-
-  // ── OPEN WATER ──
   } else {
-
     if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
-      title = `${waterLabel} — Jig + Paddle Tail, slow & deep`;
-      body  = `${pressureTrend === 'falling_fast' ? 'Pressure dropping fast — front arriving.' : 'Poor bite conditions.'} Fish are heading deep and going neutral. Drop a 3/8–1/2oz jig tipped with a paddle tail soft plastic to the deepest structure nearby. Drag it — barely lift. Patience and bottom contact are everything right now.`;
-
-    } else if (biteModifier === 'aggressive' && pressureTrend === 'stable') {
-      if (season === 'fall') {
-        title = `${waterLabel} — Jigging Rapala #7 along break lines`;
-        body  = `Excellent conditions + fall feeding frenzy. Work a Jigging Rapala #7 or Lipless Crankbait along the first major depth break. Fish are aggressive and stacked on structure. Cover water fast — vary retrieve speed and depth until you dial in where they're holding.`;
-      } else {
-        title = `${waterLabel} — Lipless Crankbait + Jig`;
-        body  = `Strong bite conditions and stable pressure — fish are active. Lead with a Lipless Crankbait along weed edges and drop-offs to cover water and locate fish. Follow up on mark locations with a jig tipped with paddle tail for confirmation strikes.`;
-      }
-
-    } else if (pressureTrend === 'falling') {
-      title = `${waterLabel} — Jig + Twister Tail, pre-front window`;
-      body  = `Pressure is slowly falling — this can trigger a pre-front feeding surge. Fish aggressively now before conditions deteriorate. A 1/4oz jig + twister tail worked along break lines and weed edges can produce well. If the bite goes quiet, slow way down and go to a paddle tail dragged on bottom.`;
-
-    } else if (pressureTrend === 'rising') {
-      title = `${waterLabel} — Floating Rapala #7-9`;
-      body  = `Pressure rising — fish are adjusting and showing moderate activity. A Floating Rapala #7–9 worked with a twitch-pause retrieve along weed edges is a solid choice. Fish are present but may need a slower presentation — extend pauses to 3–4 seconds.`;
-
+      depth = '25–40 ft'; depthReason = 'Poor conditions — fish pushed to deepest available structure';
+    } else if (season === 'spring' && (isDawn || isDusk || biteModifier === 'aggressive')) {
+      depth = '4–12 ft'; depthReason = 'Post-spawn spring — walleye feeding aggressively in shallows';
     } else if (season === 'spring') {
-      title = `${waterLabel} — Jigging Rapala #5-7 on rocky points`;
-      body  = `Spring — post-spawn walleye are feeding aggressively in the shallows. Work a Jigging Rapala #5–7 or Floating Rapala #7–9 on rocky points and weed edges in 6–12ft. Morning is prime. Pike are also aggressive post-spawn on spinnerbaits along weed edges.`;
-
+      depth = '8–18 ft'; depthReason = 'Spring — fish transitioning from spawning shallows to mid-depth';
     } else if (season === 'summer' && isMid) {
-      title = `${waterLabel} — Jig + Paddle Tail, deep & slow`;
-      body  = `Midday summer heat — walleye are pushed to deep structure (20–30ft+). Slow drag a 3/8–1/2oz jig + paddle tail along the deepest break available. Come back at dusk when fish will push shallow. Dawn and dusk are worth the effort — midday is a grind.`;
-
+      depth = '22–35 ft'; depthReason = 'Midday summer heat — fish pushed to thermocline depth';
+    } else if (season === 'summer') {
+      depth = '12–22 ft'; depthReason = 'Summer — fish at mid-depth, shallowing at dawn/dusk';
     } else if (season === 'fall') {
-      title = `${waterLabel} — Jigging Rapala #7 + Lipless Crankbait`;
-      body  = `Fall — the best SK open water season. Fish are bulking up pre-ice. Cover water fast with a Lipless Crankbait or Jigging Rapala #7 along drop-offs and weed edges. Walleye are aggressive and pike are stacking on structure. Dawn and dusk are prime windows.`;
-
+      depth = '10–22 ft'; depthReason = 'Fall feeding frenzy — fish aggressive on mid-depth structure';
     } else if (isDawn || isDusk) {
-      title = `${waterLabel} — Floating Rapala #7-9, prime window`;
-      body  = `${isDawn ? 'Dawn' : 'Dusk'} window — best open water feeding time of day. A Floating Rapala #7–9 in gold/black back worked with twitch-pause along weed edges and rocky points will produce. Keep lure within 2ft of bottom between twitches. Walleye are shallow and aggressive right now.`;
-
+      depth = '6–15 ft'; depthReason = 'Prime light window — predators pushing shallow to feed';
+    } else if (isOvercast) {
+      depth = '8–18 ft'; depthReason = 'Overcast sky extends feeding window into shallower water';
     } else {
-      title = `${waterLabel} — Jig + Twister Tail on the break`;
-      body  = `Standard SK open water setup. A 1/4–3/8oz jig tipped with a twister tail or paddle tail soft plastic, fished along the first major depth break. Lift-drop 12–18" and pause 2–3 sec on bottom. Keep lure within 2ft of bottom. Methodical coverage of structure is the key.`;
+      depth = '15–25 ft'; depthReason = 'Standard open water holding depth for SK predators';
     }
   }
 
-  document.getElementById('ttTitle').textContent = title;
-  document.getElementById('ttBody').textContent  = body;
+  // ── PRIMARY STRUCTURE ──
+  let structure, structureReason;
+  if (isIce) {
+    if (season === 'midwinter' || biteModifier === 'deadstick') {
+      structure = 'Basin flat'; structureReason = 'Inactive fish suspend over soft bottom — drill grid pattern';
+    } else if (isDawn || isDusk || biteModifier === 'aggressive') {
+      structure = 'Rocky shoal edge'; structureReason = 'Active fish hunting hard structure edges at feeding time';
+    } else if (pressureTrend === 'stable') {
+      structure = 'Weed edge transition'; structureReason = 'Stable pressure — perch and walleye holding on weed lines';
+    } else {
+      structure = 'Mid-depth flat'; structureReason = 'Fish scattered — drill multiple holes and cover flats systematically';
+    }
+  } else {
+    if (season === 'spring') {
+      structure = 'Rocky point / shoal'; structureReason = 'Post-spawn walleye staging on first hard structure off spawning beds';
+    } else if (season === 'fall') {
+      structure = 'Weed edge / drop-off'; structureReason = 'Fall — baitfish stacked on last green weeds before ice-up';
+    } else if (season === 'summer' && isMid) {
+      structure = 'Deep basin edge'; structureReason = 'Midday heat — fish holding on deepest available structural edge';
+    } else if (isDawn || isDusk) {
+      structure = 'Weed edge / flat'; structureReason = 'Low light brings fish onto shallow feeding flats and weed edges';
+    } else if (pressureTrend === 'falling') {
+      structure = 'Break line'; structureReason = 'Pre-front — fish active on first major depth transition';
+    } else if (biteModifier === 'aggressive') {
+      structure = 'Point / shoal'; structureReason = 'Excellent conditions — fish positioned aggressively on hard structure';
+    } else {
+      structure = 'Drop-off break'; structureReason = 'Standard holding position — first major depth change from shore';
+    }
+  }
+
+  // ── BATHYMETRIC FEATURE ──
+  let bathy, bathyReason;
+  if (isIce) {
+    if (biteModifier === 'aggressive' || isDawn || isDusk) {
+      bathy = 'Inside turn'; bathyReason = 'Feeding fish funnel into inside turns — concentrates baitfish';
+    } else if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
+      bathy = 'Basin centre'; bathyReason = 'Inactive fish suspend in the deepest water — drill basin midpoints';
+    } else {
+      bathy = 'Saddle between basins'; bathyReason = 'Fish travel saddle routes between deep basins — intercept them here';
+    }
+  } else {
+    if (season === 'spring' || (isDawn || isDusk)) {
+      bathy = 'Inside turn off point'; bathyReason = 'Inside turns concentrate baitfish and ambush predators — highest probability location';
+    } else if (biteModifier === 'aggressive' && pressureTrend === 'stable') {
+      bathy = 'Outside point'; bathyReason = 'Aggressive fish post up on outside points — wind-driven current delivers baitfish';
+    } else if (season === 'summer' && isMid) {
+      bathy = 'Steep break'; bathyReason = 'Steep breaks let fish move vertically with minimal energy in warm water';
+    } else if (pressureTrend === 'falling') {
+      bathy = 'Inside turn'; bathyReason = 'Pre-front — fish retreating to sheltered inside turns before pressure drops';
+    } else if (pressureTrend === 'rising' || pressureTrend === 'rising_fast') {
+      bathy = 'Gradual taper'; bathyReason = 'Post-front recovery — fish easing back up gradual structure, not committing to hard edges yet';
+    } else if (season === 'fall') {
+      bathy = 'Steep break / wall'; bathyReason = 'Fall fish stack vertically on steep breaks — depth change is the key feature';
+    } else {
+      bathy = 'Gradual taper off point'; bathyReason = 'Moderate conditions — fish spread along gradual structure transitions';
+    }
+  }
+
+  // ── BOTTOM COMPOSITION ──
+  let bottom, bottomReason;
+  if (isIce) {
+    if (season === 'midwinter' || biteModifier === 'deadstick') {
+      bottom = 'Soft / mud'; bottomReason = 'Inactive fish holding near soft bottom — scent from dead bait critical';
+    } else if (isDawn || isDusk || biteModifier === 'aggressive') {
+      bottom = 'Rock / gravel'; bottomReason = 'Feeding walleye and perch prefer hard bottom at active times';
+    } else {
+      bottom = 'Hard with weed edge'; bottomReason = 'Weed-to-hard transitions concentrate forage and predators through ice';
+    }
+  } else {
+    if (season === 'spring') {
+      bottom = 'Rock / gravel'; bottomReason = 'Post-spawn walleye stage on rock — same substrate as spawning areas';
+    } else if (season === 'fall') {
+      bottom = 'Hard bottom / rock'; bottomReason = 'Fall fish stack on hard structure — rock retains heat longer than mud';
+    } else if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
+      bottom = 'Soft / mud'; bottomReason = 'Inactive fish drop to soft bottom — slow presentation on the floor';
+    } else if (isDawn || isDusk) {
+      bottom = 'Weed / soft transition'; bottomReason = 'Feeding fish move onto weed edges and soft flats at low light';
+    } else {
+      bottom = 'Hard / mixed'; bottomReason = 'Mixed hard bottom transitions hold the most diverse forage options';
+    }
+  }
+
+  // ── COLOUR RATIONALE ──
+  // Pulls from depth + light + water conditions (same science as lure selector)
+  const depthNum = parseInt(depth.split('–')[0]) || 15;
+  let colour, colourReason;
+
+  let lightCond = 'overcast';
+  if (isDawn || isDusk || isNight) lightCond = 'low';
+  else if (cloud < 30) lightCond = 'bright';
+
+  if (isIce) {
+    // Ice — clarity matters less, focus on light penetration through ice
+    if (lightCond === 'low' || isNight) {
+      colour = 'Glow White / UV Orange'; colourReason = 'Low light under ice — charge glow finishes, UV triggers reaction strikes';
+    } else if (biteModifier === 'deadstick') {
+      colour = 'Natural / White'; colourReason = 'Inactive fish — subtle natural profile, no flash to spook neutral walleye';
+    } else {
+      colour = 'Gold / Chartreuse'; colourReason = 'Standard ice light — gold retains flash at depth, chartreuse for murky conditions';
+    }
+  } else {
+    if (depthNum > 30) {
+      colour = 'Glow White / Chartreuse'; colourReason = `At ${depthNum}ft+ red and orange are absorbed — only glow, chartreuse and blue retain colour`;
+    } else if (depthNum > 20) {
+      colour = 'Chartreuse / Gold'; colourReason = `At ${depthNum}ft red is fading — gold, chartreuse and white are most visible`;
+    } else if (lightCond === 'bright' && depthNum <= 15) {
+      colour = 'Natural Shad / Silver'; colourReason = 'Clear bright conditions — match the hatch, avoid flash that spooks wary fish';
+    } else if (lightCond === 'low') {
+      colour = 'Gold / Glow / Fire Tiger'; colourReason = 'Low light — gold captures ambient light, glow and fire tiger maximise visibility';
+    } else if (isOvercast) {
+      colour = 'Gold / Natural Perch'; colourReason = 'Diffused overcast light — gold and natural patterns reliable in flat light conditions';
+    } else {
+      colour = 'Gold / Chartreuse'; colourReason = `At ${depthNum}ft in standard light — gold and chartreuse are the most versatile SK choices`;
+    }
+  }
+
+  // ── SET ALL VALUES ──
+  function set(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+  set('tcDepth',         depth);
+  set('tcDepthReason',   depthReason);
+  set('tcStructure',     structure);
+  set('tcStructureReason', structureReason);
+  set('tcBathy',         bathy);
+  set('tcBathyReason',   bathyReason);
+  set('tcBottom',        bottom);
+  set('tcBottomReason',  bottomReason);
+  set('tcColour',        colour);
+  set('tcColourReason',  colourReason);
 }
 
 // ===================== COLOUR GUIDE (with depth & light science) =====================
@@ -3538,88 +3675,8 @@ function renderRecordsTable(liveData, diffs) {
     </table>`;
 }
 
-async function fetchLiveRecords() {
-  const btn = document.getElementById('recordsFetchBtn');
-  const banner = document.getElementById('recordsDiffBanner');
-  btn.textContent = '⏳ Checking...';
-  btn.disabled = true;
-  banner.style.display = 'none';
 
-  try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
-        messages: [{
-          role: 'user',
-          content: `Use web search to fetch the current Saskatchewan angling records table from https://scpo.ca/tip/angling-records/ and return ONLY a JSON object. No preamble, no markdown, no explanation.
 
-The JSON must have this exact structure — one key per species name exactly as written on the SCPO page:
-{
-  "Species Name": { "weightStr": "X lb Y oz or —", "lengthStr": "X\" or —", "water": "Lake Name", "year": 2005 },
-  ...
-}
-
-Return every species row in the table. Use "—" for any missing value. year should be a number or null.`
-        }]
-      })
-    });
-
-    const data = await response.json();
-    // With web_search tool, response may have tool_use blocks before the final text — grab the last text block
-    const textBlocks = (data.content || []).filter(b => b.type === 'text');
-    const raw = textBlocks.length ? textBlocks[textBlocks.length - 1].text : '';
-    const clean = raw.replace(/```json|```/g, '').trim();
-    const liveRecords = JSON.parse(clean);
-
-    // Compare against hardcoded
-    const diffs = [];
-    const diffDetails = [];
-
-    Object.entries(skRecords).forEach(([species, rec]) => {
-      const live = liveRecords[species];
-      if (!live) return;
-      const changes = [];
-      if (live.weightStr && live.weightStr !== '—' && live.weightStr !== rec.weightStr) changes.push(`Weight: ${rec.weightStr} → ${live.weightStr}`);
-      if (live.lengthStr && live.lengthStr !== '—' && live.lengthStr !== rec.lengthStr) changes.push(`Length: ${rec.lengthStr} → ${live.lengthStr}`);
-      if (live.water && live.water !== rec.water) changes.push(`Water: ${rec.water} → ${live.water}`);
-      if (live.year && String(live.year) !== String(rec.year)) changes.push(`Year: ${rec.year} → ${live.year}`);
-      if (changes.length) { diffs.push(species); diffDetails.push(`<strong>${species}:</strong> ${changes.join(' · ')}`); }
-    });
-
-    // Check for new species not in hardcoded data
-    const newSpecies = Object.keys(liveRecords).filter(s => !skRecords[s]);
-    if (newSpecies.length) diffDetails.push(`<strong>New species on SCPO:</strong> ${newSpecies.join(', ')}`);
-
-    renderRecordsTable(liveRecords, diffs);
-
-    if (diffs.length || newSpecies.length) {
-      banner.style.display = 'block';
-      banner.innerHTML = `
-        <div style="background:#fef3c7;border-bottom:2px solid #f59e0b;padding:12px 14px;">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#92400e;margin-bottom:6px;">
-            ⚠️ ${diffs.length + newSpecies.length} Update${diffs.length + newSpecies.length > 1 ? 's' : ''} Found — Screenshot & Ask Claude to Update App
-          </div>
-          <div style="font-size:12px;color:#78350f;line-height:1.7;">${diffDetails.join('<br>')}</div>
-        </div>`;
-    } else {
-      banner.style.display = 'block';
-      banner.innerHTML = `<div style="background:#dcfce7;border-bottom:2px solid #22c55e;padding:10px 14px;font-size:13px;font-weight:600;color:#166534;">✅ All records match — app is up to date as of ${new Date().toLocaleDateString('en-CA', {month:'short',day:'numeric',year:'numeric'})}</div>`;
-    }
-
-    btn.textContent = '✅ Checked';
-    btn.style.background = 'rgba(34,197,94,0.25)';
-
-  } catch(err) {
-    banner.style.display = 'block';
-    banner.innerHTML = `<div style="background:#fee2e2;border-bottom:2px solid #ef4444;padding:10px 14px;font-size:12px;color:#991b1b;">❌ Could not fetch live data. Check your internet connection and try again.</div>`;
-    btn.textContent = '🔄 Retry';
-    btn.disabled = false;
-  }
-}
 
 function toggleRecords() {
   const body  = document.getElementById('recordsBody');
