@@ -1781,13 +1781,105 @@
       <div class="tab-hero-sub">Log your top catches · Chase SK provincial records · Track personal bests by species</div>
     </div>
 
-    <!-- DATA WARNING + EXPORT -->
-    <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">⚠️ Your Trophy Room is stored locally</div>
-      <div style="font-size:12px;color:#92400e;line-height:1.6;margin-bottom:10px;">Catch data and photos are saved in this browser only. <strong>Clearing your browser data will permanently delete your Trophy Room.</strong> Export regularly to keep a backup.</div>
-      <button onclick="exportCatchesCSV()" style="width:100%;padding:11px;background:var(--water-deep);color:white;border:none;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-        <span>📤</span><span>Export Trophy Room as CSV</span>
+
+    <!-- MASTER ANGLER PROGRAM -->
+    <div class="catches-section-header" style="margin-top:4px;">🏅 Saskatchewan Master Angler Program</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="maCard">
+      <button onclick="toggleMA()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">SK Master Angler Program: <span id="maToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
       </button>
+      <div id="maBody" style="display:none;">
+
+        <!-- DESCRIPTOR -->
+        <div style="padding:14px 16px 10px;font-size:13px;color:var(--text-secondary);line-height:1.7;border-bottom:1px solid var(--border);">
+          The Saskatchewan Angling Registry is a program developed by the <strong>Saskatchewan Wildlife Federation</strong> to record trophy-sized fish caught legally in Saskatchewan's public waters and to recognize the anglers that catch those fish. With 21 eligible species, fish that meet or exceed the minimum size requirements may be entered in the catch &amp; release or catch &amp; keep categories. All qualifying entries are acknowledged with a certificate and entry into a prize draw.
+        </div>
+
+        <!-- AWARD TIERS -->
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Award Tiers</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:#f5f0e8;border:1px solid #cd7f32;border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#7c4f1e;">🥉 Bronze</div>
+              <div style="font-size:11px;color:#7c4f1e;margin-top:2px;">3 qualifying species</div>
+            </div>
+            <div style="background:#f5f5f5;border:1px solid #aaa;border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#555;">🥈 Silver</div>
+              <div style="font-size:11px;color:#555;margin-top:2px;">7 qualifying species</div>
+            </div>
+            <div style="background:#fffbeb;border:1px solid var(--accent-gold);border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#78350f;">🥇 Gold</div>
+              <div style="font-size:11px;color:#78350f;margin-top:2px;">15 qualifying species</div>
+            </div>
+            <div style="background:#f0f4ff;border:1px solid #6366f1;border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#3730a3;">💎 Platinum</div>
+              <div style="font-size:11px;color:#3730a3;margin-top:2px;">23 qualifying species</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUALIFYING SPECIES TABLE -->
+        <div style="padding:12px 16px 4px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Qualifying Species &amp; Minimum Sizes</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:6px 8px;background:var(--surface-3);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Species</th>
+                <th style="text-align:right;padding:6px 8px;background:var(--surface-3);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Min. Size</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Arctic Grayling</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Brook Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Brown Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Bullhead (sp.)</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">12" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(30.5cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Burbot</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">30" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(76cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Channel Catfish</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">34" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(86.5cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Cisco</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">16" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(40.5cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Common Carp</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">30" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(76cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Goldeye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">14" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(35.5cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Lake Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">35" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(89cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Lake Whitefish</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Largemouth Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Mooneye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">14" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(35.5cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Northern Pike</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">41" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(104cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Rainbow Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Rock Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">10" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(25cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Sauger</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Smallmouth Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Splake</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">20" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(51cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Sucker (sp.)</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Tiger Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">20" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(51cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Walleye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">28" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(71cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;color:var(--text-primary);">Yellow Perch</td><td style="padding:7px 8px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">13" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(33cm)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- RULES SUMMARY -->
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Key Rules</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+            • Fish must be legally angled in Saskatchewan public waters<br>
+            • Measure tip of snout to tip of tail (pinched) — inches on bump board<br>
+            • Photo required showing whole fish measured horizontally<br>
+            • Fish must be released in good condition (catch &amp; release or keep)<br>
+            • One certificate per species · Submissions must be same calendar year<br>
+            • SWF members qualify for additional prizes
+          </div>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <div style="padding:12px 16px;">
+          <a href="https://swf.sk.ca/submit-catch/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:var(--water-deep);color:white;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:0.5px;text-decoration:none;box-sizing:border-box;">
+            🎖 Submit Your Master Angler Catch →
+          </a>
+          <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;line-height:1.5;">Entries reviewed quarterly · Submissions close Dec 31 each year</div>
+        </div>
+
+      </div>
     </div>
 
     <!-- SK PROVINCIAL RECORDS — TOP OF TAB -->
@@ -1795,7 +1887,7 @@
     <div class="card" style="padding:0;overflow:hidden;" id="recordsCard">
       <button onclick="toggleRecords()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
         <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">🏅 Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.8;">Click to view</span></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
           <span id="recordsChevron" style="display:none;"></span>
         </div>
       </button>
@@ -1809,12 +1901,15 @@
       </div>
     </div>
 
-    <!-- LOG A CATCH FORM -->
-    <div id="catchLogWrapper" style="display:none;">
-    <div class="catches-section-header" onclick="toggleLogForm()" style="cursor:pointer;user-select:none;">
-      📸 Log a Catch <span id="logFormChevron" style="float:right;font-size:12px;transition:transform 0.25s;display:inline-block;transform:rotate(-90deg);">▼</span>
-    </div>
-    <div class="log-form-card">
+    <!-- LOG A PERSONAL BEST FORM -->
+    <div class="catches-section-header" style="margin-top:4px;">📸 Log a Personal Best</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <button onclick="toggleLogForm()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Personal Podium Entry Form: <span id="logFormChevron" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="catchLogWrapper" style="display:none;">
       <div class="log-form-body" id="logFormBody" style="display:none;">
 
         <div class="storage-warning">
@@ -1840,12 +1935,12 @@
         <!-- LENGTH + WEIGHT -->
         <div class="log-field-row">
           <div class="log-field">
-            <label>Length (in) <span class="pb-star">★ PB Factor</span></label>
+            <label>Length (in) <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--accent-gold);">★ Used for your PB Podium</span></label>
             <input type="number" id="logLength" placeholder="e.g. 19" step="0.1" min="0" oninput="updateRecordAlert()">
           </div>
           <div class="log-field">
             <label>Weight (lbs) <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
-            <input type="number" id="logWeight" placeholder="e.g. 2.5" step="0.1" min="0">
+            <input type="number" id="logWeight" placeholder="e.g. 2.5" step="0.1" min="0" oninput="updateRecordAlert()">
           </div>
         </div>
 
@@ -1903,7 +1998,7 @@
     <!-- PERSONAL BESTS -->
     <div id="pbWrapper" style="display:none;">
     <div class="catches-section-header" onclick="togglePersonalBests()" style="cursor:pointer;user-select:none;">
-      🥇 Personal Bests <span id="pbChevron" style="float:right;font-size:12px;transition:transform 0.25s;display:inline-block;transform:rotate(-90deg);">▼</span>
+      🥇 Personal Bests Podium <span id="pbChevron" style="float:right;font-size:12px;transition:transform 0.25s;display:inline-block;transform:rotate(-90deg);">▼</span>
     </div>
     <div id="catchCardsContainer" style="display:none;">
       <div class="empty-trophy-state">
@@ -1913,6 +2008,15 @@
     </div>
 
     </div><!-- /pbWrapper -->
+
+    <!-- DATA WARNING + EXPORT -->
+    <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">⚠️ Your Trophy Room is stored locally</div>
+      <div style="font-size:12px;color:#92400e;line-height:1.6;margin-bottom:10px;">Catch data and photos are saved in this browser only. <strong>Clearing your browser data will permanently delete your Trophy Room.</strong> Export regularly to keep a backup.</div>
+      <button onclick="exportCatchesCSV()" style="width:100%;padding:11px;background:var(--water-deep);color:white;border:none;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+        <span>📤</span><span>Export Trophy Room as CSV</span>
+      </button>
+    </div>
 
     <div style="height:16px;"></div>
 
@@ -2394,11 +2498,11 @@ function updateBiteRating(data) {
   const midday = hourF >= 11 && hourF < 14;
   const night = hourF < sunriseH - 0.5 || hourF > sunsetH + 0.75;
 
-  if (dawnWindow) { timeScore = 15; timeColor = 'green'; timeVal = '🌅 Dawn Window'; timeReason = 'Prime bite time'; }
-  else if (duskWindow) { timeScore = 15; timeColor = 'green'; timeVal = '🌆 Dusk Window'; timeReason = 'Prime bite time'; }
-  else if (midMorning || midAfternoon) { timeScore = 10; timeColor = 'yellow'; timeVal = hour < 12 ? '🌤 Mid-Morning' : '🌤 Afternoon'; timeReason = 'Moderate activity'; }
-  else if (midday) { timeScore = 5; timeColor = 'red'; timeVal = '☀️ Midday'; timeReason = 'Fish often deep/slow'; }
-  else { timeScore = 8; timeColor = 'yellow'; timeVal = '🌙 Night'; timeReason = 'Species-dependent'; }
+  if (dawnWindow) { timeScore = 15; timeColor = 'green'; timeVal = 'Dawn Window'; timeReason = 'Prime bite time'; }
+  else if (duskWindow) { timeScore = 15; timeColor = 'green'; timeVal = 'Dusk Window'; timeReason = 'Prime bite time'; }
+  else if (midMorning || midAfternoon) { timeScore = 10; timeColor = 'yellow'; timeVal = hour < 12 ? 'Mid-Morning' : 'Afternoon'; timeReason = 'Moderate activity'; }
+  else if (midday) { timeScore = 5; timeColor = 'red'; timeVal = 'Midday'; timeReason = 'Fish often deep/slow'; }
+  else { timeScore = 8; timeColor = 'yellow'; timeVal = 'Night'; timeReason = 'Species-dependent'; }
   setStoplight('time', timeColor, timeVal, timeReason);
 
   // ── 6. CLOUD COVER ──
@@ -2541,11 +2645,11 @@ function updateBiteRatingOffline(sun, moon) {
   const srH = sun.sunrise.getHours()+sun.sunrise.getMinutes()/60;
   const ssH = sun.sunset.getHours()+sun.sunset.getMinutes()/60;
   let timeScore,timeColor,timeVal,timeReason;
-  if (hourF>=srH-0.5&&hourF<=srH+1.5)   { timeScore=15;timeColor='green'; timeVal='🌅 Dawn Window'; timeReason='Prime bite time'; }
-  else if (hourF>=ssH-1&&hourF<=ssH+0.75){ timeScore=15;timeColor='green'; timeVal='🌆 Dusk Window'; timeReason='Prime bite time'; }
-  else if (hourF>=11&&hourF<14)           { timeScore=5; timeColor='red';   timeVal='☀️ Midday';       timeReason='Fish often deep/slow'; }
-  else if (hourF<srH-0.5||hourF>ssH+0.75){ timeScore=8; timeColor='yellow';timeVal='🌙 Night';        timeReason='Species-dependent'; }
-  else                                    { timeScore=10;timeColor='yellow';timeVal=now.getHours()<12?'🌤 Mid-Morning':'🌤 Afternoon'; timeReason='Moderate activity'; }
+  if (hourF>=srH-0.5&&hourF<=srH+1.5)   { timeScore=15;timeColor='green'; timeVal='Dawn Window'; timeReason='Prime bite time'; }
+  else if (hourF>=ssH-1&&hourF<=ssH+0.75){ timeScore=15;timeColor='green'; timeVal='Dusk Window'; timeReason='Prime bite time'; }
+  else if (hourF>=11&&hourF<14)           { timeScore=5; timeColor='red';   timeVal='Midday';       timeReason='Fish often deep/slow'; }
+  else if (hourF<srH-0.5||hourF>ssH+0.75){ timeScore=8; timeColor='yellow';timeVal='Night';        timeReason='Species-dependent'; }
+  else                                    { timeScore=10;timeColor='yellow';timeVal=now.getHours()<12?'Mid-Morning':'Afternoon'; timeReason='Moderate activity'; }
   setStoplight('time', timeColor, timeVal, timeReason);
 
   // Season — offline
@@ -3720,7 +3824,8 @@ function switchTab(name, btn) {
     collapseLogForm();
     collapsePersonalBests();
   } else {
-    expandLogForm();
+    // Log form stays collapsed when entering trophies — user opens it deliberately
+    collapseLogForm();
     renderCatchCards();
     expandPersonalBests();
   }
@@ -3729,21 +3834,22 @@ function switchTab(name, btn) {
 function collapseLogForm() {
   logFormOpen = false;
   const wrapper = document.getElementById('catchLogWrapper');
-  const body = document.getElementById('logFormBody');
-  const chev = document.getElementById('logFormChevron');
+  const body    = document.getElementById('logFormBody');
+  const lbl     = document.getElementById('logFormChevron');
   if (wrapper) wrapper.style.display = 'none';
-  if (body) body.style.display = 'none';
-  if (chev) chev.style.transform = 'rotate(-90deg)';
+  if (body)    body.style.display    = 'none';
+  if (lbl)     lbl.textContent       = 'Click to view';
 }
 
 function expandLogForm() {
+  // Only expand the body — the card button is always visible
   logFormOpen = true;
   const wrapper = document.getElementById('catchLogWrapper');
-  const body = document.getElementById('logFormBody');
-  const chev = document.getElementById('logFormChevron');
+  const body    = document.getElementById('logFormBody');
+  const lbl     = document.getElementById('logFormChevron');
   if (wrapper) wrapper.style.display = 'block';
-  if (body) body.style.display = 'block';
-  if (chev) chev.style.transform = '';
+  if (body)    body.style.display    = 'block';
+  if (lbl)     lbl.textContent       = 'Click to hide';
 }
 
 let pbOpen = false;
@@ -3868,8 +3974,12 @@ function initCatchLog() {
 
 function toggleLogForm() {
   logFormOpen = !logFormOpen;
-  document.getElementById('logFormBody').style.display = logFormOpen ? 'block' : 'none';
-  document.getElementById('logFormChevron').style.transform = logFormOpen ? '' : 'rotate(-90deg)';
+  const wrapper = document.getElementById('catchLogWrapper');
+  const body    = document.getElementById('logFormBody');
+  const lbl     = document.getElementById('logFormChevron');
+  if (wrapper) wrapper.style.display = logFormOpen ? 'block' : 'none';
+  if (body)    body.style.display    = logFormOpen ? 'block' : 'none';
+  if (lbl)     lbl.textContent       = logFormOpen ? 'Click to hide' : 'Click to view';
 }
 
 // ── PHOTO ──
@@ -3946,43 +4056,73 @@ function toggleConditionsImport() {
 
 // ── RECORD ALERT ──
 function updateRecordAlert() {
-  const species = document.getElementById('logSpecies').value;
-  const lengthVal = parseFloat(document.getElementById('logLength').value);
-  const alertEl = document.getElementById('logRecordAlert');
+  const species    = document.getElementById('logSpecies').value;
+  const lengthVal  = parseFloat(document.getElementById('logLength').value);
+  const weightVal  = parseFloat(document.getElementById('logWeight').value);
+  const alertEl    = document.getElementById('logRecordAlert');
   if (!alertEl) return;
+  if (!species) { alertEl.style.display = 'none'; return; }
 
-  if (!species || isNaN(lengthVal) || !skRecords[species]) {
-    alertEl.style.display = 'none';
-    return;
-  }
-
+  let html = '';
   const rec = skRecords[species];
-  const recLength = rec.length; // numeric inches
-  if (!recLength) { alertEl.style.display = 'none'; return; }
 
-  const diff = recLength - lengthVal;
+  if (rec) {
+    // ── Check length record ──
+    const recLen = rec.length;   // inches, may be null
+    const recWt  = rec.weight;   // lbs,    may be null
+    const hasLen = recLen && !isNaN(lengthVal);
+    const hasWt  = recWt  && !isNaN(weightVal);
 
-  if (diff <= 0) {
-    alertEl.style.display = 'block';
-    alertEl.innerHTML = `<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid var(--accent-gold);border-radius:var(--radius-sm);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;">
-      <span style="font-size:26px;flex-shrink:0;">🌎</span>
-      <div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:#78350f;margin-bottom:3px;">PROVINCIAL RECORD BROKEN!</div>
-        <div style="font-size:12px;color:#92400e;line-height:1.5;">Your ${lengthVal}" ${species} beats the SK record of ${recLength}" (${rec.water}, ${rec.year}). Take a photo and contact SCPO!</div>
-      </div>
-    </div>`;
-  } else if (diff <= 1) {
-    alertEl.style.display = 'block';
-    alertEl.innerHTML = `<div style="background:#fff7ed;border:2px solid var(--accent-orange);border-radius:var(--radius-sm);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;">
-      <span style="font-size:26px;flex-shrink:0;">🔥</span>
-      <div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:var(--accent-orange);margin-bottom:3px;">WITHIN 1" OF THE SK RECORD!</div>
-        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">The SK record is ${recLength}" (${rec.water}, ${rec.year}). You're only ${diff.toFixed(1)}" away — incredible fish!</div>
-      </div>
-    </div>`;
-  } else {
-    alertEl.style.display = 'none';
+    const beatsLen  = hasLen && lengthVal  >= recLen;
+    const beatsWt   = hasWt  && weightVal  >= recWt;
+    const nearLen   = hasLen && !beatsLen && (recLen  - lengthVal)  <= 1;
+    const nearWt    = hasWt  && !beatsWt  && (recWt   - weightVal) <= 2;
+
+    // ── POTENTIAL PROVINCIAL RECORD ──
+    if (beatsLen || beatsWt) {
+      const beaten = [];
+      if (beatsLen) beaten.push(`length (your ${lengthVal}" vs record ${recLen}")`);
+      if (beatsWt)  beaten.push(`weight (your ${weightVal} lb vs record ${rec.weightStr})`);
+      html += `<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid var(--accent-gold);border-radius:var(--radius-sm);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+        <span style="font-size:26px;flex-shrink:0;">🌎</span>
+        <div style="flex:1;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:#78350f;margin-bottom:3px;">POTENTIAL PROVINCIAL RECORD!</div>
+          <div style="font-size:12px;color:#92400e;line-height:1.6;">Beats SK record by <strong>${beaten.join(' and ')}</strong>.<br>Record set at ${rec.water}${rec.year ? ', ' + rec.year : ''}.</div>
+          <a href="https://swf.sk.ca/submit-catch/" target="_blank" style="display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:#78350f;text-decoration:underline;">Submit your catch →</a>
+        </div>
+      </div>`;
+    } else if (nearLen || nearWt) {
+      // ── CLOSE TO RECORD ──
+      const close = [];
+      if (nearLen) close.push(`${(recLen - lengthVal).toFixed(1)}" from the length record (${recLen}")`);
+      if (nearWt)  close.push(`${(recWt - weightVal).toFixed(1)} lb from the weight record (${rec.weightStr})`);
+      html += `<div style="background:#fff7ed;border:2px solid var(--accent-orange);border-radius:var(--radius-sm);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+        <span style="font-size:26px;flex-shrink:0;">🔥</span>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:var(--accent-orange);margin-bottom:3px;">CLOSE TO THE SK RECORD!</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.6;">Only <strong>${close.join(' and ')}</strong>. Incredible fish!</div>
+        </div>
+      </div>`;
+    }
   }
+
+  // ── Master Angler check ──
+  if (isMasterAngler(species, lengthVal)) {
+    const maMin = masterAnglerSizes[species];
+    html += `<div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:var(--radius-sm);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+      <span style="font-size:26px;flex-shrink:0;">🎖</span>
+      <div style="flex:1;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:#166534;margin-bottom:3px;">
+          MASTER ANGLER QUALIFIER!
+        </div>
+        <div style="font-size:12px;color:#166534;line-height:1.5;">Your ${lengthVal}" ${species} meets the ${maMin}" minimum. Submit before Dec 31.</div>
+        <a href="https://swf.sk.ca/submit-catch/" target="_blank" style="display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:#166534;text-decoration:underline;">Submit your catch at swf.sk.ca →</a>
+      </div>
+    </div>`;
+  }
+
+  alertEl.style.display = html ? 'block' : 'none';
+  alertEl.innerHTML = html;
 }
 
 // ── STORAGE ──
@@ -4002,10 +4142,10 @@ function saveCatches(data) {
 
 // ── MEDALS ──
 function assignMedals(catchesForSpecies) {
-  // Sort by length desc
-  const sorted = [...catchesForSpecies].sort((a, b) => b.length - a.length);
+  // Sort by length desc — null lengths go to the bottom
+  const sorted = [...catchesForSpecies].sort((a, b) => (b.length || 0) - (a.length || 0));
   const medals = ['🥇', '🥈', '🥉'];
-  return sorted.map((c, i) => ({ ...c, medal: medals[i] || null }));
+  return sorted.map((c, i) => ({ ...c, medal: (c.length ? medals[i] : null) || null }));
 }
 
 // ── SAVE ──
@@ -4020,7 +4160,9 @@ function saveCatch() {
   const importConditions = document.getElementById('ciToggle').checked;
 
   if (!species) { showToast('⚠️ Please select a species'); return; }
-  if (isNaN(lengthVal) || lengthVal <= 0) { showToast('⚠️ Please enter a valid length'); return; }
+  const hasLength = !isNaN(lengthVal) && lengthVal > 0;
+  const hasWeight = !isNaN(weightVal) && weightVal > 0;
+  if (!hasLength && !hasWeight) { showToast('⚠️ Please enter a length or weight'); return; }
 
   const conditions = importConditions ? getCurrentConditionsString() : null;
   const lat = currentLat, lon = currentLon;
@@ -4029,7 +4171,7 @@ function saveCatch() {
   const newCatch = {
     id: Date.now(),
     species,
-    length: lengthVal,
+    length: hasLength ? lengthVal : null,
     weight: weightVal,
     lure: lure || null,
     depth: depth || null,
@@ -4046,11 +4188,14 @@ function saveCatch() {
   const speciesCatches = allCatches[species] || [];
 
   // Check if it makes the podium (top 3 by length)
-  const sorted = [...speciesCatches].sort((a, b) => b.length - a.length);
-
-  if (sorted.length >= 3 && lengthVal <= sorted[2].length) {
-    showToast(`Didn't make the podium — your current bronze is ${sorted[2].length}"`);
-    return;
+  // Only apply podium logic if this catch has a length
+  if (hasLength) {
+    const sorted = [...speciesCatches].sort((a, b) => (b.length || 0) - (a.length || 0));
+    const topThreeWithLength = sorted.filter(c => c.length > 0);
+    if (topThreeWithLength.length >= 3 && lengthVal <= topThreeWithLength[2].length) {
+      showToast(`Didn't make the podium — your current bronze is ${topThreeWithLength[2].length}"`);
+      return;
+    }
   }
 
   // Add to list
@@ -4158,13 +4303,15 @@ function renderCatchCards() {
       // Record label for no-photo cards
       const recordLabel = isRecord ? ' <span class="catch-card-record-inline">SK RECORD</span>'
         : isNearRecord ? ' <span class="catch-card-record-inline">NEAR RECORD</span>' : '';
+      const maLabel = isMasterAngler(species, c.length)
+        ? ' <span class="catch-card-record-inline" style="background:#166534;color:white;border-color:#166534;">M. ANGLER</span>' : '';
 
       // Medal for no-photo cards
       const medalLabel = !c.photo && c.medal ? `${c.medal} ` : '';
 
       // Single compact detail line
       const details = [];
-      details.push(`${c.length}"`);
+      if (c.length) details.push(`${c.length}"`);
       if (c.weight) details.push(`${c.weight} lb`);
       if (c.lure) details.push(c.lure);
       if (c.depth) details.push(`${c.depth} ft`);
@@ -4183,7 +4330,7 @@ function renderCatchCards() {
         ${bannerHtml}
         <div class="catch-card-body">
           <div class="catch-card-top-row">
-            <span class="catch-card-species">${medalLabel}${species}${recordLabel}</span>
+            <span class="catch-card-species">${medalLabel}${species}${recordLabel}${maLabel}</span>
             <span class="catch-card-date">${dateStr}</span>
           </div>
           <div class="catch-card-detail-line">${details.join(' · ')}</div>
@@ -4260,6 +4407,49 @@ function exportCatchesCSV() {
   URL.revokeObjectURL(url);
 
   showToast('📤 CSV downloaded — open in Excel or email to yourself');
+}
+
+// ===================== MASTER ANGLER =====================
+// Minimum sizes in inches (converted from official cm values)
+const masterAnglerSizes = {
+  'Arctic Grayling':  18,
+  'Brook Trout':      18,
+  'Brown Trout':      22,
+  'Bullhead':         12,
+  'Burbot':           30,
+  'Channel Catfish':  34,
+  'Cisco':            16,
+  'Common Carp':      30,
+  'Goldeye':          14,
+  'Lake Trout':       35,
+  'Lake Whitefish':   22,
+  'Largemouth Bass':  18,
+  'Mooneye':          14,
+  'Northern Pike':    41,
+  'Rainbow Trout':    22,
+  'Rock Bass':        10,
+  'Sauger':           18,
+  'Smallmouth Bass':  18,
+  'Splake':           20,
+  'Sucker':           18,
+  'Tiger Trout':      20,
+  'Walleye':          28,
+  'Yellow Perch':     13,
+};
+
+function isMasterAngler(species, lengthIn) {
+  if (!species || !lengthIn || isNaN(parseFloat(lengthIn))) return false;
+  const min = masterAnglerSizes[species];
+  return min !== undefined && parseFloat(lengthIn) >= min;
+}
+
+function toggleMA() {
+  const body  = document.getElementById('maBody');
+  const label = document.getElementById('maToggleLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
 }
 
 </script>
