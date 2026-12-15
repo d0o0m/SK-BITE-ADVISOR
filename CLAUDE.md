@@ -248,25 +248,111 @@ Run these and report the results in your summary:
 > real names. Afterwards, update this section whenever the structure changes.
 > Keep it short: names and one-line purposes, plus rough line ranges.
 
-- Tab bar element / tab switching function:
-- Tab panel container IDs (all six):
-- Scroll-area container:
-- Weather / GPS fetch functions:
-- Bite rating calculation function:
-- Stoplight rendering function:
-- Science popup open/close functions:
-- Lure database object(s):
-- Lure Selector / Targeting Coach functions:
-- Rod & Setup Guide data:
-- Catch log save / render functions:
-- Personal Bests / medal functions:
-- SCPO records data + live fetch function:
-- Master Angler data:
-- CSV export function:
-- localStorage keys in use:
-- Collapsible section shared CSS classes / toggle function:
-- `tab-hero` CSS:
-- Base64 icon location (`<link rel="apple-touch-icon">`):
+_Line numbers are approximate, taken from `index.html` at commit `a40d635`
+(4,869 lines). CSS is lines 14–1261, HTML body 1262–2114, one `<script>`
+block 2115–4867._
+
+- Tab bar element / tab switching function: `<nav class="tab-bar">` with six
+  `.tab-btn` buttons (~2063–2088); `switchTab(name, btn)` (~3866–3888) sets
+  `style.display` on every `.panel` and toggles `.active`. On load, the
+  `DOMContentLoaded` handler (~2124–2135) hides every panel except Bite.
+- Tab panel container IDs (all six), all `.panel`:
+  - Bite: `panel-dashboard` (~1280–1345)
+  - Tackle: `panel-tackle` (~1348–1490)
+  - Refs: `panel-reference` (~1493–1594)
+  - Library: `panel-regs` (~1597–1747)
+  - Maps: `panel-maps` (~1750–1809)
+  - Trophies: `panel-log` (~1812–2059)
+  - Note: in the HTML, Library (`panel-regs`) comes before Maps, although
+    Maps comes first in the tab bar.
+- Scroll-area container: `<div class="scroll-area">` (~1277–2061), wraps all
+  six panels; CSS `.scroll-area` ~line 82.
+- Weather / GPS fetch functions: `initLocation()` (~2144, GPS, falls back to
+  Saskatoon 52.13, -106.67); `loadWeather(lat, lon)` (~2166, Open-Meteo
+  `current=…pressure_msl…&hourly=pressure_msl&timezone=auto&forecast_days=1`,
+  offline fallback on error); `updateConditions(data)` (~2190, condition
+  tiles, sun times); `getWindDir()` (~2238).
+- Bite rating calculation function: `updateBiteRating(data)` (~2441–2614);
+  `updateBiteRatingOffline(sun, moon)` (~2645–2721). Sets globals
+  `currentBiteScore` / `currentBiteLabel` (~2120). Helpers:
+  `getSolunarPeriods()` (~2389), `isWithinWindow()`, `minutesUntil()`,
+  `renderBiteWindows()` (~2616), `updateMoonDisplay()` (~2723),
+  `getMoonPhase()` (~3941), `getSunTimes()` (~3965), `formatTime()` (~4008).
+- Stoplight rendering function: `setStoplight(id, color, val, reason)`
+  (~2379). Markup `#stoplightRows` (~1302–1311), 8 rows with IDs
+  `sl-*` (dot), `slv-*` (value), `slr-*` (reason) for `pressure`, `trend`,
+  `moon`, `solunar`, `time`, `cloud`, `wind`, `season`. CSS `.sl-row` etc.
+  ~643.
+- Science popup open/close functions: `showSciencePopup(key)` (~2346),
+  `closeScienceModal()` (~2370), `closeScienceOnOverlay(e)` (~2374); content
+  in `scienceData` (~2244–2344, same 8 keys). Markup `#scienceModal`
+  (~2091–2101). CSS `.science-overlay`, `.science-sheet` … `.science-close`
+  (~1171–1260).
+- Lure database object(s): `lureDatabase` (~3124–3221, species → `open`/`ice`
+  → structure → `clear`/`murky`); `lureDatabaseExtended` (~4669–4863) merged
+  into it with `Object.assign` (~4865); `lureDetails` (~3235–3361, colours +
+  tip per lure); `lureRefData` (~3589–3608, Lure Reference list).
+- Lure Selector / Targeting Coach functions: Targeting Coach:
+  `updateTodayTackle(data)` (~2733) → `updateTargetCoach(data)`
+  (~2737–2958), fills `tcDepth`, `tcStructure`, `tcBathy`, `tcBottom`,
+  `tcColour` (+ `…Reason`). Lure Selector: `getLureRec()` (~3383–3587, run
+  by the "Get Recommendations" button, output in `#lureRecOutput`),
+  `getColourAdvice()` (~2960), `getJigWeight()` (~3017), `getRetrieve()`
+  (~3031, takes `biteModifier`), `getLureSpecificAdvice()` (~3363),
+  `setupSpeciesChips()` (~3223), `toggleLureSelector()` (~4512). Lure
+  Reference: `renderLureRefList()` (~3610), `openLureModal()` /
+  `closeLureModal()` (~3627 / ~3638, `#lureModal`), `toggleLureRef()`
+  (~4531).
+- Rod & Setup Guide data: `rodPowerData` (~4541), `rodActionData` (~4551),
+  `skSpeciesRodData` (~4558, 18 species), `fishingEnvData` (~4579),
+  `envIconMap` (~4590); `renderRodGuide()` (~4593), `toggleRodGuide()`
+  (~4521); `getRodRecommendation(species, waterType, depth, fishingLocation)`
+  (~4651) is called from `getLureRec()`.
+- Catch log save / render functions: `initCatchLog()` (~4017, fills
+  `#logSpecies` from `skRecords`), `toggleLogForm()` (~4031),
+  `collapseLogForm()` / `expandLogForm()` (~3890 / ~3900),
+  `handlePhotoSelect()` (~4042, sets `selectedPhotoBase64`),
+  `refreshConditionsDisplay()` (~4060), `getCurrentConditionsString()`
+  (~4086), `toggleConditionsImport()` (~4106), `updateRecordAlert()`
+  (~4114), `loadCatches()` / `saveCatches()` (~4185 / ~4191), `saveCatch()`
+  (~4208), `resetLogForm()` (~4289), `deleteCatch()` (~4309),
+  `renderCatchCards()` (~4321, into `#catchCardsContainer`), `showToast()`
+  (~4405).
+- Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
+  🥇🥈🥉); `togglePersonalBests()` (~3912), `collapsePersonalBests()`
+  (~3920), `expandPersonalBests()` (~3930). Top-3 trimming happens inside
+  `saveCatch()`.
+- SCPO records data + live fetch function: `skRecords` (~3751–3770, 18
+  species: weight, weightStr, length, lengthStr, water, year);
+  `speciesEmoji` (~3773); `renderRecordsTable(liveData, diffs)` (~3782,
+  into `#recordsTableWrap`, `#recordsDiffBanner`); `toggleRecords()`
+  (~3841). **No live-fetch function exists yet**: `renderRecordsTable` is
+  only ever called with `(null, null)`.
+- Master Angler data: `masterAnglerSizes` (~4470, minimum length in inches
+  per species), `isMasterAngler(species, lengthIn)` (~4496), `toggleMA()`
+  (~4502). Markup `#maCard` / `#maBody` (~1823–1919).
+- CSV export function: `exportCatchesCSV()` (~4414).
+- localStorage keys in use: only `sk_catch_log_v1` (`CATCH_STORAGE_KEY`,
+  ~4013). Format: an object keyed by species name, each an array (max 3) of
+  `{ id, species, length, weight, lure, depth, waterType, notes,
+  conditions, lat, lon, date, photo }`, where `photo` is a base64 data URL.
+- Collapsible section shared CSS classes / toggle function: there is **no
+  shared class or shared toggle function**. Each section copies the same
+  inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
+  with a `Click to view` / `Click to hide` label span, and a body div with
+  `style="display:none"`. Toggles: `toggleLureSelector`, `toggleRodGuide`,
+  `toggleLureRef`, `toggleMA`, `toggleRecords`, `toggleLogForm`. Section
+  titles above the cards use `.catches-section-header` (CSS ~1077).
+- `tab-hero` CSS: `.tab-hero`, `.tab-hero-label`, `.tab-hero-title`,
+  `.tab-hero-sub` (~831–870), plus legacy `.lib-hero*` aliases (~871–874).
+  Used by Refs, Library, Maps and Trophies. Bite uses `.bite-hero`; Tackle
+  uses `.today-tackle` with `tab-hero-*` children.
+- Base64 icon location (`<link rel="apple-touch-icon">`): line 11 (180×180
+  PNG data URI); line 12 is `<link rel="icon">` (192×192, data URI).
+- Unused code (found during mapping, left in place): `regData`,
+  `renderRegs()`, `renderRegCards()`, `toggleReg()`, `filterRegs()`
+  (~3645–3749) are never called; `.knot-*` CSS (~566–581) has no matching
+  markup.
 
 ---
 
