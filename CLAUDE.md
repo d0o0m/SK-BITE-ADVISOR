@@ -21,9 +21,11 @@ Saskatchewan year-round, both open water and ice.
 - **Main platform:** iPhone Safari, used as an "Add to Home Screen" web app.
   Every change must work on a narrow mobile screen first. Desktop is
   secondary.
-- **Users (current):** Kirk alone. Catches are still stored on the device
-  (localStorage). Angler sign-in (name + 4-digit PIN, via Supabase) exists
-  since phase 2, but nothing is saved to Supabase until phase 3.
+- **Users (current):** Kirk plus a few family and friends he adds by name.
+  Anglers sign in with name + 4-digit PIN (Supabase, since phase 2). Since
+  phase 3, new catches and photos are saved to Supabase. Catches logged
+  before sign-in stay on the phone (`sk_catch_log_v1`) until phase 4 moves
+  them.
 - **Planned direction:** a shared cloud database so friends can join
   leaderboards and a running competition with catches, photos and details,
   replacing on-device storage for trophies, personal bests and catch logs.
@@ -41,8 +43,7 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping. Until phase 3 ships, the app still uses only
-  localStorage.
+  6 keep-awake ping. Phases 1–3 have shipped.
 
 ---
 
@@ -100,8 +101,17 @@ After ANY change, confirm none of these broke:
 
 **Trophies tab**
 - Catch log with photo upload; Personal Best is decided by **length in
-  inches only**; weight is optional
-- Personal Bests podium: top 3 per species with 🥇🥈🥉
+  inches only**; a **length is required** to save, weight is optional
+- Logging a catch needs sign-in. Each catch is saved to the phone's upload
+  queue first, then uploaded to Supabase (photo shrunk to ≤1600 px JPEG).
+  With no signal it waits ("⏳ Waiting for signal to upload") and uploads
+  when signal returns. Every catch is kept in the cloud, not just the top 3
+- Personal Bests podium: the signed-in angler's top 3 per species (cloud
+  catches + ones waiting to upload) with 🥇🥈🥉. Signed out, it shows a
+  sign-in prompt. With no signal it shows the last cloud copy (no photos)
+- Deleting a cloud catch asks to confirm, then removes the row and its photo
+- The "📱 Older catches on this phone" box shows only when `sk_catch_log_v1`
+  has catches; it keeps the CSV export button as their backup until phase 4
 - Bite conditions are auto-captured on save
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
@@ -121,9 +131,11 @@ After ANY change, confirm none of these broke:
   Sign out. The **Anglers (Organizer)** box is visible only when signed in as
   the organizer (add / Reset PIN / Remove; the organizer can't remove
   themself). Names are always HTML-escaped.
-- With no signal, or if the Supabase library can't load, every tab and the
-  local catch log keep working; the sign-in card just says it can't connect
-  and offers Try again.
+- With no signal, or if the Supabase library can't load, every tab keeps
+  working; the sign-in card just says it can't connect and offers Try again.
+  A phone that was signed in stays signed in (from the podium cache) and can
+  still log catches into the upload queue. Only a 401/403 answer from
+  Supabase signs the phone out; a network error never does.
 
 **Global**
 - iOS home screen icon is a real PNG embedded as a **base64 data URI** in the
@@ -228,6 +240,9 @@ Everything shares one file, one CSS scope and one global JS scope.
 - Never test sign-in by setting a PIN on a real angler's name in Kirk's
   project. Use a throwaway test name, or a simulated Supabase in the browser
   test.
+- `sk_upload_queue_v1` can hold catches that exist nowhere else yet. Remove
+  an item only after its row is confirmed saved in Supabase (or the angler
+  deletes it); never clear the whole queue on sign-out or on an error.
 
 ---
 
@@ -375,8 +390,8 @@ block 2115–4867._
   (~4405).
 - Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
   🥇🥈🥉); `togglePersonalBests()` (~3912), `collapsePersonalBests()`
-  (~3920), `expandPersonalBests()` (~3930). Top-3 trimming happens inside
-  `saveCatch()`.
+  (~3920), `expandPersonalBests()` (~3930). Since phase 3 nothing is
+  trimmed on save; `renderCatchCards()` shows `assignMedals(...).slice(0, 3)`.
 - SCPO records data + live fetch function: `skRecords` (~3751–3770, 18
   species: weight, weightStr, length, lengthStr, water, year);
   `speciesEmoji` (~3773); `renderRecordsTable(liveData, diffs)` (~3782,
@@ -388,10 +403,17 @@ block 2115–4867._
   (~4502). Markup `#maCard` / `#maBody` (~1823–1919).
 - CSV export function: `exportCatchesCSV()` (~4414).
 - localStorage keys in use: `sk_catch_log_v1` (`CATCH_STORAGE_KEY`,
-  ~4013), and `sk_angler_session_v1` (Supabase sign-in session, written by
+  ~4013; legacy catches from before sign-in, read-only since phase 3,
+  migrated in phase 4), and `sk_angler_session_v1` (Supabase sign-in session, written by
   the Supabase library; only exists after someone signs in). Format: an object keyed by species name, each an array (max 3) of
   `{ id, species, length, weight, lure, depth, waterType, notes,
   conditions, lat, lon, date, photo }`, where `photo` is a base64 data URL.
+  Phase 3 adds `sk_upload_queue_v1` (`UPLOAD_QUEUE_KEY`: array of catches
+  waiting to upload, `{ client_id, member_id, group_id, species, length,
+  weight, lure, depth, waterType, notes, conditions, lat, lon, date, photo }`,
+  emptied as they upload) and `sk_podium_cache_v1` (`PODIUM_CACHE_KEY`:
+  `{ angler, catches }` display copy for no-signal viewing, no photos,
+  cleared on sign-out). The real record is always the `catches` table.
 - Collapsible section shared CSS classes / toggle function: there is **no
   shared class or shared toggle function**. Each section copies the same
   inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
@@ -432,6 +454,21 @@ block 2115–4867._
   `ensureAnonSession()`, `submitAnglerPin()`, `anglerSignOut()`,
   `renderAnglerAdmin()`, `adminCall()`, `addAngler()`, `anglerName()`,
   `resetAnglerPin()`, `removeAngler()`.
+- Cloud catches (phase 3), right after `saveCatches()`: state
+  `cloudCatches`, `uploadInProgress`, `photoProcessing`; functions
+  `loadUploadQueue()` / `saveUploadQueue()`, `queueCatch()`,
+  `readPodiumCache()` / `writePodiumCache()` / `clearPodiumCache()`,
+  `restoreCachedAngler()`, `rowToCatch()`, `loadCloudCatches()` (own catches
+  + 1-hour signed photo URLs), `getPodiumCatches()`, `dataUrlToBlob()`,
+  `flushUploadQueue(savedMsg)` (photo to `catch-photos`, then upsert on
+  `member_id,client_id`, so retries never duplicate), `shrinkPhoto()`,
+  `renderLegacyCatchesBox()`, `onAnglerChanged()` (called at the end of
+  `refreshAngler()`); `online` / `visibilitychange` listeners retry the
+  upload. Markup `#logSignInNote` (top of the log form) and
+  `#legacyCatchesBox` / `#legacyCatchesCount` (replaced the old "stored
+  locally" warning). `saveCatch()` and `deleteCatch()` (async) now use the
+  queue and Supabase; `loadCatches()` / `saveCatches()` only touch the legacy
+  key.
 
 ---
 
@@ -472,9 +509,9 @@ don't change.
 4. **FIXED: The record message is different when you save.** The pop-up
    after saving now says "🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!" and
    checks length and weight independently, like the live alert.
-5. **You can save a catch with weight only.** The podium still ranks by
-   length. But the top-3 sort doesn't handle a missing length, so the order of
-   those catches can't be relied on.
+5. **FIXED: You can save a catch with weight only.** Since phase 3 a length
+   is required to save. (Older weight-only catches in `sk_catch_log_v1` are
+   still there; phase 4 needs to handle them.)
 6. **The Personal Bests Podium doesn't follow the collapsible style.** It uses
    a ▼ chevron on a plain header, not the teal "Click to view" button, and it
    opens by itself when you go to Trophies. The Personal Podium Entry Form
