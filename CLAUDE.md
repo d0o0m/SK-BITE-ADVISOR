@@ -44,11 +44,18 @@ rename or reorder tabs unless Kirk asks for it explicitly.
 | # | Tab | Purpose |
 |---|-----|---------|
 | 1 | **Bite** | Live conditions from GPS + weather API, overall bite rating, Conditions Breakdown "stoplight" (red/yellow/green per factor) with science popups |
-| 2 | **Tackle** | Targeting Coach hero card (conditions-driven), Lure Selector (all 18 species, fishing location parameter, ice vs open water), Rod & Setup Guide |
-| 3 | **Refs** | Official Saskatchewan resources and links, social media resources, knot & rig resources |
+| 2 | **Tackle** | Targeting Coach hero card (conditions-driven), Lure Selector (all 18 species, fishing location parameter, ice vs open water), Rod & Setup Guide, Lure Reference |
+| 3 | **Refs** | Official Saskatchewan resources and links, social media resources, knot & rig resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101) |
 | 4 | **Maps** | Embedded Google My Maps (SK Anglers Map), bathymetry resources (C-Map Genesis, GPS Nautical) |
 | 5 | **Library** | Reference science: solunar theory, barometric pressure, lure colour / light spectrum by depth, walleye biology, SK resources, ice safety |
-| 6 | **Trophies** | Trophy Room: catch logging with photo, Personal Bests podium, SCPO provincial records table + live fetch, provincial record alerts, Master Angler program, CSV export |
+| 6 | **Trophies** | Trophy Room: catch logging with photo, Personal Bests podium, SCPO provincial records table (hardcoded values; no live fetch yet), provincial record alerts, Master Angler program, CSV export |
+
+**Panel IDs** (the names don't match the tab labels): Bite = `panel-dashboard`,
+Tackle = `panel-tackle`, Refs = `panel-reference`, Maps = `panel-maps`,
+Library = `panel-regs`, Trophies = `panel-log`. In the HTML the panels appear
+in this order: dashboard, tackle, reference, **regs (Library), maps**, log.
+Library comes before Maps in the HTML even though Maps comes first in the tab
+bar. The tab bar order above is correct.
 
 ### Key features to keep working (regression checklist)
 
@@ -60,8 +67,9 @@ After ANY change, confirm none of these broke:
   readings match consumer weather apps
 - Pressure trend compares the **current hour against 3 hours earlier**, never
   a fixed clock window such as midnight vs 3am
-- Stoplight rows show red / yellow / green per factor (pressure, solunar, moon
-  phase, time of day, cloud cover, wind, season)
+- Stoplight rows show red / yellow / green per factor. There are 8 rows:
+  barometric pressure, pressure trend, moon phase, solunar, time of day, cloud
+  cover, wind, season
 - Pressure trend icons stay on the stoplight rows; time-of-day icons were
   removed on purpose, so do not bring them back
 - Science popup modal opens from each stoplight row and closes properly
@@ -90,13 +98,15 @@ After ANY change, confirm none of these broke:
   and links to the SWF record submission page
 - Master Angler qualifying species table and tier display
 - CSV export works
-- SCPO records table covers all 18 species; the live-fetch button highlights
-  differences against the hardcoded values
+- SCPO records table covers all 18 species, using hardcoded values. There is
+  no live-fetch button or function yet: `renderRecordsTable(liveData, diffs)`
+  can highlight differences, but it is only ever called with `(null, null)`
 - Personal Podium Entry Form starts **collapsed**
 
 **Global**
 - iOS home screen icon is a real PNG embedded as a **base64 data URI** in the
   HTML. Never replace it with an external file path.
+- `sklogo.png` is in the repo but nothing in `index.html` uses it.
 - Every tab shows ONLY its own content (see section 4)
 
 ---
@@ -194,9 +204,11 @@ Everything shares one file, one CSS scope and one global JS scope.
   token.
 - **Community resources already in the app:** Ice Shanty SK, Sask Fishing
   Club Facebook group, C-Map Genesis, GPS Nautical.
-- **Knots:** the app uses the Dropper Loop Knot (it replaced the Surgeon's
-  Knot) and the Uni Knot (it replaced the Loop/Rapala Knot). Don't revert
-  these.
+- **Knots:** the app has no knot instructions of its own. The Refs tab's
+  "Knot & Rig Resources" section is three outside links: Fishing Knots by
+  Grog (animatedknots.com), Rigs by Dr. Fish, and Outdoor Canada: Walleye
+  Bottom Bouncing 101. The Dropper Loop Knot and Uni Knot don't appear
+  anywhere in `index.html`. The `.knot-*` CSS is still there but unused.
 - Kirk values **verified, sourced information**. For any fishing-science
   claim, regulation or record value, don't invent numbers. If you can't
   verify it, say so in your summary.
@@ -211,8 +223,10 @@ patterns.
 - **Collapsible sections:** dark teal button header with inline
   "Click to view" / "Click to hide" text. Not pill buttons, not chevron
   icons. Reuse the existing collapsible markup and CSS classes.
-- **Hero cards:** each tab opens with a `tab-hero` gradient hero card. New
-  tabs or major sections follow the same pattern.
+- **Hero cards:** each tab opens with a gradient hero card. Refs, Library,
+  Maps and Trophies use `tab-hero`. Bite uses `bite-hero`, and Tackle uses
+  `today-tackle` (with `tab-hero-label` / `tab-hero-title` / `tab-hero-sub`
+  inside it). New tabs or major sections follow the `tab-hero` pattern.
 - **Card layouts:** compact, consistent spacing, readable outdoors in
   sunlight.
 - **Defaults:** new collapsible sections start collapsed unless Kirk says
@@ -369,3 +383,39 @@ block 2115–4867._
 - List every CLAUDE.md edit in your summary so Kirk can review it.
 - Never delete or weaken a rule in sections 3–4 without Kirk's explicit
   approval.
+
+---
+
+## 10. Known bugs (not yet fixed)
+
+Found while mapping `index.html` at commit `a40d635`. None of these have been
+fixed. Fix them only when Kirk asks, one per commit.
+
+1. **Lake Whitefish gets no lure results.** The species dropdown says "Lake
+   Whitefish", but the lure database calls it "Whitefish". When you pick that
+   species, the Lure Selector finds no match and shows nothing. Section 2
+   says it covers all 18 species.
+2. **Pressure trend reads wrong from midnight to 3 AM.** The trend is
+   anchored to the current hour, as the rule says. But the weather request
+   only gets today's hours, so before 3 AM there's no reading from 3 hours
+   earlier. The row then shows "→ Steady" in green, which is the best rating.
+3. **Some lure matching is partial.** The ice and open-water lure lists use
+   exact matching. The colour and tip lookup for each lure falls back to
+   "contains" and first-word matching, which the rule forbids. Five lures are
+   also listed twice in that data, for example Jigging Rapala #5, and the
+   second copy wins.
+4. **The record message is different when you save.** The live alert says
+   "POTENTIAL PROVINCIAL RECORD!" and checks both length and weight. The
+   pop-up after saving says "🌎 PROVINCIAL RECORD!" and checks length only.
+5. **You can save a catch with weight only.** The podium still ranks by
+   length. But the top-3 sort doesn't handle a missing length, so the order of
+   those catches can't be relied on.
+6. **The Personal Bests Podium doesn't follow the collapsible style.** It uses
+   a ▼ chevron on a plain header, not the teal "Click to view" button, and it
+   opens by itself when you go to Trophies. The Personal Podium Entry Form
+   starts collapsed, as the rule says.
+
+**Needs checking:** the Master Angler list (`masterAnglerSizes`) has 23
+species, including some outside the 18, such as Goldeye, Cisco and Smallmouth
+Bass. That may be correct for the program, but it hasn't been checked against
+SWF's Master Angler list.
