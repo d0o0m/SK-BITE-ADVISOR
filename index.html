@@ -4270,13 +4270,13 @@ function saveCatch() {
 
   // Success feedback
   const rec = skRecords[species];
-  const isRecord = rec && rec.length && lengthVal >= rec.length;
+  const isRecord = rec && ((hasLength && rec.length && lengthVal >= rec.length) || (hasWeight && rec.weight && weightVal >= rec.weight));
   const isNearRecord = rec && rec.length && (rec.length - lengthVal) <= 1 && (rec.length - lengthVal) > 0;
 
   let msg = bumpedMsg
     ? `🏆 Saved! ${bumpedMsg}.`
     : isRecord
-      ? '🌎 PROVINCIAL RECORD! Catch saved!'
+      ? '🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!'
       : isNearRecord
         ? '🔥 Within 1" of the record! Saved!'
         : '🏆 Catch saved!';

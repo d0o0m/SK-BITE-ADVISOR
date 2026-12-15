@@ -404,9 +404,9 @@ don't change.
    "contains" and first-word matching, which the rule forbids. Five lures are
    also listed twice in that data, for example Jigging Rapala #5, and the
    second copy wins.
-4. **The record message is different when you save.** The live alert says
-   "POTENTIAL PROVINCIAL RECORD!" and checks both length and weight. The
-   pop-up after saving says "🌎 PROVINCIAL RECORD!" and checks length only.
+4. **FIXED: The record message is different when you save.** The pop-up
+   after saving now says "🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!" and
+   checks length and weight independently, like the live alert.
 5. **You can save a catch with weight only.** The podium still ranks by
    length. But the top-3 sort doesn't handle a missing length, so the order of
    those catches can't be relied on.
