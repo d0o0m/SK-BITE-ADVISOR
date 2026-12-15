@@ -96,6 +96,10 @@ After ANY change, confirm none of these broke:
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
   and links to the SWF record submission page
+- The save pop-up and the SK RECORD / NEAR RECORD badges on catch cards use
+  the same checks as the live alert: length and weight independently, and
+  "close" means within 1" of the length record or 2 lb of the weight record.
+  11 of the 18 records are weight-only, so weight checks matter
 - Master Angler qualifying species table and tier display
 - CSV export works
 - SCPO records table covers all 18 species, using hardcoded values. There is
