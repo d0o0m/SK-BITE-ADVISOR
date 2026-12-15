@@ -96,6 +96,10 @@ After ANY change, confirm none of these broke:
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
   and links to the SWF record submission page
+- The save pop-up and the SK RECORD / NEAR RECORD badges on catch cards use
+  the same checks as the live alert: length and weight independently, and
+  "close" means within 1" of the length record or 2 lb of the weight record.
+  11 of the 18 records are weight-only, so weight checks matter
 - Master Angler qualifying species table and tier display
 - CSV export works
 - SCPO records table covers all 18 species, using hardcoded values. There is
@@ -388,13 +392,13 @@ block 2115–4867._
 
 ## 10. Known bugs (not yet fixed)
 
-Found while mapping `index.html` at commit `a40d635`. None of these have been
-fixed. Fix them only when Kirk asks, one per commit.
+Found while mapping `index.html` at commit `a40d635`. Fix them only when Kirk
+asks, one per commit. Fixed bugs stay listed (marked FIXED) so the numbers
+don't change.
 
-1. **Lake Whitefish gets no lure results.** The species dropdown says "Lake
-   Whitefish", but the lure database calls it "Whitefish". When you pick that
-   species, the Lure Selector finds no match and shows nothing. Section 2
-   says it covers all 18 species.
+1. **FIXED: Lake Whitefish gets no lure results.** The lure database key and
+   the jig-weight / retrieve checks used "Whitefish" while the dropdown sends
+   "Lake Whitefish". All four now use "Lake Whitefish".
 2. **Pressure trend reads wrong from midnight to 3 AM.** The trend is
    anchored to the current hour, as the rule says. But the weather request
    only gets today's hours, so before 3 AM there's no reading from 3 hours
@@ -404,9 +408,9 @@ fixed. Fix them only when Kirk asks, one per commit.
    "contains" and first-word matching, which the rule forbids. Five lures are
    also listed twice in that data, for example Jigging Rapala #5, and the
    second copy wins.
-4. **The record message is different when you save.** The live alert says
-   "POTENTIAL PROVINCIAL RECORD!" and checks both length and weight. The
-   pop-up after saving says "🌎 PROVINCIAL RECORD!" and checks length only.
+4. **FIXED: The record message is different when you save.** The pop-up
+   after saving now says "🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!" and
+   checks length and weight independently, like the live alert.
 5. **You can save a catch with weight only.** The podium still ranks by
    length. But the top-3 sort doesn't handle a missing length, so the order of
    those catches can't be relied on.
