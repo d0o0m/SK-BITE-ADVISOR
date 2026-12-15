@@ -2002,9 +2002,7 @@
       <div id="catchLogWrapper" style="display:none;">
       <div class="log-form-body" id="logFormBody" style="display:none;">
 
-        <div class="storage-warning">
-          📱 <strong>Photos are saved in your browser only.</strong> Save your favourites to your camera roll or cloud storage — browser data can be cleared at any time.
-        </div>
+        <div class="angler-msg" id="logSignInNote" style="display:none;">👤 <strong>Sign in first</strong> (Angler Sign-In at the top of Trophies). Your catches are saved to your account, even with no signal: they upload when you're back in range.</div>
 
         <!-- PHOTO UPLOAD -->
         <div class="photo-upload-zone" id="photoUploadZone" onclick="document.getElementById('photoInput').click()">
@@ -2099,10 +2097,10 @@
 
     </div><!-- /pbWrapper -->
 
-    <!-- DATA WARNING + EXPORT -->
-    <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">⚠️ Your Trophy Room is stored locally</div>
-      <div style="font-size:12px;color:#92400e;line-height:1.6;margin-bottom:10px;">Catch data and photos are saved in this browser only. <strong>Clearing your browser data will permanently delete your Trophy Room.</strong> Export regularly to keep a backup.</div>
+    <!-- OLDER PHONE-ONLY CATCHES + EXPORT (shown only if sk_catch_log_v1 has catches; until phase 4 moves them) -->
+    <div id="legacyCatchesBox" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">📱 Older catches on this phone</div>
+      <div style="font-size:12px;color:#92400e;line-height:1.6;margin-bottom:10px;"><strong id="legacyCatchesCount">Some catches</strong> from before sign-in are saved on this phone only. They'll be moved to your account in the next update. Until then, export a backup.</div>
       <button onclick="exportCatchesCSV()" style="width:100%;padding:11px;background:var(--water-deep);color:white;border:none;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
         <span>📤</span><span>Export Trophy Room as CSV</span>
       </button>
@@ -4100,8 +4098,13 @@ function handlePhotoSelect(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
+  photoProcessing = true;
   reader.onload = e => {
     selectedPhotoBase64 = e.target.result;
+    shrinkPhoto(e.target.result).then(small => {
+      if (small) selectedPhotoBase64 = small;
+      photoProcessing = false;
+    });
     const zone = document.getElementById('photoUploadZone');
     zone.innerHTML = `<img class="preview-img" src="${selectedPhotoBase64}">
       <div class="photo-overlay">
@@ -4110,6 +4113,7 @@ function handlePhotoSelect(event) {
       </div>`;
     zone.onclick = () => document.getElementById('photoInput').click();
   };
+  reader.onerror = () => { photoProcessing = false; };
   reader.readAsDataURL(file);
 }
 
@@ -4253,6 +4257,205 @@ function saveCatches(data) {
   }
 }
 
+// ===================== CLOUD CATCHES (Supabase, phase 3) =====================
+// Every catch is saved to the phone's upload queue first, then uploaded to
+// Supabase (right away, or when signal returns). The podium shows the
+// signed-in angler's cloud catches plus anything still waiting to upload.
+// sk_catch_log_v1 (catches from before sign-in) is left untouched here.
+const UPLOAD_QUEUE_KEY = 'sk_upload_queue_v1';  // catches waiting for signal (emptied as they upload)
+const PODIUM_CACHE_KEY = 'sk_podium_cache_v1';  // display copy for no-signal viewing (no photos)
+let cloudCatches = null;     // signed-in angler's catches from Supabase (app shape), or null
+let uploadInProgress = false;
+let photoProcessing = false;
+
+function loadUploadQueue() {
+  try { return JSON.parse(localStorage.getItem(UPLOAD_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+}
+
+function saveUploadQueue(queue) {
+  try { localStorage.setItem(UPLOAD_QUEUE_KEY, JSON.stringify(queue)); return true; }
+  catch (e) { return false; }
+}
+
+function queueCatch(item) {
+  const queue = loadUploadQueue();
+  queue.push(item);
+  if (!saveUploadQueue(queue)) {
+    // Phone storage full: keep the catch, drop only the photo
+    item.photo = null;
+    queue[queue.length - 1] = item;
+    saveUploadQueue(queue);
+    showToast('⚠️ Phone storage full: catch saved without its photo');
+  }
+}
+
+function readPodiumCache() {
+  try { return JSON.parse(localStorage.getItem(PODIUM_CACHE_KEY) || 'null'); } catch (e) { return null; }
+}
+
+function writePodiumCache() {
+  if (!currentAngler || !cloudCatches) return;
+  const catches = cloudCatches.map(c => Object.assign({}, c, { photo: null }));
+  try { localStorage.setItem(PODIUM_CACHE_KEY, JSON.stringify({ angler: currentAngler, catches })); } catch (e) { /* display copy only */ }
+}
+
+function clearPodiumCache() {
+  try { localStorage.removeItem(PODIUM_CACHE_KEY); } catch (e) { /* nothing to clear */ }
+}
+
+// No signal: if this phone has a sign-in session, keep using the last known angler
+// so catches can still be logged (they upload, and are re-checked, once online).
+function restoreCachedAngler() {
+  let hasSession = false;
+  try { hasSession = !!localStorage.getItem('sk_angler_session_v1'); } catch (e) { /* no storage */ }
+  const cache = readPodiumCache();
+  if (hasSession && cache && cache.angler) {
+    currentAngler = cache.angler;
+    cloudCatches = cache.catches || [];
+  }
+}
+
+function rowToCatch(r, photoUrl) {
+  return {
+    id: r.id, species: r.species,
+    length: r.length_in != null ? Number(r.length_in) : null,
+    weight: r.weight_lb != null ? Number(r.weight_lb) : null,
+    lure: r.lure, depth: r.depth, waterType: r.water_type, notes: r.notes,
+    conditions: r.conditions, lat: r.lat, lon: r.lon, date: r.caught_at,
+    photo: photoUrl || null, photo_path: r.photo_path
+  };
+}
+
+async function loadCloudCatches() {
+  if (!sbClient || !currentAngler) { renderCatchCards(); return; }
+  try {
+    const { data, error } = await sbClient.from('catches')
+      .select('id,species,length_in,weight_lb,lure,depth,water_type,notes,conditions,lat,lon,caught_at,photo_path')
+      .eq('member_id', currentAngler.member_id)
+      .order('caught_at', { ascending: false });
+    if (error) throw error;
+    const paths = data.map(r => r.photo_path).filter(Boolean);
+    const urls = {};
+    if (paths.length) {
+      const { data: signed } = await sbClient.storage.from('catch-photos').createSignedUrls(paths, 3600);
+      (signed || []).forEach(s => { if (s.signedUrl) urls[s.path] = s.signedUrl; });
+    }
+    cloudCatches = data.map(r => rowToCatch(r, urls[r.photo_path]));
+    writePodiumCache();
+  } catch (e) {
+    const cache = readPodiumCache();
+    if (cache && cache.angler && cache.angler.member_id === currentAngler.member_id) cloudCatches = cache.catches || [];
+  }
+  renderCatchCards();
+}
+
+// The podium's data: cloud catches + this angler's catches still waiting to upload,
+// grouped by species (same shape renderCatchCards has always used).
+function getPodiumCatches() {
+  const out = {};
+  const add = c => { (out[c.species] = out[c.species] || []).push(c); };
+  (cloudCatches || []).forEach(add);
+  loadUploadQueue()
+    .filter(q => currentAngler && q.member_id === currentAngler.member_id)
+    .forEach(q => add(Object.assign({}, q, { id: q.client_id, pending: true })));
+  return out;
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [head, b64] = dataUrl.split(',');
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+// savedMsg: the save pop-up text when called right after saving a catch, so a
+// "waiting for signal" note can be added to it instead of replacing it.
+async function flushUploadQueue(savedMsg) {
+  const pendingMsg = savedMsg ? savedMsg + ' ⏳ Saved on this phone: it uploads when you have signal.' : null;
+  if (!sbClient || !currentAngler) { if (pendingMsg) showToast(pendingMsg); return; }
+  if (uploadInProgress) return;
+  const mine = loadUploadQueue().filter(q => q.member_id === currentAngler.member_id);
+  if (!mine.length) return;
+  uploadInProgress = true;
+  let uploaded = 0, failed = 0;
+  for (const item of mine) {
+    try {
+      let photoPath = null;
+      if (item.photo) {
+        photoPath = `${item.group_id}/${item.member_id}/${item.client_id}.jpg`;
+        const { error: upErr } = await sbClient.storage.from('catch-photos')
+          .upload(photoPath, dataUrlToBlob(item.photo), { contentType: 'image/jpeg', upsert: true });
+        if (upErr) throw upErr;
+      }
+      const row = {
+        member_id: item.member_id, group_id: item.group_id, client_id: item.client_id,
+        species: item.species, length_in: item.length, weight_lb: item.weight,
+        lure: item.lure ? String(item.lure).slice(0, 200) : null,
+        depth: item.depth ? String(item.depth).slice(0, 50) : null,
+        water_type: item.waterType ? String(item.waterType).slice(0, 50) : null,
+        notes: item.notes ? String(item.notes).slice(0, 2000) : null,
+        conditions: item.conditions ? String(item.conditions).slice(0, 2000) : null,
+        lat: item.lat, lon: item.lon, caught_at: item.date, photo_path: photoPath
+      };
+      const { error } = await sbClient.from('catches')
+        .upsert(row, { onConflict: 'member_id,client_id', ignoreDuplicates: true });
+      if (error) throw error;
+      saveUploadQueue(loadUploadQueue().filter(q => q.client_id !== item.client_id));
+      uploaded++;
+    } catch (e) {
+      failed++;
+    }
+  }
+  uploadInProgress = false;
+  if (uploaded) await loadCloudCatches(); else renderCatchCards();
+  if (failed && pendingMsg) showToast(pendingMsg);
+}
+
+// Shrink a photo to a JPEG of at most 1600 px on the long side (small uploads on weak
+// signal; re-encoding also drops the photo's hidden metadata).
+function shrinkPhoto(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1600;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+// Catches saved on this phone before sign-in (sk_catch_log_v1): untouched until
+// they are moved to the cloud (phase 4). The export button stays as their backup.
+function renderLegacyCatchesBox() {
+  const box = document.getElementById('legacyCatchesBox');
+  const countEl = document.getElementById('legacyCatchesCount');
+  if (!box) return;
+  const all = loadCatches();
+  const n = Object.keys(all).reduce((sum, sp) => sum + ((all[sp] || []).length), 0);
+  box.style.display = n ? 'block' : 'none';
+  if (countEl) countEl.textContent = n + (n === 1 ? ' catch' : ' catches');
+}
+
+// Called whenever the signed-in angler may have changed (sign in/out, app load).
+async function onAnglerChanged() {
+  if (!currentAngler) { cloudCatches = null; renderCatchCards(); return; }
+  await flushUploadQueue(false);
+  await loadCloudCatches();
+}
+
+window.addEventListener('online', () => { if (sbClient && currentAngler) flushUploadQueue(false); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && sbClient && currentAngler) flushUploadQueue(false);
+});
+
 // ── MEDALS ──
 function assignMedals(catchesForSpecies) {
   // Sort by length desc — null lengths go to the bottom
@@ -4275,17 +4478,23 @@ function saveCatch() {
   if (!species) { showToast('⚠️ Please select a species'); return; }
   const hasLength = !isNaN(lengthVal) && lengthVal > 0;
   const hasWeight = !isNaN(weightVal) && weightVal > 0;
-  if (!hasLength && !hasWeight) { showToast('⚠️ Please enter a length or weight'); return; }
+  if (!hasLength) { showToast('⚠️ Please enter a length: podiums and contests rank by length'); return; }
+  if (!currentAngler) { showToast('⚠️ Sign in first: Angler Sign-In at the top of Trophies'); return; }
+  if (photoProcessing) { showToast('⏳ Still preparing the photo. Tap Save again in a second.'); return; }
 
   const conditions = importConditions ? getCurrentConditionsString() : null;
   const lat = currentLat, lon = currentLon;
   const now = new Date();
 
+  const clientId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
   const newCatch = {
-    id: Date.now(),
+    client_id: clientId,
+    member_id: currentAngler.member_id,
+    group_id: currentAngler.group_id,
     species,
-    length: hasLength ? lengthVal : null,
-    weight: weightVal,
+    length: lengthVal,
+    weight: hasWeight ? weightVal : null,
     lure: lure || null,
     depth: depth || null,
     waterType,
@@ -4294,45 +4503,19 @@ function saveCatch() {
     lat: lat ? parseFloat(lat.toFixed(4)) : null,
     lon: lon ? parseFloat(lon.toFixed(4)) : null,
     date: now.toISOString(),
-    photo: selectedPhotoBase64 || null,
+    photo: selectedPhotoBase64 || null,   // already shrunk to a small JPEG
   };
 
-  const allCatches = loadCatches();
-  const speciesCatches = allCatches[species] || [];
-
-  // Check if it makes the podium (top 3 by length)
-  // Only apply podium logic if this catch has a length
-  if (hasLength) {
-    const sorted = [...speciesCatches].sort((a, b) => (b.length || 0) - (a.length || 0));
-    const topThreeWithLength = sorted.filter(c => c.length > 0);
-    if (topThreeWithLength.length >= 3 && lengthVal <= topThreeWithLength[2].length) {
-      showToast(`Didn't make the podium — your current bronze is ${topThreeWithLength[2].length}"`);
-      return;
-    }
-  }
-
-  // Add to list
-  speciesCatches.push(newCatch);
-  // Sort and keep only top 3
-  speciesCatches.sort((a, b) => b.length - a.length);
-
-  let bumpedMsg = null;
-  if (speciesCatches.length > 3) {
-    const bumped = speciesCatches.splice(3); // remove beyond top 3
-    if (bumped.length) bumpedMsg = `Previous bronze catch (${bumped[0].length}") was replaced`;
-  }
-
-  allCatches[species] = speciesCatches;
-  saveCatches(allCatches);
+  // Saved on the phone first, then uploaded (right away, or when signal returns)
+  queueCatch(newCatch);
+  renderCatchCards();
 
   // Success feedback
   const rec = skRecords[species];
   const isRecord = rec && ((hasLength && rec.length && lengthVal >= rec.length) || (hasWeight && rec.weight && weightVal >= rec.weight));
   const isNearRecord = rec && !isRecord && ((hasLength && rec.length && (rec.length - lengthVal) <= 1) || (hasWeight && rec.weight && (rec.weight - weightVal) <= 2));
 
-  let msg = bumpedMsg
-    ? `🏆 Saved! ${bumpedMsg}.`
-    : isRecord
+  let msg = isRecord
       ? '🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!'
       : isNearRecord
         ? '🔥 CLOSE TO THE SK RECORD! Catch saved!'
@@ -4341,6 +4524,7 @@ function saveCatch() {
   showToast(msg);
   resetLogForm();
   renderCatchCards();
+  flushUploadQueue(msg);
 }
 
 function resetLogForm() {
@@ -4363,22 +4547,40 @@ function resetLogForm() {
 }
 
 // ── DELETE ──
-function deleteCatch(species, catchId) {
-  const id = Number(catchId);
-  const allCatches = loadCatches();
-  if (!allCatches[species]) return;
-  allCatches[species] = allCatches[species].filter(c => Number(c.id) !== id);
-  if (allCatches[species].length === 0) delete allCatches[species];
-  saveCatches(allCatches);
-  renderCatchCards();
+async function deleteCatch(species, catchId) {
+  // Not uploaded yet: just drop it from the phone's upload queue
+  const queue = loadUploadQueue();
+  if (queue.some(q => q.client_id === catchId)) {
+    saveUploadQueue(queue.filter(q => q.client_id !== catchId));
+    renderCatchCards();
+    showToast(species + ' catch removed');
+    return;
+  }
+  if (!sbClient || !currentAngler) { showToast("⚠️ Can't reach the shared catch log. Try again with signal."); return; }
+  if (!confirm('Remove this ' + species + ' catch? This can\'t be undone.')) return;
+  const row = (cloudCatches || []).find(c => c.id === catchId);
+  const { error } = await sbClient.from('catches').delete().eq('id', catchId);
+  if (error) { showToast("⚠️ Couldn't remove it. Try again with signal."); return; }
+  if (row && row.photo_path) await sbClient.storage.from('catch-photos').remove([row.photo_path]);
   showToast(species + ' catch removed');
+  await loadCloudCatches();
 }
 
 // ── RENDER ──
 function renderCatchCards() {
   const container = document.getElementById('catchCardsContainer');
   if (!container) return;
-  const allCatches = loadCatches();
+  renderLegacyCatchesBox();
+  const signInNote = document.getElementById('logSignInNote');
+  if (signInNote) signInNote.style.display = currentAngler ? 'none' : 'block';
+  if (!currentAngler) {
+    container.innerHTML = `<div class="empty-trophy-state">
+      <div class="empty-icon">👤</div>
+      <p>Sign in (Angler Sign-In, top of Trophies)<br>to log catches and see your podium.</p>
+    </div>`;
+    return;
+  }
+  const allCatches = getPodiumCatches();
   const speciesList = Object.keys(allCatches);
 
   if (speciesList.length === 0) {
@@ -4393,7 +4595,7 @@ function renderCatchCards() {
   speciesList.forEach(species => {
     const catches = allCatches[species];
     if (!catches || catches.length === 0) return;
-    const withMedals = assignMedals(catches);
+    const withMedals = assignMedals(catches).slice(0, 3);   // podium shows the top 3 by length
 
     withMedals.forEach(c => {
       const rec = skRecords[species];
@@ -4406,7 +4608,7 @@ function renderCatchCards() {
       // Banner only when photo was uploaded
       const bannerHtml = c.photo
         ? `<div style="position:relative;">
-            <img class="catch-card-banner" src="${c.photo}" alt="${species}">
+            <img class="catch-card-banner" src="${escHtml(c.photo)}" alt="${species}">
             ${c.medal ? `<div class="catch-card-medal">${c.medal}</div>` : ''}
             ${isRecord ? `<div class="catch-card-record-badge">SK RECORD</div>`
               : isNearRecord ? `<div class="catch-card-record-badge">NEAR RECORD</div>` : ''}
@@ -4426,17 +4628,18 @@ function renderCatchCards() {
       const details = [];
       if (c.length) details.push(`${c.length}"`);
       if (c.weight) details.push(`${c.weight} lb`);
-      if (c.lure) details.push(c.lure);
-      if (c.depth) details.push(`${c.depth} ft`);
+      if (c.lure) details.push(escHtml(c.lure));
+      if (c.depth) details.push(`${escHtml(c.depth)} ft`);
       if (c.waterType) details.push(c.waterType === 'Ice / Hard Water' ? 'Ice' : 'Open Water');
       if (gpsStr) details.push(gpsStr);
+      if (c.pending) details.push('⏳ Waiting for signal to upload');
 
       const conditionsHtml = c.conditions
-        ? `<div class="catch-card-conditions">${c.conditions}</div>`
+        ? `<div class="catch-card-conditions">${escHtml(c.conditions)}</div>`
         : '';
 
       const notesHtml = c.notes
-        ? `<div class="catch-card-notes">${c.notes}</div>`
+        ? `<div class="catch-card-notes">${escHtml(c.notes)}</div>`
         : '';
 
       html += `<div class="catch-card">
@@ -4450,7 +4653,7 @@ function renderCatchCards() {
           ${conditionsHtml}
           ${notesHtml}
         </div>
-        <button class="catch-card-delete" onclick="deleteCatch('${species}', ${c.id})">Remove</button>
+        <button class="catch-card-delete" onclick="deleteCatch('${species}', '${escHtml(c.id)}')">Remove</button>
       </div>`;
     });
   });
@@ -4604,7 +4807,9 @@ function toggleAnglerAdmin() {
 function anglerOffline() {
   sbClient = null;
   anglerMessage = "Can't reach the shared catch log right now (no signal?). Everything else in the app works as normal.";
+  restoreCachedAngler();
   renderAnglerPanel();
+  renderCatchCards();
 }
 
 async function initAngler() {
@@ -4621,10 +4826,12 @@ async function refreshAngler() {
     currentAngler = null;
     const { data: sess } = await sbClient.auth.getSession();
     if (sess && sess.session) {
-      const { data, error } = await sbClient.rpc('my_angler');
-      if (error) {
+      const { data, error, status } = await sbClient.rpc('my_angler');
+      if (error && (status === 401 || status === 403)) {
         // Stale session on this phone (e.g. expired): drop it and show the name list.
         await sbClient.auth.signOut({ scope: 'local' });
+      } else if (error) {
+        throw error;   // no signal / server unreachable: keep the session
       } else {
         currentAngler = data || null;
       }
@@ -4637,9 +4844,11 @@ async function refreshAngler() {
   } catch (e) {
     anglerUnreachable = true;
     anglerMessage = "Can't reach the shared catch log right now (no signal?). Everything else in the app works as normal.";
+    restoreCachedAngler();
   }
   renderAnglerPanel();
   renderAnglerAdmin();
+  onAnglerChanged();
 }
 
 function renderAnglerPanel() {
@@ -4741,6 +4950,7 @@ async function anglerSignOut() {
   if (!sbClient) return;
   try { await sbClient.rpc('angler_sign_out'); } catch (e) { /* signed out locally below either way */ }
   currentAngler = null; anglerPick = null; anglerMessage = '';
+  cloudCatches = null; clearPodiumCache();
   showToast('Signed out');
   await refreshAngler();
 }
