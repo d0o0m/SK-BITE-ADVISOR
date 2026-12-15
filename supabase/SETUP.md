@@ -1,0 +1,99 @@
+# Supabase setup for SK Bite Advisor
+
+This is a one-time setup, about 15 minutes. It creates the free online
+database that will hold everyone's catches, podiums and contests. Nothing in
+the app uses it yet. The app starts using it in the next phases.
+
+Supabase's menus get renamed now and then. If a label below doesn't match
+exactly, look for the closest one.
+
+## 1. Create the account and project
+1. Go to supabase.com and sign up. Signing in with your GitHub account is the
+   easiest.
+2. Click **New project**.
+   - **Name:** `sk-bite-advisor`
+   - **Database password:** let it generate one and save it in your password
+     manager. You won't need it for the app. **Never** share it or paste it
+     into chat or the repo.
+   - **Region:** Canada (Central) if it's offered, otherwise the closest US
+     region.
+   - **Plan:** Free.
+3. Wait a minute or two while it sets up.
+
+## 2. Create the tables and security rules
+1. Optional: if you want a display name other than **Kirk**, open
+   `supabase/schema.sql` and change `'Kirk'` in the last few lines first.
+2. In Supabase, open **SQL Editor** → **New query**.
+3. Paste the **entire** contents of `supabase/schema.sql` and click **Run**.
+4. You should see "Success. No rows returned". Running it again later is
+   safe: it won't duplicate anything.
+
+## 3. Turn on anonymous sign-in
+The app signs each phone in quietly, with no email or phone number, and then
+asks for name + PIN.
+1. Open **Authentication** → **Sign In / Providers** (sometimes just
+   **Providers**).
+2. Turn on **Allow anonymous sign-ins** and save.
+
+No email settings are needed: the app never sends email.
+
+## 4. Send me the two public values
+Open **Project Settings** → **API** (or **API Keys**) and copy:
+- the **Project URL** (looks like `https://abcdefgh.supabase.co`)
+- the **publishable** key (older projects call it the **anon public** key)
+
+These two are designed to be public. The security rules from step 2 are
+what protect the data. **Do not** copy the `service_role` / **secret** key.
+That one must never leave the Supabase dashboard.
+
+## 5. When the sign-in phase goes live
+Open the app → Trophies → tap **Kirk** → choose your 4-digit PIN. Do this
+right away, before sharing the app link, so nobody else can claim your
+organizer name. Then add your family and friends from the Anglers box.
+
+## Everyday admin (all in the app, once phase 2 is live)
+- **Add someone:** Anglers box → type their name → Add. Tell them to open
+  the app, tap their name and pick a PIN.
+- **Forgotten PIN:** Anglers box → Reset PIN. They pick a new one next time.
+  Their catches are kept.
+- **Remove someone:** Anglers box → Remove. They can't sign in, and they
+  drop off leaderboards. Their catches are kept, and adding the same name
+  again brings them back.
+- **5 wrong PINs** lock a name for 15 minutes, which stops guessing.
+
+## How the protection works (plain language)
+- Before signing in, the app can only see the list of names.
+- After signing in with name + PIN, people can see the group's catches,
+  photos, GPS and contests, but can only add, edit or delete their **own**
+  catches and photos. The database itself enforces this, not just the app.
+- Only the organizer can add/remove people, reset PINs, run contests, and
+  hide (never edit or delete) a catch.
+- PINs are stored scrambled (bcrypt hash) and can't be read back by anyone,
+  including through the app.
+- Accepted limits for a trusted group: someone could claim a name before its
+  owner does (you can reset it), and a very patient person who knows a name
+  could keep guessing PINs at 5 tries per 15 minutes.
+
+## Free plan notes
+- Free projects pause after about a week without any use. A small automatic
+  "keep-awake" check will be added in a later phase. If it ever does pause,
+  open the Supabase dashboard and click **Restore**. Data is kept.
+- Supabase recommends a CAPTCHA for anonymous sign-ins on public sites. For a
+  small trusted group we're skipping it; it can be added later if needed.
+- Check **Authentication** → **Rate Limits** if many people sign in from the
+  same place (for example a shared Wi-Fi at a fishing derby). Anonymous
+  sign-ins are limited per hour per internet address.
+
+## Re-running the security tests (for developers)
+The tests in `supabase/tests/` run against a local PostgreSQL database, never
+against Supabase:
+
+```bash
+createdb sktest
+psql -d sktest -f supabase/tests/local-supabase-stub.sql -f supabase/schema.sql
+psql -d sktest -f supabase/tests/security-tests.sql
+```
+
+Each line of output names a check and its result. Look for "permission
+denied" or "row-level security" where access should be refused, and for
+`not_organizer` on admin actions by non-organizers.

@@ -33,6 +33,15 @@ Saskatchewan year-round, both open water and ice.
   before any code is written. Keep the app a single `index.html` with no build
   step unless Kirk approves otherwise. Loading a client library from a CDN
   `<script>` tag is acceptable once the plan is approved.
+- **Approved backend plan (in progress):** Supabase (free plan). Kirk adds
+  each angler's name; anglers sign in by tapping their name and entering a
+  4-digit PIN (no email, no phone number). Every catch, podium and contest
+  lives in Supabase; GPS and all logged details are shared with the group;
+  length (inches) is the ranking metric. Built in phases, one branch and pull
+  request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
+  the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
+  6 keep-awake ping. Until phase 3 ships, the app still uses only
+  localStorage.
 
 ---
 
@@ -191,6 +200,15 @@ Everything shares one file, one CSS scope and one global JS scope.
 - Once a shared database exists, all data written by the app must be
   protected so a user can only change their own catches, and nobody can
   delete or edit other people's entries.
+- Supabase anonymous sign-ins get the `authenticated` role. A security rule
+  must **never** grant access just for being `authenticated`: always require
+  the session to be linked to an active angler (`my_member_id()` /
+  `my_group_id()` in `supabase/schema.sql`).
+- `members.pin_hash`, `failed_attempts` and `locked_until` must never be
+  readable from the app (4-digit PINs are easy to crack from a hash). Grant
+  `select` on `members` by column only, and keep it that way.
+- After any change to `supabase/schema.sql`, run the local security tests in
+  `supabase/tests/` (see `supabase/SETUP.md`) and check every result.
 
 ---
 
@@ -371,6 +389,14 @@ block 2115–4867._
   `renderRegs()`, `renderRegCards()`, `toggleReg()`, `filterRegs()`
   (~3645–3749) are never called; `.knot-*` CSS (~566–581) has no matching
   markup.
+- Supabase backend (not used by `index.html` yet): `supabase/schema.sql`
+  (tables `groups`, `members`, `member_devices`, `catches`, `contests`;
+  row-level security; functions `list_anglers`, `angler_set_pin`,
+  `angler_sign_in`, `my_angler`, `angler_sign_out`, `admin_add_angler`,
+  `admin_remove_angler`, `admin_reset_pin`, `admin_set_catch_hidden`,
+  `contest_leaderboard`; private photo bucket `catch-photos` with paths
+  `<group_id>/<member_id>/<file>.jpg`). `supabase/SETUP.md` is Kirk's setup
+  guide; `supabase/tests/` holds local-only security tests.
 
 ---
 
