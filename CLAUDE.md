@@ -21,8 +21,9 @@ Saskatchewan year-round, both open water and ice.
 - **Main platform:** iPhone Safari, used as an "Add to Home Screen" web app.
   Every change must work on a narrow mobile screen first. Desktop is
   secondary.
-- **Users (current):** Kirk alone. Data is stored on the device
-  (localStorage). There are no accounts and no backend yet.
+- **Users (current):** Kirk alone. Catches are still stored on the device
+  (localStorage). Angler sign-in (name + 4-digit PIN, via Supabase) exists
+  since phase 2, but nothing is saved to Supabase until phase 3.
 - **Planned direction:** a shared cloud database so friends can join
   leaderboards and a running competition with catches, photos and details,
   replacing on-device storage for trophies, personal bests and catch logs.
@@ -115,6 +116,14 @@ After ANY change, confirm none of these broke:
   no live-fetch button or function yet: `renderRecordsTable(liveData, diffs)`
   can highlight differences, but it is only ever called with `(null, null)`
 - Personal Podium Entry Form starts **collapsed**
+- **Angler Sign-In** card (just under the Trophy Room hero) starts collapsed;
+  tap your name → choose or enter a 4-digit PIN; shows "Signed in as …" and
+  Sign out. The **Anglers (Organizer)** box is visible only when signed in as
+  the organizer (add / Reset PIN / Remove; the organizer can't remove
+  themself). Names are always HTML-escaped.
+- With no signal, or if the Supabase library can't load, every tab and the
+  local catch log keep working; the sign-in card just says it can't connect
+  and offers Try again.
 
 **Global**
 - iOS home screen icon is a real PNG embedded as a **base64 data URI** in the
@@ -209,6 +218,16 @@ Everything shares one file, one CSS scope and one global JS scope.
   `select` on `members` by column only, and keep it that way.
 - After any change to `supabase/schema.sql`, run the local security tests in
   `supabase/tests/` (see `supabase/SETUP.md`) and check every result.
+- The Supabase **Project URL and publishable key** are committed in
+  `index.html` (approved by Kirk after the security rules were verified on
+  the real project). They are public by design. The secret / service_role
+  key must never appear anywhere in the repo.
+- The Supabase library loads from jsDelivr with a pinned version and an
+  `integrity` hash, `async`, so the app never waits on it. When upgrading,
+  update both the version and the hash together.
+- Never test sign-in by setting a PIN on a real angler's name in Kirk's
+  project. Use a throwaway test name, or a simulated Supabase in the browser
+  test.
 
 ---
 
@@ -368,8 +387,9 @@ block 2115–4867._
   per species), `isMasterAngler(species, lengthIn)` (~4496), `toggleMA()`
   (~4502). Markup `#maCard` / `#maBody` (~1823–1919).
 - CSV export function: `exportCatchesCSV()` (~4414).
-- localStorage keys in use: only `sk_catch_log_v1` (`CATCH_STORAGE_KEY`,
-  ~4013). Format: an object keyed by species name, each an array (max 3) of
+- localStorage keys in use: `sk_catch_log_v1` (`CATCH_STORAGE_KEY`,
+  ~4013), and `sk_angler_session_v1` (Supabase sign-in session, written by
+  the Supabase library; only exists after someone signs in). Format: an object keyed by species name, each an array (max 3) of
   `{ id, species, length, weight, lure, depth, waterType, notes,
   conditions, lat, lon, date, photo }`, where `photo` is a base64 data URL.
 - Collapsible section shared CSS classes / toggle function: there is **no
@@ -397,6 +417,21 @@ block 2115–4867._
   `contest_leaderboard`; private photo bucket `catch-photos` with paths
   `<group_id>/<member_id>/<file>.jpg`). `supabase/SETUP.md` is Kirk's setup
   guide; `supabase/tests/` holds local-only security tests.
+- Angler sign-in (phase 2), Trophies tab: Supabase library `<script async>`
+  tag just before the main `<script>`; markup `#anglerCard` (`#anglerHeaderName`,
+  `#anglerToggleLabel`, `#anglerBody`, `#anglerPanel`) and
+  `#anglerAdminSection` (`#anglerAdminBody`, `#newAnglerName`,
+  `#anglerAdminList`) right after the Trophy Room hero; CSS `.angler-*` at the
+  end of the `<style>` block. JS after `toggleMA()`: constants
+  `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`; state `sbClient`,
+  `currentAngler`, `anglerList`, `anglerPick`, `anglerMessage`,
+  `anglerUnreachable`; functions `escHtml()`, `toggleAngler()`,
+  `toggleAnglerAdmin()`, `anglerOffline()`, `initAngler()` (called from the
+  library's `onload` and from `DOMContentLoaded`, safe to call twice),
+  `refreshAngler()`, `renderAnglerPanel()`, `pickAngler()`,
+  `ensureAnonSession()`, `submitAnglerPin()`, `anglerSignOut()`,
+  `renderAnglerAdmin()`, `adminCall()`, `addAngler()`, `anglerName()`,
+  `resetAnglerPin()`, `removeAngler()`.
 
 ---
 
