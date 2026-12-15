@@ -1,0 +1,421 @@
+# CLAUDE.md — SK Bite Advisor
+
+Read this whole file before every task. These rules come from months of hard
+lessons on this app. When a rule here conflicts with your usual habits, this
+file wins.
+
+---
+
+## 1. What this project is
+
+**SK Bite Advisor** is a personal fishing companion web app for Saskatchewan
+freshwater angling. It is built and used by one person (Kirk), who fishes in
+Saskatchewan year-round, both open water and ice.
+
+- **Single file:** the whole app lives in `index.html`: HTML, CSS (one or more
+  `<style>` blocks) and JavaScript (`<script>` blocks). There is no build step,
+  no framework, no bundler and no package.json. Keep it that way.
+- **Hosting:** GitHub Pages builds from the `main` branch. Merging to `main`
+  deploys the app live. Never push straight to `main`; always work on a branch
+  and open a pull request.
+- **Main platform:** iPhone Safari, used as an "Add to Home Screen" web app.
+  Every change must work on a narrow mobile screen first. Desktop is
+  secondary.
+- **Users (current):** Kirk alone. Data is stored on the device
+  (localStorage). There are no accounts and no backend yet.
+- **Planned direction:** a shared cloud database so friends can join
+  leaderboards and a running competition with catches, photos and details,
+  replacing on-device storage for trophies, personal bests and catch logs.
+  Backend work is allowed when Kirk asks for it, but every backend decision
+  (which service, how friends sign in, data structure, photo storage, privacy
+  and visibility of catch locations, security rules, migration of existing
+  localStorage data) must be proposed in **Plan mode** and approved by Kirk
+  before any code is written. Keep the app a single `index.html` with no build
+  step unless Kirk approves otherwise. Loading a client library from a CDN
+  `<script>` tag is acceptable once the plan is approved.
+
+---
+
+## 2. App structure: six tabs
+
+The bottom tab bar has exactly six tabs, in this order. Do not add, remove,
+rename or reorder tabs unless Kirk asks for it explicitly.
+
+| # | Tab | Purpose |
+|---|-----|---------|
+| 1 | **Bite** | Live conditions from GPS + weather API, overall bite rating, Conditions Breakdown "stoplight" (red/yellow/green per factor) with science popups |
+| 2 | **Tackle** | Targeting Coach hero card (conditions-driven), Lure Selector (all 18 species, fishing location parameter, ice vs open water), Rod & Setup Guide, Lure Reference |
+| 3 | **Refs** | Official Saskatchewan resources and links, social media resources, knot & rig resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101) |
+| 4 | **Maps** | Embedded Google My Maps (SK Anglers Map), bathymetry resources (C-Map Genesis, GPS Nautical) |
+| 5 | **Library** | Reference science: solunar theory, barometric pressure, lure colour / light spectrum by depth, walleye biology, SK resources, ice safety |
+| 6 | **Trophies** | Trophy Room: catch logging with photo, Personal Bests podium, SCPO provincial records table (hardcoded values; no live fetch yet), provincial record alerts, Master Angler program, CSV export |
+
+**Panel IDs** (the names don't match the tab labels): Bite = `panel-dashboard`,
+Tackle = `panel-tackle`, Refs = `panel-reference`, Maps = `panel-maps`,
+Library = `panel-regs`, Trophies = `panel-log`. In the HTML the panels appear
+in this order: dashboard, tackle, reference, **regs (Library), maps**, log.
+Library comes before Maps in the HTML even though Maps comes first in the tab
+bar. The tab bar order above is correct.
+
+### Key features to keep working (regression checklist)
+
+After ANY change, confirm none of these broke:
+
+**Bite tab**
+- Bite rating fills in from live GPS + weather data
+- Pressure uses **mean sea-level pressure** (MSL), not surface pressure, so
+  readings match consumer weather apps
+- Pressure trend compares the **current hour against 3 hours earlier**, never
+  a fixed clock window such as midnight vs 3am
+- Stoplight rows show red / yellow / green per factor. There are 8 rows:
+  barometric pressure, pressure trend, moon phase, solunar, time of day, cloud
+  cover, wind, season
+- Pressure trend icons stay on the stoplight rows; time-of-day icons were
+  removed on purpose, so do not bring them back
+- Science popup modal opens from each stoplight row and closes properly
+  (CSS: `.science-overlay` and related classes; these were lost once before,
+  so don't delete them)
+
+**Tackle tab**
+- Targeting Coach hero card: target depth, structure type, bathymetric
+  feature, bottom composition, colour rationale, all driven by live conditions
+- Lure Selector covers all 18 SCPO species
+- Retrieve advice is species-specific and adjusted by Bite tab activity level
+  (aggressive / standard / finesse / deadstick)
+- Ice lures never appear in open-water results and the reverse; species and
+  lure matching is exact, never partial string matching
+- Colour advice follows depth-based light loss (red fades by ~15 ft, orange by
+  ~25 ft, etc.)
+- Rod recommendation shows inside the lure selector results
+
+**Trophies tab**
+- Catch log with photo upload; Personal Best is decided by **length in
+  inches only**; weight is optional
+- Personal Bests podium: top 3 per species with 🥇🥈🥉
+- Bite conditions are auto-captured on save
+- Provincial record comparison checks **both** length and weight
+  independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
+  and links to the SWF record submission page
+- Master Angler qualifying species table and tier display
+- CSV export works
+- SCPO records table covers all 18 species, using hardcoded values. There is
+  no live-fetch button or function yet: `renderRecordsTable(liveData, diffs)`
+  can highlight differences, but it is only ever called with `(null, null)`
+- Personal Podium Entry Form starts **collapsed**
+
+**Global**
+- iOS home screen icon is a real PNG embedded as a **base64 data URI** in the
+  HTML. Never replace it with an external file path.
+- `sklogo.png` is in the repo but nothing in `index.html` uses it.
+- Every tab shows ONLY its own content (see section 4)
+
+---
+
+## 3. How Kirk wants changes made (MOST IMPORTANT)
+
+1. **Surgical changes only.** Change exactly what was asked, nothing more.
+   No unrequested refactoring, renaming, reformatting, "cleanup", reordering,
+   restyling or "while I was in there" fixes.
+2. **If you notice a separate problem, report it, don't fix it.** Put it under
+   "Other things I noticed" in your summary and let Kirk decide.
+3. **Keep diffs small and easy to read.** Edit specific blocks in place. Never
+   rewrite or regenerate the whole `index.html` file, and never rewrite large
+   sections to make a small change.
+4. **One logical change per commit.** Write clear commit messages, e.g.
+   `Tackle: add burbot to ice lure list`.
+5. **Kirk prefers going back over patching forward.** If a change breaks
+   something and the fix isn't obvious, revert to the last known-good commit
+   and say so, instead of stacking fixes on fixes.
+6. **Ask first when a request is ambiguous** or would touch more than one tab.
+   A short question beats a wrong guess on this codebase.
+7. **When done, summarize in plain language:** what changed, where (tab and
+   section), what you checked, and anything Kirk should test on his iPhone.
+   Kirk is technical but not a full-time developer; skip jargon where you can.
+
+---
+
+## 4. Hard-won technical lessons (READ BEFORE EDITING)
+
+### 4.1 Tab isolation is fragile: the #1 bug class in this app
+Content bleeding onto every tab has happened repeatedly. Known causes and
+fixes:
+- **A missing closing `</div>`** (one time it was the scroll-area container)
+  made all panels render as one long page. After any HTML edit, check that
+  `<div>` open/close tags balance, especially around tab panels.
+- **CSS class toggling alone is NOT enough.** Tab switching must set
+  `element.style.display` explicitly (`'block'` / `'none'`) on the panels.
+- The Trophies catch log sections are wrapped in `catchLogWrapper` and
+  `pbWrapper` divs with `style="display:none"` **written directly into the
+  HTML**, as one of several independent hiding layers. Do not remove these
+  wrappers or their inline styles.
+- Any NEW section added to a tab goes **inside that tab's panel container**,
+  never between panels or after the last panel.
+
+### 4.2 The single-file risk
+Everything shares one file, one CSS scope and one global JS scope.
+- Before deleting or renaming any CSS class, function, variable or element
+  ID, search the whole file for every use of it.
+- Removing a feature once deleted CSS used by OTHER features (stoplight rows,
+  lure reference cards) and once deleted the entire Trophies tab by mistake.
+  When removing something, delete only the exact blocks belonging to it and
+  list each deleted block in your summary.
+- New CSS should use specific class names so it can't restyle other sections.
+
+### 4.3 iOS Safari quirks
+- External image files hit CORS and caching problems on the home screen app.
+  Embed small images (icons) as base64 data URIs.
+- iOS caches hard. When Kirk says "I don't see the change", the first
+  suspect is cache, not code. Suggest a hard refresh or removing and re-adding
+  the home screen icon before changing code.
+- Test layouts at about 375–430 px wide. Tap targets should be big enough for
+  a thumb with cold or wet hands.
+
+### 4.4 Data and APIs
+- Weather: use mean sea-level pressure (`pressure_msl` or equivalent), not
+  surface pressure.
+- Time-based trends must anchor to the current time, not a fixed clock time.
+- localStorage keys and the catch data format are Kirk's real catch history.
+  **Never change a storage key or the saved data structure** without a
+  migration that keeps existing data, and without asking first.
+- **Never commit secret or admin keys** (e.g. a Supabase service-role key, a
+  Claude/Anthropic API key, database passwords). This repo is published
+  publicly by GitHub Pages, so anything committed is public.
+- A **public browser key designed for client-side use** (e.g. a Supabase anon
+  key or a Firebase web config) may be committed only after the database
+  security rules (e.g. row-level security) are in place and Kirk has approved
+  it. When unsure whether a key is safe to make public, stop and ask.
+- Once a shared database exists, all data written by the app must be
+  protected so a user can only change their own catches, and nobody can
+  delete or edit other people's entries.
+
+---
+
+## 5. Saskatchewan-specific defaults
+
+- **Units:** inches are the main length unit; pounds for weight; feet for
+  depth; °C for air/water temperature unless the existing UI shows otherwise.
+  Don't switch any unit to metric without asking.
+- **Species:** always all **18 SCPO-recognized species**. Never quietly reduce
+  a species list to a "common few".
+- **Official sources:** Government of Saskatchewan pages (Anglers Guide,
+  licences via HAL, season dates), SCPO provincial records, and the
+  Saskatchewan Wildlife Federation (SWF) record submission page. For the HAL
+  licensing link use the base URL, never a link containing an expiring queue
+  token.
+- **Community resources already in the app:** Ice Shanty SK, Sask Fishing
+  Club Facebook group, C-Map Genesis, GPS Nautical.
+- **Knots:** the app has no knot instructions of its own. The Refs tab's
+  "Knot & Rig Resources" section is three outside links: Fishing Knots by
+  Grog (animatedknots.com), Rigs by Dr. Fish, and Outdoor Canada: Walleye
+  Bottom Bouncing 101. The Dropper Loop Knot and Uni Knot don't appear
+  anywhere in `index.html`. The `.knot-*` CSS is still there but unused.
+- Kirk values **verified, sourced information**. For any fishing-science
+  claim, regulation or record value, don't invent numbers. If you can't
+  verify it, say so in your summary.
+
+---
+
+## 6. UI / style conventions
+
+Match the existing look. Copy the nearest existing example; don't invent new
+patterns.
+
+- **Collapsible sections:** dark teal button header with inline
+  "Click to view" / "Click to hide" text. Not pill buttons, not chevron
+  icons. Reuse the existing collapsible markup and CSS classes.
+- **Hero cards:** each tab opens with a gradient hero card. Refs, Library,
+  Maps and Trophies use `tab-hero`. Bite uses `bite-hero`, and Tackle uses
+  `today-tackle` (with `tab-hero-label` / `tab-hero-title` / `tab-hero-sub`
+  inside it). New tabs or major sections follow the `tab-hero` pattern.
+- **Card layouts:** compact, consistent spacing, readable outdoors in
+  sunlight.
+- **Defaults:** new collapsible sections start collapsed unless Kirk says
+  otherwise.
+- Emoji used as icons (🎣 📏 ⚖️ 🥇 🏆 📚 📍) are part of the style. Keep using
+  them the same way.
+
+---
+
+## 7. Checks before you finish ANY task
+
+Run these and report the results in your summary:
+
+1. **JS syntax check:** pull the contents of every `<script>` block into a
+   temporary file and run `node --check` on it. It must pass cleanly.
+2. **Div balance:** count `<div` openings against `</div>` closings across the
+   file and per tab panel. Report the counts.
+3. **Diff review:** read your own full diff. Every changed line must belong
+   to the requested change. Undo anything that doesn't.
+4. **Regression check:** walk the section 2 checklist for every tab your
+   change could reach. If you can, open the page in a headless browser at
+   mobile width and switch through all six tabs to confirm each shows only
+   its own content.
+5. **No secrets** in the diff.
+6. Commit on a feature branch, push, and tell Kirk it's ready for review.
+   Kirk merges to `main` himself after testing.
+
+---
+
+## 8. Code map (to be filled in from the real code)
+
+> First-session task: read `index.html` and fill in this section with the
+> real names. Afterwards, update this section whenever the structure changes.
+> Keep it short: names and one-line purposes, plus rough line ranges.
+
+_Line numbers are approximate, taken from `index.html` at commit `a40d635`
+(4,869 lines). CSS is lines 14–1261, HTML body 1262–2114, one `<script>`
+block 2115–4867._
+
+- Tab bar element / tab switching function: `<nav class="tab-bar">` with six
+  `.tab-btn` buttons (~2063–2088); `switchTab(name, btn)` (~3866–3888) sets
+  `style.display` on every `.panel` and toggles `.active`. On load, the
+  `DOMContentLoaded` handler (~2124–2135) hides every panel except Bite.
+- Tab panel container IDs (all six), all `.panel`:
+  - Bite: `panel-dashboard` (~1280–1345)
+  - Tackle: `panel-tackle` (~1348–1490)
+  - Refs: `panel-reference` (~1493–1594)
+  - Library: `panel-regs` (~1597–1747)
+  - Maps: `panel-maps` (~1750–1809)
+  - Trophies: `panel-log` (~1812–2059)
+  - Note: in the HTML, Library (`panel-regs`) comes before Maps, although
+    Maps comes first in the tab bar.
+- Scroll-area container: `<div class="scroll-area">` (~1277–2061), wraps all
+  six panels; CSS `.scroll-area` ~line 82.
+- Weather / GPS fetch functions: `initLocation()` (~2144, GPS, falls back to
+  Saskatoon 52.13, -106.67); `loadWeather(lat, lon)` (~2166, Open-Meteo
+  `current=…pressure_msl…&hourly=pressure_msl&timezone=auto&forecast_days=1`,
+  offline fallback on error); `updateConditions(data)` (~2190, condition
+  tiles, sun times); `getWindDir()` (~2238).
+- Bite rating calculation function: `updateBiteRating(data)` (~2441–2614);
+  `updateBiteRatingOffline(sun, moon)` (~2645–2721). Sets globals
+  `currentBiteScore` / `currentBiteLabel` (~2120). Helpers:
+  `getSolunarPeriods()` (~2389), `isWithinWindow()`, `minutesUntil()`,
+  `renderBiteWindows()` (~2616), `updateMoonDisplay()` (~2723),
+  `getMoonPhase()` (~3941), `getSunTimes()` (~3965), `formatTime()` (~4008).
+- Stoplight rendering function: `setStoplight(id, color, val, reason)`
+  (~2379). Markup `#stoplightRows` (~1302–1311), 8 rows with IDs
+  `sl-*` (dot), `slv-*` (value), `slr-*` (reason) for `pressure`, `trend`,
+  `moon`, `solunar`, `time`, `cloud`, `wind`, `season`. CSS `.sl-row` etc.
+  ~643.
+- Science popup open/close functions: `showSciencePopup(key)` (~2346),
+  `closeScienceModal()` (~2370), `closeScienceOnOverlay(e)` (~2374); content
+  in `scienceData` (~2244–2344, same 8 keys). Markup `#scienceModal`
+  (~2091–2101). CSS `.science-overlay`, `.science-sheet` … `.science-close`
+  (~1171–1260).
+- Lure database object(s): `lureDatabase` (~3124–3221, species → `open`/`ice`
+  → structure → `clear`/`murky`); `lureDatabaseExtended` (~4669–4863) merged
+  into it with `Object.assign` (~4865); `lureDetails` (~3235–3361, colours +
+  tip per lure); `lureRefData` (~3589–3608, Lure Reference list).
+- Lure Selector / Targeting Coach functions: Targeting Coach:
+  `updateTodayTackle(data)` (~2733) → `updateTargetCoach(data)`
+  (~2737–2958), fills `tcDepth`, `tcStructure`, `tcBathy`, `tcBottom`,
+  `tcColour` (+ `…Reason`). Lure Selector: `getLureRec()` (~3383–3587, run
+  by the "Get Recommendations" button, output in `#lureRecOutput`),
+  `getColourAdvice()` (~2960), `getJigWeight()` (~3017), `getRetrieve()`
+  (~3031, takes `biteModifier`), `getLureSpecificAdvice()` (~3363),
+  `setupSpeciesChips()` (~3223), `toggleLureSelector()` (~4512). Lure
+  Reference: `renderLureRefList()` (~3610), `openLureModal()` /
+  `closeLureModal()` (~3627 / ~3638, `#lureModal`), `toggleLureRef()`
+  (~4531).
+- Rod & Setup Guide data: `rodPowerData` (~4541), `rodActionData` (~4551),
+  `skSpeciesRodData` (~4558, 18 species), `fishingEnvData` (~4579),
+  `envIconMap` (~4590); `renderRodGuide()` (~4593), `toggleRodGuide()`
+  (~4521); `getRodRecommendation(species, waterType, depth, fishingLocation)`
+  (~4651) is called from `getLureRec()`.
+- Catch log save / render functions: `initCatchLog()` (~4017, fills
+  `#logSpecies` from `skRecords`), `toggleLogForm()` (~4031),
+  `collapseLogForm()` / `expandLogForm()` (~3890 / ~3900),
+  `handlePhotoSelect()` (~4042, sets `selectedPhotoBase64`),
+  `refreshConditionsDisplay()` (~4060), `getCurrentConditionsString()`
+  (~4086), `toggleConditionsImport()` (~4106), `updateRecordAlert()`
+  (~4114), `loadCatches()` / `saveCatches()` (~4185 / ~4191), `saveCatch()`
+  (~4208), `resetLogForm()` (~4289), `deleteCatch()` (~4309),
+  `renderCatchCards()` (~4321, into `#catchCardsContainer`), `showToast()`
+  (~4405).
+- Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
+  🥇🥈🥉); `togglePersonalBests()` (~3912), `collapsePersonalBests()`
+  (~3920), `expandPersonalBests()` (~3930). Top-3 trimming happens inside
+  `saveCatch()`.
+- SCPO records data + live fetch function: `skRecords` (~3751–3770, 18
+  species: weight, weightStr, length, lengthStr, water, year);
+  `speciesEmoji` (~3773); `renderRecordsTable(liveData, diffs)` (~3782,
+  into `#recordsTableWrap`, `#recordsDiffBanner`); `toggleRecords()`
+  (~3841). **No live-fetch function exists yet**: `renderRecordsTable` is
+  only ever called with `(null, null)`.
+- Master Angler data: `masterAnglerSizes` (~4470, minimum length in inches
+  per species), `isMasterAngler(species, lengthIn)` (~4496), `toggleMA()`
+  (~4502). Markup `#maCard` / `#maBody` (~1823–1919).
+- CSV export function: `exportCatchesCSV()` (~4414).
+- localStorage keys in use: only `sk_catch_log_v1` (`CATCH_STORAGE_KEY`,
+  ~4013). Format: an object keyed by species name, each an array (max 3) of
+  `{ id, species, length, weight, lure, depth, waterType, notes,
+  conditions, lat, lon, date, photo }`, where `photo` is a base64 data URL.
+- Collapsible section shared CSS classes / toggle function: there is **no
+  shared class or shared toggle function**. Each section copies the same
+  inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
+  with a `Click to view` / `Click to hide` label span, and a body div with
+  `style="display:none"`. Toggles: `toggleLureSelector`, `toggleRodGuide`,
+  `toggleLureRef`, `toggleMA`, `toggleRecords`, `toggleLogForm`. Section
+  titles above the cards use `.catches-section-header` (CSS ~1077).
+- `tab-hero` CSS: `.tab-hero`, `.tab-hero-label`, `.tab-hero-title`,
+  `.tab-hero-sub` (~831–870), plus legacy `.lib-hero*` aliases (~871–874).
+  Used by Refs, Library, Maps and Trophies. Bite uses `.bite-hero`; Tackle
+  uses `.today-tackle` with `tab-hero-*` children.
+- Base64 icon location (`<link rel="apple-touch-icon">`): line 11 (180×180
+  PNG data URI); line 12 is `<link rel="icon">` (192×192, data URI).
+- Unused code (found during mapping, left in place): `regData`,
+  `renderRegs()`, `renderRegCards()`, `toggleReg()`, `filterRegs()`
+  (~3645–3749) are never called; `.knot-*` CSS (~566–581) has no matching
+  markup.
+
+---
+
+## 9. Keeping this file current
+
+- Whenever a change alters the app's structure, features, data storage,
+  regression checklist (section 2), technical lessons (section 4) or
+  conventions (sections 5–6), update the matching sections of this file **in
+  the same pull request** as the code change.
+- Update section 8 (Code map) whenever functions, IDs, storage keys or tab
+  structure change.
+- When a new hard-won lesson comes up (a bug that took several attempts to
+  fix), add it to section 4.
+- List every CLAUDE.md edit in your summary so Kirk can review it.
+- Never delete or weaken a rule in sections 3–4 without Kirk's explicit
+  approval.
+
+---
+
+## 10. Known bugs (not yet fixed)
+
+Found while mapping `index.html` at commit `a40d635`. None of these have been
+fixed. Fix them only when Kirk asks, one per commit.
+
+1. **Lake Whitefish gets no lure results.** The species dropdown says "Lake
+   Whitefish", but the lure database calls it "Whitefish". When you pick that
+   species, the Lure Selector finds no match and shows nothing. Section 2
+   says it covers all 18 species.
+2. **Pressure trend reads wrong from midnight to 3 AM.** The trend is
+   anchored to the current hour, as the rule says. But the weather request
+   only gets today's hours, so before 3 AM there's no reading from 3 hours
+   earlier. The row then shows "→ Steady" in green, which is the best rating.
+3. **Some lure matching is partial.** The ice and open-water lure lists use
+   exact matching. The colour and tip lookup for each lure falls back to
+   "contains" and first-word matching, which the rule forbids. Five lures are
+   also listed twice in that data, for example Jigging Rapala #5, and the
+   second copy wins.
+4. **The record message is different when you save.** The live alert says
+   "POTENTIAL PROVINCIAL RECORD!" and checks both length and weight. The
+   pop-up after saving says "🌎 PROVINCIAL RECORD!" and checks length only.
+5. **You can save a catch with weight only.** The podium still ranks by
+   length. But the top-3 sort doesn't handle a missing length, so the order of
+   those catches can't be relied on.
+6. **The Personal Bests Podium doesn't follow the collapsible style.** It uses
+   a ▼ chevron on a plain header, not the teal "Click to view" button, and it
+   opens by itself when you go to Trophies. The Personal Podium Entry Form
+   starts collapsed, as the rule says.
+
+**Needs checking:** the Master Angler list (`masterAnglerSizes`) has 23
+species, including some outside the 18, such as Goldeye, Cisco and Smallmouth
+Bass. That may be correct for the program, but it hasn't been checked against
+SWF's Master Angler list.
