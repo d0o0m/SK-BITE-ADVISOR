@@ -1258,6 +1258,24 @@
     min-height: 52px;
   }
   .science-close:active { background: var(--water-light); }
+
+  /* ANGLER SIGN-IN + ANGLERS ADMIN (Trophies tab, Supabase) */
+  .angler-msg { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+  .angler-msg.angler-error { color: #b91c1c; font-weight: 600; }
+  .angler-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .angler-name-btn { width: 100%; min-height: 56px; font-size: 18px; }
+  .angler-pin-input {
+    width: 100%; padding: 14px; font-size: 28px; letter-spacing: 12px; text-align: center;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-3);
+    color: var(--text-primary); margin-bottom: 12px; box-sizing: border-box;
+  }
+  .angler-row {
+    display: flex; align-items: center; gap: 8px; padding: 10px 0;
+    border-top: 1px solid var(--border);
+  }
+  .angler-row-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .angler-row-sub { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+  .angler-row .btn-secondary { padding: 10px 12px; min-height: 48px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -1817,6 +1835,42 @@
       <div class="tab-hero-sub">Log your top catches · Chase SK provincial records · Track personal bests by species</div>
     </div>
 
+    <!-- ANGLER SIGN-IN (shared catch log, Supabase) -->
+    <div class="catches-section-header" style="margin-top:4px;">👤 Angler Sign-In</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="anglerCard">
+      <button onclick="toggleAngler()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;"><span id="anglerHeaderName">Not signed in</span>: <span id="anglerToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="anglerBody" style="display:none;padding:14px 16px;">
+        <div id="anglerPanel"><div class="angler-msg">Connecting…</div></div>
+      </div>
+    </div>
+
+    <!-- ANGLERS ADMIN (organizer only; the database also enforces this) -->
+    <div id="anglerAdminSection" style="display:none;">
+      <div class="catches-section-header">👥 Anglers (Organizer)</div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <button onclick="toggleAnglerAdmin()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Manage Anglers: <span id="anglerAdminToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          </div>
+        </button>
+        <div id="anglerAdminBody" style="display:none;padding:14px 16px;">
+          <div class="log-field-row">
+            <div class="log-field">
+              <label for="newAnglerName">Add an angler</label>
+              <input type="text" id="newAnglerName" maxlength="30" placeholder="First name or nickname" autocomplete="off">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addAngler()">➕ Add Angler</button>
+          <div class="angler-msg" style="margin-top:10px;">They open the app, go to Trophies → Angler Sign-In, tap their name and choose a 4-digit PIN.</div>
+          <div id="anglerAdminList"></div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- MASTER ANGLER PROGRAM -->
     <div class="catches-section-header" style="margin-top:4px;">🏅 Saskatchewan Master Angler Program</div>
@@ -2112,6 +2166,8 @@
 <!-- CATCH TOAST -->
 <div class="catch-toast" id="catchToast"></div>
 
+<!-- Supabase client for the shared catch log (pinned version + integrity check). Loads async so the app never waits on it. -->
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous" onload="window.sbLibReady=true; if (window.initAngler) initAngler();" onerror="window.sbLibFailed=true; if (window.anglerOffline) anglerOffline();"></script>
 <script>
 // ===================== APP STATE =====================
 let currentLat = null, currentLon = null;
@@ -2132,6 +2188,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRecordsTable(null, null);
   setupSpeciesChips();
   initCatchLog();
+  if (window.sbLibReady) initAngler(); else if (window.sbLibFailed) anglerOffline();
 });
 
 function setHeaderDate() {
@@ -4506,6 +4563,246 @@ function toggleMA() {
   const isOpen = body.style.display !== 'none';
   body.style.display = isOpen ? 'none' : 'block';
   if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+}
+
+// ===================== ANGLER SIGN-IN (Supabase) =====================
+// Public project URL + publishable key: designed to be public. Access is
+// enforced by the row-level security rules in supabase/schema.sql.
+const SUPABASE_URL = 'https://awfvpsvvgvrtecbzlrlh.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_HgSzzlLkFAnbvs5wMqQXKg_SiDQ1KHz';
+let sbClient = null;          // Supabase client (null until the library loads)
+let currentAngler = null;     // { member_id, display_name, is_organizer, group_id } or null
+let anglerList = [];          // [{ id, display_name, has_pin }]
+let anglerPick = null;        // angler tapped on the sign-in list
+let anglerMessage = '';       // last error / info message
+let anglerBusy = false;
+let anglerUnreachable = false; // true when the last refresh couldn't reach Supabase
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function toggleAngler() {
+  const body  = document.getElementById('anglerBody');
+  const label = document.getElementById('anglerToggleLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+}
+
+function toggleAnglerAdmin() {
+  const body  = document.getElementById('anglerAdminBody');
+  const label = document.getElementById('anglerAdminToggleLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+}
+
+function anglerOffline() {
+  sbClient = null;
+  anglerMessage = "Can't reach the shared catch log right now (no signal?). Everything else in the app works as normal.";
+  renderAnglerPanel();
+}
+
+async function initAngler() {
+  if (sbClient || !window.supabase || !window.supabase.createClient) return;
+  sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'sk_angler_session_v1' }
+  });
+  await refreshAngler();
+}
+
+async function refreshAngler() {
+  if (!sbClient) { anglerOffline(); return; }
+  try {
+    currentAngler = null;
+    const { data: sess } = await sbClient.auth.getSession();
+    if (sess && sess.session) {
+      const { data, error } = await sbClient.rpc('my_angler');
+      if (error) {
+        // Stale session on this phone (e.g. expired): drop it and show the name list.
+        await sbClient.auth.signOut({ scope: 'local' });
+      } else {
+        currentAngler = data || null;
+      }
+    }
+    anglerMessage = '';
+    const { data: list, error: listErr } = await sbClient.rpc('list_anglers');
+    if (listErr) throw listErr;
+    anglerList = list || [];
+    anglerUnreachable = false;
+  } catch (e) {
+    anglerUnreachable = true;
+    anglerMessage = "Can't reach the shared catch log right now (no signal?). Everything else in the app works as normal.";
+  }
+  renderAnglerPanel();
+  renderAnglerAdmin();
+}
+
+function renderAnglerPanel() {
+  const panel  = document.getElementById('anglerPanel');
+  const header = document.getElementById('anglerHeaderName');
+  if (!panel) return;
+  if (header) header.textContent = currentAngler
+    ? 'Signed in as ' + currentAngler.display_name : 'Not signed in';
+  const msg = anglerMessage ? `<div class="angler-msg angler-error">${escHtml(anglerMessage)}</div>` : '';
+
+  if (!sbClient) {
+    panel.innerHTML = msg + `<button class="btn-secondary" style="width:100%;" onclick="location.reload()">↻ Try again</button>`;
+    return;
+  }
+  if (anglerUnreachable && !currentAngler) {
+    panel.innerHTML = msg + `<button class="btn-secondary" style="width:100%;" onclick="refreshAngler()">↻ Try again</button>`;
+    return;
+  }
+  if (currentAngler) {
+    panel.innerHTML = msg + `
+      <div class="angler-msg">✅ Signed in as <strong>${escHtml(currentAngler.display_name)}</strong>${currentAngler.is_organizer ? ' (Organizer)' : ''} on this phone.</div>
+      <button class="btn-secondary" style="width:100%;" onclick="anglerSignOut()">Sign out</button>`;
+    return;
+  }
+  if (anglerPick) {
+    const setting = !anglerPick.has_pin;
+    panel.innerHTML = msg + `
+      <div class="angler-msg">${setting
+        ? `Hi <strong>${escHtml(anglerPick.display_name)}</strong>! Choose a 4-digit PIN. You'll use it to sign in on a new phone.`
+        : `Enter the 4-digit PIN for <strong>${escHtml(anglerPick.display_name)}</strong>.`}</div>
+      <input class="angler-pin-input" id="anglerPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="PIN">
+      ${setting ? `<input class="angler-pin-input" id="anglerPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Type the PIN again">
+      <div class="angler-msg" style="margin-top:-6px;">Type it again to confirm.</div>` : ''}
+      <button class="btn-primary" onclick="submitAnglerPin()" ${anglerBusy ? 'disabled' : ''}>${setting ? 'Save PIN & sign in' : 'Sign in'}</button>
+      <button class="btn-secondary" style="width:100%;margin-top:10px;" onclick="anglerPick=null;anglerMessage='';renderAnglerPanel();">← Back to names</button>`;
+    const pin = document.getElementById('anglerPin');
+    if (pin) pin.focus();
+    return;
+  }
+  if (!anglerList.length) {
+    panel.innerHTML = msg + `<div class="angler-msg">No anglers yet. The organizer adds names first.</div>`;
+    return;
+  }
+  panel.innerHTML = msg + `
+    <div class="angler-msg">Tap your name:</div>
+    <div class="angler-names">${anglerList.map(a =>
+      `<button class="btn-secondary angler-name-btn" onclick="pickAngler('${a.id}')">${escHtml(a.display_name)}</button>`).join('')}
+    </div>`;
+}
+
+function pickAngler(id) {
+  anglerPick = anglerList.find(a => a.id === id) || null;
+  anglerMessage = '';
+  renderAnglerPanel();
+}
+
+async function ensureAnonSession() {
+  const { data } = await sbClient.auth.getSession();
+  if (data && data.session) return;
+  const { error } = await sbClient.auth.signInAnonymously();
+  if (error) throw error;
+}
+
+async function submitAnglerPin() {
+  if (!sbClient || !anglerPick || anglerBusy) return;
+  const pin  = (document.getElementById('anglerPin')  || {}).value || '';
+  const pin2El = document.getElementById('anglerPin2');
+  if (!/^[0-9]{4}$/.test(pin)) { anglerMessage = 'The PIN must be exactly 4 digits.'; renderAnglerPanel(); return; }
+  if (pin2El && pin2El.value !== pin) { anglerMessage = "The two PINs don't match. Try again."; renderAnglerPanel(); return; }
+  anglerBusy = true;
+  try {
+    await ensureAnonSession();
+    const fn = anglerPick.has_pin ? 'angler_sign_in' : 'angler_set_pin';
+    const { data, error } = await sbClient.rpc(fn, { p_member: anglerPick.id, p_pin: pin });
+    if (error) throw error;
+    if (data && data.ok) {
+      anglerPick = null; anglerMessage = '';
+      showToast('✅ Signed in as ' + data.display_name);
+      anglerBusy = false;
+      await refreshAngler();
+      return;
+    }
+    const err = data && data.error;
+    if (err === 'wrong_pin') anglerMessage = `Wrong PIN. ${data.attempts_left} ${data.attempts_left === 1 ? 'try' : 'tries'} left before a 15-minute lock.`;
+    else if (err === 'locked') anglerMessage = 'Too many wrong PINs. This name is locked until ' +
+      new Date(data.locked_until).toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
+    else if (err === 'needs_pin') { anglerPick.has_pin = false; anglerMessage = 'This name needs a new PIN. Choose one below.'; }
+    else if (err === 'already_has_pin') { anglerPick.has_pin = true; anglerMessage = 'This name already has a PIN. Enter it to sign in.'; }
+    else if (err === 'unknown_angler') { anglerPick = null; anglerMessage = 'That name is no longer on the list.'; }
+    else anglerMessage = 'Sign-in failed. Please try again.';
+  } catch (e) {
+    anglerMessage = "Couldn't reach the shared catch log. Check your signal and try again.";
+  }
+  anglerBusy = false;
+  renderAnglerPanel();
+}
+
+async function anglerSignOut() {
+  if (!sbClient) return;
+  try { await sbClient.rpc('angler_sign_out'); } catch (e) { /* signed out locally below either way */ }
+  currentAngler = null; anglerPick = null; anglerMessage = '';
+  showToast('Signed out');
+  await refreshAngler();
+}
+
+// ── Anglers admin (organizer only) ──
+function renderAnglerAdmin() {
+  const section = document.getElementById('anglerAdminSection');
+  const list    = document.getElementById('anglerAdminList');
+  if (!section || !list) return;
+  const isOrg = !!(currentAngler && currentAngler.is_organizer);
+  section.style.display = isOrg ? 'block' : 'none';
+  if (!isOrg) { list.innerHTML = ''; return; }
+  list.innerHTML = anglerList.map(a => {
+    const me = a.id === currentAngler.member_id;
+    return `<div class="angler-row">
+      <div class="angler-row-name">${escHtml(a.display_name)}${me ? ' (you)' : ''}<br>
+        <span class="angler-row-sub">${a.has_pin ? 'PIN set' : 'Waiting for them to choose a PIN'}</span></div>
+      ${a.has_pin && !me ? `<button class="btn-secondary" onclick="resetAnglerPin('${a.id}')">Reset PIN</button>` : ''}
+      ${!me ? `<button class="btn-secondary" onclick="removeAngler('${a.id}')">Remove</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function adminCall(fn, args, okMsg) {
+  if (!sbClient) { showToast("⚠️ Can't reach the shared catch log"); return; }
+  try {
+    const { data, error } = await sbClient.rpc(fn, args);
+    if (error) throw error;
+    if (data && data.ok) { showToast(okMsg); await refreshAngler(); return true; }
+    const err = data && data.error;
+    showToast(err === 'name_taken' ? '⚠️ That name is already on the list'
+      : err === 'name_format' ? '⚠️ Names must be 1–30 characters'
+      : err === 'not_organizer' ? '⚠️ Only the organizer can do that'
+      : '⚠️ Something went wrong. Try again.');
+  } catch (e) {
+    showToast("⚠️ Can't reach the shared catch log");
+  }
+  return false;
+}
+
+async function addAngler() {
+  const input = document.getElementById('newAnglerName');
+  const name = (input && input.value || '').trim();
+  if (!name) { showToast('⚠️ Type a name first'); return; }
+  if (await adminCall('admin_add_angler', { p_name: name }, '✅ Added ' + name)) input.value = '';
+}
+
+function anglerName(id) {
+  const a = anglerList.find(x => x.id === id);
+  return a ? a.display_name : 'this angler';
+}
+
+async function resetAnglerPin(id) {
+  const name = anglerName(id);
+  if (!confirm(`Reset ${name}'s PIN? They'll choose a new one next time they sign in. Their catches are kept.`)) return;
+  await adminCall('admin_reset_pin', { p_member: id }, '✅ PIN reset for ' + name);
+}
+
+async function removeAngler(id) {
+  const name = anglerName(id);
+  if (!confirm(`Remove ${name}? They won't be able to sign in. Their catches are kept, and adding the same name again brings them back.`)) return;
+  await adminCall('admin_remove_angler', { p_member: id }, '✅ Removed ' + name);
 }
 
 // ===================== TACKLE TAB TOGGLES =====================

@@ -10,7 +10,9 @@ exactly, look for the closest one.
 ## 1. Create the account and project
 1. Go to supabase.com and sign up. Signing in with your GitHub account is the
    easiest.
-2. Click **New project**.
+2. If asked to **create an organization** first, do so (it's just a folder for
+   projects): any name, type **Personal**, plan **Free**.
+3. Click **New project**.
    - **Name:** `sk-bite-advisor`
    - **Database password:** let it generate one and save it in your password
      manager. You won't need it for the app. **Never** share it or paste it
@@ -18,14 +20,21 @@ exactly, look for the closest one.
    - **Region:** Canada (Central) if it's offered, otherwise the closest US
      region.
    - **Plan:** Free.
-3. Wait a minute or two while it sets up.
+   - **Data access:** keep **Enable Data API** on, leave **Grant API access to
+     new tables automatically** off, and turn **Enable RLS on new tables
+     automatically** on.
+   - Skip **Connect GitHub**.
+4. Wait a minute or two while it sets up.
 
 ## 2. Create the tables and security rules
 1. Optional: if you want a display name other than **Kirk**, open
    `supabase/schema.sql` and change `'Kirk'` in the last few lines first.
 2. In Supabase, open **SQL Editor** → **New query**.
 3. Paste the **entire** contents of `supabase/schema.sql` and click **Run**.
-4. You should see "Success. No rows returned". Running it again later is
+4. Supabase may warn about "destructive operations". That's expected: the
+   script removes old copies of its own security rules before recreating
+   them, and never deletes tables or data. Click **Run query**.
+5. You should see "Success. No rows returned". Running it again later is
    safe: it won't duplicate anything.
 
 ## 3. Turn on anonymous sign-in
