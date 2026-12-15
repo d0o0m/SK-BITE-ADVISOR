@@ -3016,7 +3016,7 @@ function getColourAdvice(clarity, light, waterTemp, species, depth) {
 // ===================== JIG WEIGHT GUIDE =====================
 function getJigWeight(depth, waterType, species) {
   if (waterType === 'ice') {
-    if (['Yellow Perch', 'Whitefish'].includes(species)) return { weight: '1/32–1/16oz tungsten', note: 'Go as light as possible through the ice for finesse species.' };
+    if (['Yellow Perch', 'Lake Whitefish'].includes(species)) return { weight: '1/32–1/16oz tungsten', note: 'Go as light as possible through the ice for finesse species.' };
     if (depth > 30) return { weight: '3/8–1/2oz', note: 'Heavier needed to reach bottom fast in deep ice holes.' };
     return { weight: '1/8–1/4oz', note: 'Standard ice jig weight for most SK species at this depth.' };
   }
@@ -3060,7 +3060,7 @@ function getRetrieve(waterTemp, species, waterType, biteModifier) {
         if (biteModifier === 'aggressive')            return { speed: 'Subtle Jigging (+)', tip: 'EXCELLENT - perch are active. 3-4" lifts, 1-2 sec pauses. Consistent cadence - keep going when you get a bite in the school.' };
         return { speed: 'Subtle Jigging', tip: '2-3" lifts, 2-3 sec pauses. Mark depth of first fish and do not deviate. Entire school is on that layer.' };
 
-      case 'Whitefish':
+      case 'Lake Whitefish':
         if (biteModifier === 'deadstick') return { speed: 'Fully Still', tip: 'Poor conditions - whitefish lock up completely. Deadstick dead minnow, no rod action at all. Come back in 20 min.' };
         if (biteModifier === 'aggressive') return { speed: 'Near Motionless (+)', tip: 'Even in excellent conditions, whitefish need subtlety. 1-2" lifts only - slightly more frequent than normal.' };
         return { speed: 'Near Motionless', tip: 'Barely twitch 1" every 3-5 sec. Deadstick second hole. Lightest line possible (2-4lb). Often suspended - try multiple depths.' };
@@ -3097,7 +3097,7 @@ function getRetrieve(waterTemp, species, waterType, biteModifier) {
       if (cold) return { speed: modSpeed('Very Slow'), tip: 'Cold water perch - tiny movements near bottom only. Find school and lock in the depth.' };
       return { speed: modSpeed('Slow Hop'), tip: 'Small 2-4" hops near bottom. Find school at exact depth - once you get a bite, do not move. Dead minnow head tip increases hookups.' };
 
-    case 'Whitefish':
+    case 'Lake Whitefish':
       if (biteModifier === 'deadstick') return { speed: 'Nearly Still', tip: 'Poor conditions - near-zero movement on sandy/gravel flats. Lightest possible line. Set hook on the lightest tap.' };
       if (biteModifier === 'aggressive') return { speed: 'Very Slow (+)', tip: 'Even in excellent conditions, whitefish need extreme subtlety. Slightly more frequent jigging is the most you can do.' };
       return { speed: modSpeed('Near Still'), tip: 'Smallest jig barely moving near bottom on sandy or gravel flats. Light line (4-6lb max). Any significant movement spooks them.' };
@@ -3186,7 +3186,7 @@ const lureDatabase = {
       mid:      { clear: ['Large Balanced Jig', 'Glide Bait', 'Jigging Rapala #9'], murky: ['Glow Balanced Jig', 'Glow Glide Bait', 'Glow Jigging Rapala #9'] }
     }
   },
-  Whitefish: {
+  'Lake Whitefish': {
     open: {
       weed:     { clear: ['Tiny Jig 1/32oz + Twister', 'Micro Spoon 1/16oz', 'Micro Jigging Rapala #3'], murky: ['Chartreuse Tiny Jig', 'Glow Micro Spoon', 'Bright Micro Spoon'] },
       rock:     { clear: ['Small Spoon 1/8oz', 'Micro Jigging Rapala #3', 'Micro Jig 1/32oz'], murky: ['Glow Small Spoon', 'Glow Micro Jig', 'Chartreuse Micro Spoon'] },

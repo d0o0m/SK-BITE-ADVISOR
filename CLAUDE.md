@@ -388,13 +388,13 @@ block 2115–4867._
 
 ## 10. Known bugs (not yet fixed)
 
-Found while mapping `index.html` at commit `a40d635`. None of these have been
-fixed. Fix them only when Kirk asks, one per commit.
+Found while mapping `index.html` at commit `a40d635`. Fix them only when Kirk
+asks, one per commit. Fixed bugs stay listed (marked FIXED) so the numbers
+don't change.
 
-1. **Lake Whitefish gets no lure results.** The species dropdown says "Lake
-   Whitefish", but the lure database calls it "Whitefish". When you pick that
-   species, the Lure Selector finds no match and shows nothing. Section 2
-   says it covers all 18 species.
+1. **FIXED: Lake Whitefish gets no lure results.** The lure database key and
+   the jig-weight / retrieve checks used "Whitefish" while the dropdown sends
+   "Lake Whitefish". All four now use "Lake Whitefish".
 2. **Pressure trend reads wrong from midnight to 3 AM.** The trend is
    anchored to the current hour, as the rule says. But the weather request
    only gets today's hours, so before 3 AM there's no reading from 3 hours
