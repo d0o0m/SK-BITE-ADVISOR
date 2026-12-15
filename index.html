@@ -4340,8 +4340,8 @@ function renderCatchCards() {
 
     withMedals.forEach(c => {
       const rec = skRecords[species];
-      const isRecord = rec && rec.length && c.length >= rec.length;
-      const isNearRecord = rec && rec.length && (rec.length - c.length) <= 1 && (rec.length - c.length) > 0;
+      const isRecord = rec && ((c.length && rec.length && c.length >= rec.length) || (c.weight && rec.weight && c.weight >= rec.weight));
+      const isNearRecord = rec && !isRecord && ((c.length && rec.length && (rec.length - c.length) <= 1) || (c.weight && rec.weight && (rec.weight - c.weight) <= 2));
 
       const dateStr = new Date(c.date).toLocaleDateString('en-CA', { month:'short', day:'numeric', year:'numeric' });
       const gpsStr = (c.lat && c.lon) ? `${c.lat}°N ${Math.abs(c.lon)}°W` : '';
