@@ -1261,6 +1261,15 @@
   .science-close:active { background: var(--water-light); }
 
   /* ANGLER SIGN-IN + ANGLERS ADMIN (Trophies tab, Supabase) */
+  .angler-chip {
+    position: absolute; top: 14px; right: 14px; z-index: 1;
+    max-width: 45%; min-height: 36px; padding: 6px 14px;
+    background: rgba(255,255,255,0.16); color: white;
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 18px; cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .angler-chip:active { background: rgba(255,255,255,0.28); }
   .angler-msg { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
   .angler-msg.angler-error { color: #b91c1c; font-weight: 600; }
   .angler-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
@@ -1882,21 +1891,10 @@
 
     <div class="tab-hero">
       <div class="tab-hero-label">SK Bite Advisor</div>
+      <!-- ANGLER SIGN-IN: small button, opens #anglerModal -->
+      <button class="angler-chip" id="anglerChip" onclick="openAnglerModal()"><span id="anglerHeaderName">Sign in</span></button>
       <div class="tab-hero-title">Trophy Room</div>
       <div class="tab-hero-sub">Log your top catches · Chase SK provincial records · Track personal bests by species</div>
-    </div>
-
-    <!-- ANGLER SIGN-IN (shared catch log, Supabase) -->
-    <div class="catches-section-header" style="margin-top:4px;">Angler Sign-In</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="anglerCard">
-      <button onclick="toggleAngler()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;"><span id="anglerHeaderName">Not signed in</span>: <span id="anglerToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-        </div>
-      </button>
-      <div id="anglerBody" style="display:none;padding:14px 16px;">
-        <div id="anglerPanel"><div class="angler-msg">Connecting…</div></div>
-      </div>
     </div>
 
     <!-- LOG A CATCH: call-to-action button; the form opens under it -->
@@ -1905,7 +1903,7 @@
       <div class="card" style="padding:0;overflow:hidden;">
       <div class="log-form-body" id="logFormBody" style="display:none;">
 
-        <div class="angler-msg" id="logSignInNote" style="display:none;">👤 <strong>Sign in first</strong> (Angler Sign-In at the top of Trophies). Your catches are saved to your account, even with no signal: they upload when you're back in range.</div>
+        <div class="angler-msg" id="logSignInNote" style="display:none;">👤 <strong>Sign in first</strong> (tap <strong>Sign in</strong> at the top right of the Trophy Room). Your catches are saved to your account, even with no signal: they upload when you're back in range.</div>
 
         <!-- PHOTO UPLOAD -->
         <div class="photo-upload-zone" id="photoUploadZone" onclick="document.getElementById('photoInput').click()">
@@ -2167,7 +2165,7 @@
             </div>
           </div>
           <button class="btn-primary" onclick="addAngler()">➕ Add Angler</button>
-          <div class="angler-msg" style="margin-top:10px;">They open the app, go to Trophies → Angler Sign-In, tap their name and choose a 4-digit PIN.</div>
+          <div class="angler-msg" style="margin-top:10px;">They open the app, go to Trophies → Sign in (top right), tap their name and choose a 4-digit PIN.</div>
           <div id="anglerAdminList"></div>
         </div>
       </div>
@@ -2269,6 +2267,15 @@
 </div>
 
 <!-- CONTEST CATCH DETAILS (tap a leaderboard row) -->
+<div class="modal-overlay" id="anglerModal" onclick="closeAnglerModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Angler Sign-In</div>
+    <div id="anglerPanel"><div class="angler-msg">Connecting…</div></div>
+    <button class="btn-secondary" style="width:100%;margin-top:14px;" onclick="closeAnglerModal()">Close</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="contestCatchModal" onclick="closeContestCatch(event)">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -4577,7 +4584,7 @@ function renderLegacyCatchesBox() {
     ? ` ${plural(st.skipped)} with no length (weight only) can't be moved; ${st.skipped === 1 ? 'it goes' : 'they go'} into the CSV backup that downloads when you remove the phone copy.` : '';
   let text, showMove = false, showRemove = false;
   if (!currentAngler) {
-    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Sign in (top of Trophies) to move them to your account.`;
+    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Sign in (top right of the Trophy Room) to move them to your account.`;
   } else if (st.movable.length && st.notMoved.length) {
     text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Move ${plural(st.notMoved.length)} to ${escHtml(currentAngler.display_name)}'s account. Nothing is removed from this phone until you tap Remove later.${skippedNote}`;
     showMove = true;
@@ -4763,7 +4770,7 @@ async function loadChampions(k) {
 function renderContests() {
   const panel = document.getElementById('contestPanel');
   if (!panel) return;
-  if (!currentAngler) { panel.innerHTML = '<div class="angler-msg">Sign in (Angler Sign-In, top of Trophies) to see contests.</div>'; return; }
+  if (!currentAngler) { panel.innerHTML = '<div class="angler-msg">Sign in (top right of the Trophy Room) to see contests.</div>'; return; }
   if (!sbClient || (contestLoadError && !contestList)) {
     panel.innerHTML = `<div class="angler-msg">Can't reach the shared catch log right now (no signal?).</div>
       <button class="btn-secondary" style="width:100%;" onclick="loadContests()">Try again</button>`;
@@ -5077,7 +5084,7 @@ function saveCatch() {
   const hasLength = !isNaN(lengthVal) && lengthVal > 0;
   const hasWeight = !isNaN(weightVal) && weightVal > 0;
   if (!hasLength) { showToast('⚠️ Please enter a length: podiums and contests rank by length'); return; }
-  if (!currentAngler) { showToast('⚠️ Sign in first: Angler Sign-In at the top of Trophies'); return; }
+  if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Trophy Room'); return; }
   if (photoProcessing) { showToast('⏳ Still preparing the photo. Tap Save again in a second.'); return; }
 
   const conditions = importConditions ? getCurrentConditionsString() : null;
@@ -5256,7 +5263,8 @@ function renderCatchCards() {
   if (!currentAngler) {
     container.innerHTML = `<div class="empty-trophy-state">
       <div class="empty-icon">👤</div>
-      <p>Sign in (Angler Sign-In, top of Trophies)<br>to log catches and see your podium.</p>
+      <p>Sign in to log catches<br>and see your podium.</p>
+      <button class="btn-primary" style="margin-top:12px;" onclick="openAnglerModal()">Sign in</button>
     </div>`;
     return;
   }
@@ -5430,13 +5438,15 @@ function escHtml(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function toggleAngler() {
-  const body  = document.getElementById('anglerBody');
-  const label = document.getElementById('anglerToggleLabel');
-  if (!body) return;
-  const isOpen = body.style.display !== 'none';
-  body.style.display = isOpen ? 'none' : 'block';
-  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+function openAnglerModal() {
+  renderAnglerPanel();
+  document.getElementById('anglerModal').classList.add('open');
+}
+
+function closeAnglerModal(e) {
+  if (e && e.target !== document.getElementById('anglerModal')) return;
+  document.getElementById('anglerModal').classList.remove('open');
+  if (anglerPick) { anglerPick = null; anglerMessage = ''; }
 }
 
 function toggleAnglerAdmin() {
@@ -5499,8 +5509,7 @@ function renderAnglerPanel() {
   const panel  = document.getElementById('anglerPanel');
   const header = document.getElementById('anglerHeaderName');
   if (!panel) return;
-  if (header) header.textContent = currentAngler
-    ? 'Signed in as ' + currentAngler.display_name : 'Not signed in';
+  if (header) header.textContent = currentAngler ? currentAngler.display_name : 'Sign in';
   const msg = anglerMessage ? `<div class="angler-msg angler-error">${escHtml(anglerMessage)}</div>` : '';
 
   if (!sbClient) {
@@ -5572,6 +5581,7 @@ async function submitAnglerPin() {
       anglerPick = null; anglerMessage = '';
       showToast('✅ Signed in as ' + data.display_name);
       anglerBusy = false;
+      closeAnglerModal();
       await refreshAngler();
       return;
     }
@@ -5595,6 +5605,7 @@ async function anglerSignOut() {
   try { await sbClient.rpc('angler_sign_out'); } catch (e) { /* signed out locally below either way */ }
   currentAngler = null; anglerPick = null; anglerMessage = '';
   cloudCatches = null; clearPodiumCache();
+  closeAnglerModal();
   showToast('Signed out');
   await refreshAngler();
 }
