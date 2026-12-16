@@ -2175,7 +2175,7 @@
             </div>
           </div>
           <button class="btn-primary" onclick="addAngler()">➕ Add Angler</button>
-          <div class="angler-msg" style="margin-top:10px;">They open the app, go to Trophies → Sign in (top right), tap their name and choose a 4-digit PIN.</div>
+          <div class="angler-msg" style="margin-top:10px;">Tap <strong>Invite</strong> next to a name to send them the app link and sign-in steps by text or email. They tap their name and choose a 4-digit PIN.</div>
           <div id="anglerAdminList"></div>
         </div>
       </div>
@@ -5513,6 +5513,7 @@ async function refreshAngler() {
   renderAnglerPanel();
   renderAnglerAdmin();
   onAnglerChanged();
+  applyInviteLink();
 }
 
 function renderAnglerPanel() {
@@ -5633,6 +5634,7 @@ function renderAnglerAdmin() {
     return `<div class="angler-row">
       <div class="angler-row-name">${escHtml(a.display_name)}${me ? ' (you)' : ''}<br>
         <span class="angler-row-sub">${a.has_pin ? 'PIN set' : 'Waiting for them to choose a PIN'}</span></div>
+      ${!me ? `<button class="btn-secondary" onclick="inviteAngler('${a.id}')">Invite</button>` : ''}
       ${a.has_pin && !me ? `<button class="btn-secondary" onclick="resetAnglerPin('${a.id}')">Reset PIN</button>` : ''}
       ${!me ? `<button class="btn-secondary" onclick="removeAngler('${a.id}')">Remove</button>` : ''}
     </div>`;
@@ -5660,7 +5662,7 @@ async function addAngler() {
   const input = document.getElementById('newAnglerName');
   const name = (input && input.value || '').trim();
   if (!name) { showToast('⚠️ Type a name first'); return; }
-  if (await adminCall('admin_add_angler', { p_name: name }, '✅ Added ' + name)) input.value = '';
+  if (await adminCall('admin_add_angler', { p_name: name }, '✅ Added ' + name + '. Tap Invite next to their name to send them the app.')) input.value = '';
 }
 
 function anglerName(id) {
@@ -5678,6 +5680,55 @@ async function removeAngler(id) {
   const name = anglerName(id);
   if (!confirm(`Remove ${name}? They won't be able to sign in. Their catches are kept, and adding the same name again brings them back.`)) return;
   await adminCall('admin_remove_angler', { p_member: id }, '✅ Removed ' + name);
+}
+
+// ── Invite an angler (organizer) ──
+// The live app address (GitHub Pages). Fixed, so invites are right even when sent from a test copy.
+const APP_URL = 'https://d0o0m.github.io/SK-BITE-ADVISOR/';
+
+// Opens the phone's share sheet (Mail, Messages, …) with a ready-made invite; a computer
+// without a share sheet gets a new email. Nothing is sent or stored by the app itself.
+async function inviteAngler(id) {
+  const a = anglerList.find(x => x.id === id);
+  if (!a) return;
+  const link = APP_URL + '?invite=' + encodeURIComponent(a.id);
+  const subject = 'Your invite to SK Bite Advisor';
+  const text = `Hi ${a.display_name}! You're invited to SK Bite Advisor, our fishing app with shared catches, personal bests and contests.
+
+1. Open this link on your phone: ${link}
+   (On iPhone, open it in Safari.)
+
+2. Add it to your home screen:
+   iPhone: tap the Share button, then "Add to Home Screen".
+   Android: in Chrome, tap the ⋮ menu, then "Add to Home screen".
+
+3. Open SK Bite from your home screen. It goes straight to sign-in with your name, ${a.display_name}.
+${a.has_pin ? '   Enter your 4-digit PIN.' : '   Choose your own 4-digit PIN (keep it to yourself).'}
+
+See you on the water!`;
+  if (navigator.share) {
+    try { await navigator.share({ title: subject, text }); }
+    catch (e) { if (e && e.name !== 'AbortError') showToast("⚠️ Couldn't open the share sheet"); }
+    return;
+  }
+  location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+}
+
+// An invite link (?invite=<angler id>) opens Trophies with that angler's PIN screen,
+// but only while nobody is signed in on this phone. The link stays in the address on
+// purpose: the home screen app has its own storage, and its icon keeps the link.
+let inviteLinkUsed = false;
+function applyInviteLink() {
+  if (inviteLinkUsed || currentAngler || !sbClient || !anglerList.length) return;
+  const id = new URLSearchParams(location.search).get('invite');
+  if (!id) return;
+  inviteLinkUsed = true;
+  const a = anglerList.find(x => x.id === id);
+  if (!a) return;   // removed since the invite was sent: the normal name list still works
+  const btn = document.querySelectorAll('.tab-btn')[5];
+  if (btn) switchTab('log', btn);
+  anglerPick = a; anglerMessage = '';
+  openAnglerModal();
 }
 
 // ===================== TACKLE TAB TOGGLES =====================
