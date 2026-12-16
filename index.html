@@ -5285,13 +5285,13 @@ function renderCatchCards() {
   const big3 = PB_BIG3.filter(sp => withMedals[sp] && withMedals[sp].length);
   let html = '';
   if (big3.length) {
-    html += `<div class="pb-sub-header">🏆 SK Big 3 · all-time bests</div>`;
+    html += `<div class="pb-sub-header">SK Big 3 · all-time bests</div>`;
     big3.forEach(sp => { html += podiumCardHtml(withMedals[sp][0], sp); });
   }
   // Every species: 🥇🥈🥉 as leaderboard-style rows, picked from a dropdown
   const ordered = Object.keys(skRecords).filter(sp => withMedals[sp]);
   if (!ordered.includes(pbSpecies)) pbSpecies = ordered.includes('Walleye') ? 'Walleye' : ordered[0];
-  html += `<div class="pb-sub-header" style="margin-top:${big3.length ? 6 : 0}px;">🥇 All-time podium by species</div>
+  html += `<div class="pb-sub-header" style="margin-top:${big3.length ? 6 : 0}px;">All-time podium by species</div>
     <div class="log-field"><label for="pbSpeciesPick">Species</label>
       <select id="pbSpeciesPick" onchange="pbSpecies = this.value; renderCatchCards();">${ordered.map(sp =>
       `<option value="${escHtml(sp)}"${sp === pbSpecies ? ' selected' : ''}>${escHtml(sp)}</option>`).join('')}</select></div>
