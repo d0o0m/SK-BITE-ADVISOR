@@ -2097,12 +2097,18 @@
 
     </div><!-- /pbWrapper -->
 
-    <!-- OLDER PHONE-ONLY CATCHES + EXPORT (shown only if sk_catch_log_v1 has catches; until phase 4 moves them) -->
+    <!-- OLDER PHONE-ONLY CATCHES: move to cloud / export / remove (shown only while sk_catch_log_v1 has catches) -->
     <div id="legacyCatchesBox" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">📱 Older catches on this phone</div>
-      <div style="font-size:12px;color:#92400e;line-height:1.6;margin-bottom:10px;"><strong id="legacyCatchesCount">Some catches</strong> from before sign-in are saved on this phone only. They'll be moved to your account in the next update. Until then, export a backup.</div>
+      <div id="legacyCatchesText" style="font-size:12px;color:#92400e;line-height:1.6;margin-bottom:10px;"></div>
+      <button id="legacyMoveBtn" onclick="moveLegacyCatches()" style="width:100%;padding:11px;background:var(--water-deep);color:white;border:none;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;display:none;margin-bottom:8px;">
+        <span>☁️</span><span>Move my catches to the cloud</span>
+      </button>
       <button onclick="exportCatchesCSV()" style="width:100%;padding:11px;background:var(--water-deep);color:white;border:none;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
         <span>📤</span><span>Export Trophy Room as CSV</span>
+      </button>
+      <button id="legacyRemoveBtn" onclick="removeLegacyCopy()" style="width:100%;padding:11px;margin-top:8px;background:white;color:#b91c1c;border:1.5px solid #fca5a5;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px;">
+        <span>🗑️</span><span>Remove the phone copy</span>
       </button>
     </div>
 
@@ -4322,7 +4328,7 @@ function rowToCatch(r, photoUrl) {
     weight: r.weight_lb != null ? Number(r.weight_lb) : null,
     lure: r.lure, depth: r.depth, waterType: r.water_type, notes: r.notes,
     conditions: r.conditions, lat: r.lat, lon: r.lon, date: r.caught_at,
-    photo: photoUrl || null, photo_path: r.photo_path
+    photo: photoUrl || null, photo_path: r.photo_path, client_id: r.client_id
   };
 }
 
@@ -4330,7 +4336,7 @@ async function loadCloudCatches() {
   if (!sbClient || !currentAngler) { renderCatchCards(); return; }
   try {
     const { data, error } = await sbClient.from('catches')
-      .select('id,species,length_in,weight_lb,lure,depth,water_type,notes,conditions,lat,lon,caught_at,photo_path')
+      .select('id,client_id,species,length_in,weight_lb,lure,depth,water_type,notes,conditions,lat,lon,caught_at,photo_path')
       .eq('member_id', currentAngler.member_id)
       .order('caught_at', { ascending: false });
     if (error) throw error;
@@ -4372,6 +4378,31 @@ function dataUrlToBlob(dataUrl) {
 
 // savedMsg: the save pop-up text when called right after saving a catch, so a
 // "waiting for signal" note can be added to it instead of replacing it.
+// Upload one catch (app shape, with client_id/member_id/group_id): photo first, then the
+// row. Upsert on member_id,client_id ignores duplicates, so a retry never double-posts.
+async function uploadCatchItem(item) {
+  let photoPath = null;
+  if (item.photo) {
+    photoPath = `${item.group_id}/${item.member_id}/${item.client_id}.jpg`;
+    const { error: upErr } = await sbClient.storage.from('catch-photos')
+      .upload(photoPath, dataUrlToBlob(item.photo), { contentType: 'image/jpeg', upsert: true });
+    if (upErr) throw upErr;
+  }
+  const row = {
+    member_id: item.member_id, group_id: item.group_id, client_id: item.client_id,
+    species: item.species, length_in: item.length, weight_lb: item.weight,
+    lure: item.lure ? String(item.lure).slice(0, 200) : null,
+    depth: item.depth ? String(item.depth).slice(0, 50) : null,
+    water_type: item.waterType ? String(item.waterType).slice(0, 50) : null,
+    notes: item.notes ? String(item.notes).slice(0, 2000) : null,
+    conditions: item.conditions ? String(item.conditions).slice(0, 2000) : null,
+    lat: item.lat, lon: item.lon, caught_at: item.date, photo_path: photoPath
+  };
+  const { error } = await sbClient.from('catches')
+    .upsert(row, { onConflict: 'member_id,client_id', ignoreDuplicates: true });
+  if (error) throw error;
+}
+
 async function flushUploadQueue(savedMsg) {
   const pendingMsg = savedMsg ? savedMsg + ' ⏳ Saved on this phone: it uploads when you have signal.' : null;
   if (!sbClient || !currentAngler) { if (pendingMsg) showToast(pendingMsg); return; }
@@ -4382,26 +4413,7 @@ async function flushUploadQueue(savedMsg) {
   let uploaded = 0, failed = 0;
   for (const item of mine) {
     try {
-      let photoPath = null;
-      if (item.photo) {
-        photoPath = `${item.group_id}/${item.member_id}/${item.client_id}.jpg`;
-        const { error: upErr } = await sbClient.storage.from('catch-photos')
-          .upload(photoPath, dataUrlToBlob(item.photo), { contentType: 'image/jpeg', upsert: true });
-        if (upErr) throw upErr;
-      }
-      const row = {
-        member_id: item.member_id, group_id: item.group_id, client_id: item.client_id,
-        species: item.species, length_in: item.length, weight_lb: item.weight,
-        lure: item.lure ? String(item.lure).slice(0, 200) : null,
-        depth: item.depth ? String(item.depth).slice(0, 50) : null,
-        water_type: item.waterType ? String(item.waterType).slice(0, 50) : null,
-        notes: item.notes ? String(item.notes).slice(0, 2000) : null,
-        conditions: item.conditions ? String(item.conditions).slice(0, 2000) : null,
-        lat: item.lat, lon: item.lon, caught_at: item.date, photo_path: photoPath
-      };
-      const { error } = await sbClient.from('catches')
-        .upsert(row, { onConflict: 'member_id,client_id', ignoreDuplicates: true });
-      if (error) throw error;
+      await uploadCatchItem(item);
       saveUploadQueue(loadUploadQueue().filter(q => q.client_id !== item.client_id));
       uploaded++;
     } catch (e) {
@@ -4432,16 +4444,104 @@ function shrinkPhoto(dataUrl) {
   });
 }
 
-// Catches saved on this phone before sign-in (sk_catch_log_v1): untouched until
-// they are moved to the cloud (phase 4). The export button stays as their backup.
+// ===================== MOVE OLDER PHONE CATCHES (phase 4) =====================
+// Catches saved on this phone before sign-in (sk_catch_log_v1). "Move" downloads a
+// CSV backup, then uploads every catch that has a length to the signed-in angler's
+// account (weight-only catches are skipped, as Kirk decided). Each gets a fixed
+// client_id ("legacy-<id>"), so moving twice never duplicates, and "moved" is checked
+// against the cloud. The phone copy is removed only when the angler taps Remove,
+// after every movable catch is confirmed in the cloud.
+let legacyMoveBusy = false;
+
+function legacyClientId(c) { return 'legacy-' + (c.id != null ? c.id : c.date); }
+
+function legacyStatus() {
+  const all = loadCatches();
+  const list = [];
+  Object.keys(all).forEach(sp => (all[sp] || []).forEach(c => list.push(Object.assign({ species: sp }, c))));
+  const movable = list.filter(c => skRecords[c.species] && Number(c.length) > 0 && Number(c.length) < 200);
+  const moved = movable.filter(c => (cloudCatches || []).some(r => r.client_id === legacyClientId(c)));
+  return { total: list.length, movable, skipped: list.length - movable.length,
+           moved: moved.length, notMoved: movable.filter(c => !moved.includes(c)) };
+}
+
 function renderLegacyCatchesBox() {
   const box = document.getElementById('legacyCatchesBox');
-  const countEl = document.getElementById('legacyCatchesCount');
+  const textEl = document.getElementById('legacyCatchesText');
+  const moveBtn = document.getElementById('legacyMoveBtn');
+  const removeBtn = document.getElementById('legacyRemoveBtn');
   if (!box) return;
-  const all = loadCatches();
-  const n = Object.keys(all).reduce((sum, sp) => sum + ((all[sp] || []).length), 0);
-  box.style.display = n ? 'block' : 'none';
-  if (countEl) countEl.textContent = n + (n === 1 ? ' catch' : ' catches');
+  const st = legacyStatus();
+  box.style.display = st.total ? 'block' : 'none';
+  if (!st.total || !textEl) return;
+  const plural = n => n + (n === 1 ? ' catch' : ' catches');
+  const skippedNote = st.skipped
+    ? ` ${plural(st.skipped)} with no length (weight only) can't be moved; ${st.skipped === 1 ? 'it stays' : 'they stay'} in your CSV backup.` : '';
+  let text, showMove = false, showRemove = false;
+  if (!currentAngler) {
+    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Sign in (top of Trophies) to move them to your account.`;
+  } else if (st.movable.length && st.notMoved.length) {
+    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Move ${plural(st.notMoved.length)} to ${escHtml(currentAngler.display_name)}'s account: a CSV backup downloads first.${skippedNote}`;
+    showMove = true;
+  } else if (st.movable.length) {
+    text = `✅ All ${plural(st.movable.length)} with a length are in ${escHtml(currentAngler.display_name)}'s account.${skippedNote} You can now remove the phone copy.`;
+    showRemove = true;
+  } else {
+    text = `<strong>${plural(st.total)}</strong> from before sign-in have no length (weight only), so they can't be moved. Export a backup first, then you can remove the phone copy.`;
+    showRemove = true;
+  }
+  textEl.innerHTML = text;
+  if (moveBtn) {
+    moveBtn.style.display = showMove ? 'flex' : 'none';
+    moveBtn.disabled = legacyMoveBusy;
+    moveBtn.lastElementChild.textContent = legacyMoveBusy ? 'Moving… keep the app open' : 'Move my catches to the cloud';
+  }
+  if (removeBtn) removeBtn.style.display = showRemove ? 'flex' : 'none';
+}
+
+async function moveLegacyCatches() {
+  if (legacyMoveBusy || !currentAngler) return;
+  if (!sbClient || !navigator.onLine) { showToast("⚠️ Moving needs signal. Try again when you're connected."); return; }
+  const toMove = legacyStatus().notMoved;
+  if (!toMove.length) { renderLegacyCatchesBox(); return; }
+  if (!confirm(`Move ${toMove.length} older catch${toMove.length === 1 ? '' : 'es'} to ${currentAngler.display_name}'s account?\n\nA CSV backup downloads first. Nothing is removed from this phone until you tap Remove later.`)) return;
+  legacyMoveBusy = true;
+  renderLegacyCatchesBox();
+  exportCatchesCSV();   // backup first
+  for (const c of toMove) {
+    try {
+      const photo = (typeof c.photo === 'string' && c.photo.startsWith('data:image/')) ? await shrinkPhoto(c.photo) : null;
+      const when = new Date(c.date);
+      const lat = Number(c.lat), lon = Number(c.lon), wt = Number(c.weight);
+      await uploadCatchItem({
+        client_id: legacyClientId(c), member_id: currentAngler.member_id, group_id: currentAngler.group_id,
+        species: c.species, length: Number(c.length), weight: wt > 0 && wt < 500 ? wt : null,
+        lure: c.lure || null, depth: c.depth != null && c.depth !== '' ? String(c.depth) : null,
+        waterType: c.waterType || null, notes: c.notes || null, conditions: c.conditions || null,
+        lat: c.lat != null && Math.abs(lat) <= 90 ? lat : null,
+        lon: c.lon != null && Math.abs(lon) <= 180 ? lon : null,
+        date: isNaN(when) ? new Date().toISOString() : when.toISOString(),
+        photo
+      });
+    } catch (e) { /* counted below: it shows as not moved */ }
+  }
+  legacyMoveBusy = false;
+  await loadCloudCatches();   // re-reads the cloud and re-checks what moved
+  const left = legacyStatus().notMoved.length;
+  showToast(left ? `⚠️ ${left} didn't move. Tap Move again when you have signal.`
+                 : '✅ Catches moved to your account. You can now remove the phone copy.');
+}
+
+function removeLegacyCopy() {
+  const st = legacyStatus();
+  if (st.notMoved.length) { showToast('⚠️ Move your catches first'); renderLegacyCatchesBox(); return; }
+  const msg = `Remove the ${st.total} older catch${st.total === 1 ? '' : 'es'} from this phone?` +
+    (st.moved ? `\n\n${st.moved} moved catch${st.moved === 1 ? ' stays' : 'es stay'} in your account.` : '') +
+    (st.skipped ? `\n\n${st.skipped} weight-only catch${st.skipped === 1 ? '' : 'es'} will be gone from the app (${st.skipped === 1 ? "it's" : "they're"} in your CSV backup).` : '');
+  if (!confirm(msg)) return;
+  try { localStorage.removeItem(CATCH_STORAGE_KEY); } catch (e) { /* nothing to remove */ }
+  renderLegacyCatchesBox();
+  showToast('Phone copy removed');
 }
 
 // Called whenever the signed-in angler may have changed (sign in/out, app load).
