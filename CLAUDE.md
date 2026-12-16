@@ -136,7 +136,10 @@ After ANY change, confirm none of these broke:
 - **Contests (Organizer)** box (under the Anglers box, organizer only):
   one-tap "Start <year> Season" (Jan 1 – Dec 31, all 18 species; hidden
   once that season exists), a custom contest form (name, dates, species
-  chips), and Delete per contest (catches are never deleted)
+  chips), **End today** on running contests (sets the last day to today,
+  Saskatchewan time) and Delete per contest (catches are never deleted).
+  Clearing all test catches is a dashboard job, in `supabase/SETUP.md`
+  ("Starting fresh")
 - Bite conditions are auto-captured on save
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
@@ -509,7 +512,8 @@ block 2115–4867._
   (called by `flushUploadQueue()` with the catches it just uploaded),
   `renderContestAdmin()`, `renderNewContestSpecies()`,
   `toggleNewContestSpecies()`, `setNewContestSpecies()`, `insertContest()`,
-  `startSeasonContest()`, `createContest()`, `deleteContest()`. Markup
+  `startSeasonContest()`, `createContest()`, `endContestToday()`,
+  `deleteContest()`. Markup
   `#contestAdminSection` (`#contestAdminBody`, `#seasonContestBtn`,
   `#newContestName`, `#newContestStart`, `#newContestEnd`,
   `#newContestSpecies`, `#contestAdminList`) after `#anglerAdminSection`;

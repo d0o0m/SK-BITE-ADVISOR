@@ -69,6 +69,34 @@ organizer name. Then add your family and friends from the Anglers box.
   drop off leaderboards. Their catches are kept, and adding the same name
   again brings them back.
 - **5 wrong PINs** lock a name for 15 minutes, which stops guessing.
+- **End a contest early:** Contests (Organizer) box → **End today** next to a
+  running contest. Catches logged today still count; after midnight
+  (Saskatchewan time) the results are final and the champions are set.
+  **Delete** removes a contest and its leaderboard; nobody's catches are
+  deleted.
+
+## Starting fresh: clearing test catches before you share the app
+This deletes **every catch and photo for everyone** and can't be undone.
+Angler names, PINs and the group are kept, so nobody has to sign in again.
+
+1. **Empty the phones' waiting lists first.** Anyone who logged test catches
+   with no signal should open the app once with signal, so nothing uploads
+   after the reset.
+2. **Delete the catches:** Supabase dashboard → your project → **SQL
+   Editor** → **New query** → paste this and click **Run**:
+   ```sql
+   delete from public.catches;
+   ```
+   It says how many rows were deleted. To also remove the test contests
+   (or do it one by one with Delete in the app):
+   ```sql
+   delete from public.contests;
+   ```
+3. **Delete the photos:** **Storage** → **catch-photos** → tick the folder
+   (one per group) → **Delete**. Use the Storage screen, not SQL: deleting
+   photo records with SQL leaves the actual photo files behind.
+4. Open the app and refresh: podiums and leaderboards are now empty. Then
+   start the real season (Contests (Organizer) → **Start <year> Season**).
 
 ## How the protection works (plain language)
 - Before signing in, the app can only see the list of names.
