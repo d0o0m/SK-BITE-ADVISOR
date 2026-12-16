@@ -1885,189 +1885,6 @@
       </div>
     </div>
 
-    <!-- ANGLERS ADMIN (organizer only; the database also enforces this) -->
-    <div id="anglerAdminSection" style="display:none;">
-      <div class="catches-section-header">Anglers (Organizer)</div>
-      <div class="card" style="padding:0;overflow:hidden;">
-        <button onclick="toggleAnglerAdmin()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-          <div>
-            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Manage Anglers: <span id="anglerAdminToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-          </div>
-        </button>
-        <div id="anglerAdminBody" style="display:none;padding:14px 16px;">
-          <div class="log-field-row">
-            <div class="log-field">
-              <label for="newAnglerName">Add an angler</label>
-              <input type="text" id="newAnglerName" maxlength="30" placeholder="First name or nickname" autocomplete="off">
-            </div>
-          </div>
-          <button class="btn-primary" onclick="addAngler()">➕ Add Angler</button>
-          <div class="angler-msg" style="margin-top:10px;">They open the app, go to Trophies → Angler Sign-In, tap their name and choose a 4-digit PIN.</div>
-          <div id="anglerAdminList"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CONTESTS ADMIN (organizer only; the database also enforces this) -->
-    <div id="contestAdminSection" style="display:none;">
-      <div class="catches-section-header">Contests (Organizer)</div>
-      <div class="card" style="padding:0;overflow:hidden;">
-        <button onclick="toggleContestAdmin()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-          <div>
-            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Manage Contests: <span id="contestAdminToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-          </div>
-        </button>
-        <div id="contestAdminBody" style="display:none;padding:14px 16px;">
-          <button class="btn-primary" id="seasonContestBtn" onclick="startSeasonContest()" style="display:none;margin-bottom:12px;"></button>
-          <div class="angler-msg" style="margin-bottom:8px;"><strong>Or create a custom contest</strong></div>
-          <div class="log-field-row">
-            <div class="log-field">
-              <label for="newContestName">Contest name</label>
-              <input type="text" id="newContestName" maxlength="60" placeholder="e.g. Ice Derby 2027" autocomplete="off">
-            </div>
-          </div>
-          <div class="log-field-row">
-            <div class="log-field">
-              <label for="newContestStart">Starts</label>
-              <input type="date" id="newContestStart">
-            </div>
-            <div class="log-field">
-              <label for="newContestEnd">Ends</label>
-              <input type="date" id="newContestEnd">
-            </div>
-          </div>
-          <div class="log-field" style="margin-bottom:4px;"><label>Species <span id="newContestSpeciesCount" style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;"></span></label></div>
-          <div class="contest-chips" id="newContestSpecies"></div>
-          <div class="btn-row" style="margin-top:6px;">
-            <button class="btn-secondary" onclick="setNewContestSpecies(true)">Select all</button>
-            <button class="btn-secondary" onclick="setNewContestSpecies(false)">Clear</button>
-          </div>
-          <button class="btn-primary" onclick="createContest()">➕ Create Contest</button>
-          <div id="contestAdminList" style="margin-top:12px;"></div>
-        </div>
-      </div>
-    </div>
-
-
-    <!-- MASTER ANGLER PROGRAM -->
-    <div class="catches-section-header" style="margin-top:4px;">Saskatchewan Master Angler Program</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="maCard">
-      <button onclick="toggleMA()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">SK Master Angler Program: <span id="maToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-        </div>
-      </button>
-      <div id="maBody" style="display:none;">
-
-        <!-- DESCRIPTOR -->
-        <div style="padding:14px 16px 10px;font-size:13px;color:var(--text-secondary);line-height:1.7;border-bottom:1px solid var(--border);">
-          The Saskatchewan Angling Registry is a program developed by the <strong>Saskatchewan Wildlife Federation</strong> to record trophy-sized fish caught legally in Saskatchewan's public waters and to recognize the anglers that catch those fish. With 21 eligible species, fish that meet or exceed the minimum size requirements may be entered in the catch &amp; release or catch &amp; keep categories. All qualifying entries are acknowledged with a certificate and entry into a prize draw.
-        </div>
-
-        <!-- AWARD TIERS -->
-        <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Award Tiers</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div style="background:#f5f0e8;border:1px solid #cd7f32;border-radius:var(--radius-sm);padding:10px 12px;">
-              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#7c4f1e;">🥉 Bronze</div>
-              <div style="font-size:11px;color:#7c4f1e;margin-top:2px;">3 qualifying species</div>
-            </div>
-            <div style="background:#f5f5f5;border:1px solid #aaa;border-radius:var(--radius-sm);padding:10px 12px;">
-              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#555;">🥈 Silver</div>
-              <div style="font-size:11px;color:#555;margin-top:2px;">7 qualifying species</div>
-            </div>
-            <div style="background:#fffbeb;border:1px solid var(--accent-gold);border-radius:var(--radius-sm);padding:10px 12px;">
-              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#78350f;">🥇 Gold</div>
-              <div style="font-size:11px;color:#78350f;margin-top:2px;">15 qualifying species</div>
-            </div>
-            <div style="background:#f0f4ff;border:1px solid #6366f1;border-radius:var(--radius-sm);padding:10px 12px;">
-              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#3730a3;">💎 Platinum</div>
-              <div style="font-size:11px;color:#3730a3;margin-top:2px;">23 qualifying species</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- QUALIFYING SPECIES TABLE -->
-        <div style="padding:12px 16px 4px;border-bottom:1px solid var(--border);">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Qualifying Species &amp; Minimum Sizes</div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead>
-              <tr>
-                <th style="text-align:left;padding:6px 8px;background:var(--surface-3);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Species</th>
-                <th style="text-align:right;padding:6px 8px;background:var(--surface-3);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Min. Size</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Arctic Grayling</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Brook Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Brown Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Bullhead (sp.)</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">12" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(30.5cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Burbot</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">30" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(76cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Channel Catfish</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">34" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(86.5cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Cisco</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">16" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(40.5cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Common Carp</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">30" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(76cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Goldeye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">14" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(35.5cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Lake Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">35" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(89cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Lake Whitefish</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Largemouth Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Mooneye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">14" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(35.5cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Northern Pike</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">41" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(104cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Rainbow Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Rock Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">10" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(25cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Sauger</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Smallmouth Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Splake</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">20" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(51cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Sucker (sp.)</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Tiger Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">20" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(51cm)</span></td></tr>
-              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Walleye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">28" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(71cm)</span></td></tr>
-              <tr><td style="padding:7px 8px;color:var(--text-primary);">Yellow Perch</td><td style="padding:7px 8px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">13" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(33cm)</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- RULES SUMMARY -->
-        <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Key Rules</div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
-            • Fish must be legally angled in Saskatchewan public waters<br>
-            • Measure tip of snout to tip of tail (pinched) — inches on bump board<br>
-            • Photo required showing whole fish measured horizontally<br>
-            • Fish must be released in good condition (catch &amp; release or keep)<br>
-            • One certificate per species · Submissions must be same calendar year<br>
-            • SWF members qualify for additional prizes
-          </div>
-        </div>
-
-        <!-- SUBMIT BUTTON -->
-        <div style="padding:12px 16px;">
-          <a href="https://swf.sk.ca/submit-catch/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:var(--water-deep);color:white;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:0.5px;text-decoration:none;box-sizing:border-box;">
-            🎖 Submit Your Master Angler Catch →
-          </a>
-          <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;line-height:1.5;">Entries reviewed quarterly · Submissions close Dec 31 each year</div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- SK PROVINCIAL RECORDS — TOP OF TAB -->
-    <div class="catches-section-header" style="margin-top:4px;">SK Provincial Records</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="recordsCard">
-      <button onclick="toggleRecords()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-          <span id="recordsChevron" style="display:none;"></span>
-        </div>
-      </button>
-      <div id="recordsBody" style="display:none;">
-        <div id="recordsDiffBanner" style="display:none;"></div>
-        <div id="recordsTableWrap"></div>
-        <div style="padding:8px 12px 12px;font-size:11px;color:var(--text-muted);line-height:1.7;border-top:1px solid var(--border);">
-          📅 App data last verified: <strong>March 2026</strong><br>
-          <a href="https://scpo.ca/tip/angling-records/" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">View full records at scpo.ca →</a>
-        </div>
-      </div>
-    </div>
-
     <!-- LOG A PERSONAL BEST FORM -->
     <div class="catches-section-header" style="margin-top:4px;">Log a Personal Best</div>
     <div class="card" style="padding:0;overflow:hidden;">
@@ -2192,6 +2009,125 @@
       </div>
     </div>
 
+    <!-- MASTER ANGLER PROGRAM -->
+    <div class="catches-section-header" style="margin-top:4px;">Saskatchewan Master Angler Program</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="maCard">
+      <button onclick="toggleMA()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">SK Master Angler Program: <span id="maToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="maBody" style="display:none;">
+
+        <!-- DESCRIPTOR -->
+        <div style="padding:14px 16px 10px;font-size:13px;color:var(--text-secondary);line-height:1.7;border-bottom:1px solid var(--border);">
+          The Saskatchewan Angling Registry is a program developed by the <strong>Saskatchewan Wildlife Federation</strong> to record trophy-sized fish caught legally in Saskatchewan's public waters and to recognize the anglers that catch those fish. With 21 eligible species, fish that meet or exceed the minimum size requirements may be entered in the catch &amp; release or catch &amp; keep categories. All qualifying entries are acknowledged with a certificate and entry into a prize draw.
+        </div>
+
+        <!-- AWARD TIERS -->
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Award Tiers</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:#f5f0e8;border:1px solid #cd7f32;border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#7c4f1e;">🥉 Bronze</div>
+              <div style="font-size:11px;color:#7c4f1e;margin-top:2px;">3 qualifying species</div>
+            </div>
+            <div style="background:#f5f5f5;border:1px solid #aaa;border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#555;">🥈 Silver</div>
+              <div style="font-size:11px;color:#555;margin-top:2px;">7 qualifying species</div>
+            </div>
+            <div style="background:#fffbeb;border:1px solid var(--accent-gold);border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#78350f;">🥇 Gold</div>
+              <div style="font-size:11px;color:#78350f;margin-top:2px;">15 qualifying species</div>
+            </div>
+            <div style="background:#f0f4ff;border:1px solid #6366f1;border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#3730a3;">💎 Platinum</div>
+              <div style="font-size:11px;color:#3730a3;margin-top:2px;">23 qualifying species</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUALIFYING SPECIES TABLE -->
+        <div style="padding:12px 16px 4px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Qualifying Species &amp; Minimum Sizes</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:6px 8px;background:var(--surface-3);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Species</th>
+                <th style="text-align:right;padding:6px 8px;background:var(--surface-3);color:var(--text-muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);">Min. Size</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Arctic Grayling</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Brook Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Brown Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Bullhead (sp.)</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">12" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(30.5cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Burbot</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">30" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(76cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Channel Catfish</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">34" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(86.5cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Cisco</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">16" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(40.5cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Common Carp</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">30" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(76cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Goldeye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">14" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(35.5cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Lake Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">35" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(89cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Lake Whitefish</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Largemouth Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Mooneye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">14" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(35.5cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Northern Pike</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">41" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(104cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Rainbow Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">22" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(56cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Rock Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">10" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(25cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Sauger</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Smallmouth Bass</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Splake</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">20" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(51cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Sucker (sp.)</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">18" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(46cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Tiger Trout</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">20" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(51cm)</span></td></tr>
+              <tr style="background:var(--surface-2);"><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);color:var(--text-primary);">Walleye</td><td style="padding:7px 8px;border-bottom:1px solid var(--surface-3);text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">28" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(71cm)</span></td></tr>
+              <tr><td style="padding:7px 8px;color:var(--text-primary);">Yellow Perch</td><td style="padding:7px 8px;text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--water-deep);">13" <span style="font-size:10px;color:var(--text-muted);font-family:'Barlow',sans-serif;font-weight:400;">(33cm)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- RULES SUMMARY -->
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">Key Rules</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+            • Fish must be legally angled in Saskatchewan public waters<br>
+            • Measure tip of snout to tip of tail (pinched) — inches on bump board<br>
+            • Photo required showing whole fish measured horizontally<br>
+            • Fish must be released in good condition (catch &amp; release or keep)<br>
+            • One certificate per species · Submissions must be same calendar year<br>
+            • SWF members qualify for additional prizes
+          </div>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <div style="padding:12px 16px;">
+          <a href="https://swf.sk.ca/submit-catch/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:var(--water-deep);color:white;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:0.5px;text-decoration:none;box-sizing:border-box;">
+            🎖 Submit Your Master Angler Catch →
+          </a>
+          <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;line-height:1.5;">Entries reviewed quarterly · Submissions close Dec 31 each year</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SK PROVINCIAL RECORDS — TOP OF TAB -->
+    <div class="catches-section-header" style="margin-top:4px;">SK Provincial Records</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="recordsCard">
+      <button onclick="toggleRecords()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          <span id="recordsChevron" style="display:none;"></span>
+        </div>
+      </button>
+      <div id="recordsBody" style="display:none;">
+        <div id="recordsDiffBanner" style="display:none;"></div>
+        <div id="recordsTableWrap"></div>
+        <div style="padding:8px 12px 12px;font-size:11px;color:var(--text-muted);line-height:1.7;border-top:1px solid var(--border);">
+          📅 App data last verified: <strong>March 2026</strong><br>
+          <a href="https://scpo.ca/tip/angling-records/" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">View full records at scpo.ca →</a>
+        </div>
+      </div>
+    </div>
+
     <!-- OLDER PHONE-ONLY CATCHES: move to cloud / export / remove (shown only while sk_catch_log_v1 has catches) -->
     <div id="legacyCatchesBox" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">Older catches on this phone</div>
@@ -2205,6 +2141,69 @@
       <button id="legacyRemoveBtn" onclick="removeLegacyCopy()" style="width:100%;padding:11px;margin-top:8px;background:white;color:#b91c1c;border:1.5px solid #fca5a5;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.5px;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px;">
         <span>🗑️</span><span>Remove the phone copy</span>
       </button>
+    </div>
+
+    <!-- ANGLERS ADMIN (organizer only; the database also enforces this) -->
+    <div id="anglerAdminSection" style="display:none;">
+      <div class="catches-section-header">Anglers (Organizer)</div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <button onclick="toggleAnglerAdmin()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Manage Anglers: <span id="anglerAdminToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          </div>
+        </button>
+        <div id="anglerAdminBody" style="display:none;padding:14px 16px;">
+          <div class="log-field-row">
+            <div class="log-field">
+              <label for="newAnglerName">Add an angler</label>
+              <input type="text" id="newAnglerName" maxlength="30" placeholder="First name or nickname" autocomplete="off">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="addAngler()">➕ Add Angler</button>
+          <div class="angler-msg" style="margin-top:10px;">They open the app, go to Trophies → Angler Sign-In, tap their name and choose a 4-digit PIN.</div>
+          <div id="anglerAdminList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTESTS ADMIN (organizer only; the database also enforces this) -->
+    <div id="contestAdminSection" style="display:none;">
+      <div class="catches-section-header">Contests (Organizer)</div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <button onclick="toggleContestAdmin()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Manage Contests: <span id="contestAdminToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          </div>
+        </button>
+        <div id="contestAdminBody" style="display:none;padding:14px 16px;">
+          <button class="btn-primary" id="seasonContestBtn" onclick="startSeasonContest()" style="display:none;margin-bottom:12px;"></button>
+          <div class="angler-msg" style="margin-bottom:8px;"><strong>Or create a custom contest</strong></div>
+          <div class="log-field-row">
+            <div class="log-field">
+              <label for="newContestName">Contest name</label>
+              <input type="text" id="newContestName" maxlength="60" placeholder="e.g. Ice Derby 2027" autocomplete="off">
+            </div>
+          </div>
+          <div class="log-field-row">
+            <div class="log-field">
+              <label for="newContestStart">Starts</label>
+              <input type="date" id="newContestStart">
+            </div>
+            <div class="log-field">
+              <label for="newContestEnd">Ends</label>
+              <input type="date" id="newContestEnd">
+            </div>
+          </div>
+          <div class="log-field" style="margin-bottom:4px;"><label>Species <span id="newContestSpeciesCount" style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;"></span></label></div>
+          <div class="contest-chips" id="newContestSpecies"></div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn-secondary" onclick="setNewContestSpecies(true)">Select all</button>
+            <button class="btn-secondary" onclick="setNewContestSpecies(false)">Clear</button>
+          </div>
+          <button class="btn-primary" onclick="createContest()">➕ Create Contest</button>
+          <div id="contestAdminList" style="margin-top:12px;"></div>
+        </div>
+      </div>
     </div>
 
     <div style="height:16px;"></div>
