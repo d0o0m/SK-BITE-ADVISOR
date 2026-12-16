@@ -1307,6 +1307,11 @@
   .contest-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 12px; }
   .contest-detail { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
   .contest-detail b { color: var(--text-primary); }
+  /* ── Personal Bests podium (Big 3 cards + species rows) ── */
+  .pb-sub-header {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px;
+  }
 </style>
 </head>
 <body>
@@ -2156,13 +2161,18 @@
 
     <!-- PERSONAL BESTS -->
     <div id="pbWrapper" style="display:none;">
-    <div class="catches-section-header" onclick="togglePersonalBests()" style="cursor:pointer;user-select:none;">
-      🥇 Personal Bests Podium <span id="pbChevron" style="float:right;font-size:12px;transition:transform 0.25s;display:inline-block;transform:rotate(-90deg);">▼</span>
-    </div>
-    <div id="catchCardsContainer" style="display:none;">
-      <div class="empty-trophy-state">
-        <div class="empty-icon">🏆</div>
-        <p>No catches yet.<br>Log your first catch and start your Trophy Room!</p>
+    <div class="catches-section-header">🥇 Personal Bests Podium</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="pbCard">
+      <button onclick="togglePersonalBests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">My All-Time Podium: <span id="pbToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="catchCardsContainer" style="display:none;padding:14px 16px;">
+        <div class="empty-trophy-state">
+          <div class="empty-icon">🏆</div>
+          <p>No catches yet.<br>Log your first catch and start your Trophy Room!</p>
+        </div>
       </div>
     </div>
 
@@ -2258,6 +2268,7 @@
     <div class="modal-title" id="contestCatchTitle"></div>
     <div class="modal-subtitle" id="contestCatchSub"></div>
     <div id="contestCatchBody"></div>
+    <div id="contestCatchActions"></div>
     <button class="btn-secondary" style="width:100%;margin-top:14px;" onclick="closeContestCatch()">Close</button>
   </div>
 </div>
@@ -4068,29 +4079,30 @@ let pbOpen = false;
 function togglePersonalBests() {
   pbOpen = !pbOpen;
   const container = document.getElementById('catchCardsContainer');
-  const chev = document.getElementById('pbChevron');
+  const label = document.getElementById('pbToggleLabel');
   if (container) container.style.display = pbOpen ? 'block' : 'none';
-  if (chev) chev.style.transform = pbOpen ? '' : 'rotate(-90deg)';
+  if (label) label.textContent = pbOpen ? 'Click to hide' : 'Click to view';
 }
 
 function collapsePersonalBests() {
   pbOpen = false;
   const wrapper = document.getElementById('pbWrapper');
   const container = document.getElementById('catchCardsContainer');
-  const chev = document.getElementById('pbChevron');
+  const label = document.getElementById('pbToggleLabel');
   if (wrapper) wrapper.style.display = 'none';
   if (container) container.style.display = 'none';
-  if (chev) chev.style.transform = 'rotate(-90deg)';
+  if (label) label.textContent = 'Click to view';
 }
 
+// Entering Trophies shows the podium section, collapsed (bug #6: it used to open by itself)
 function expandPersonalBests() {
-  pbOpen = true;
+  pbOpen = false;
   const wrapper = document.getElementById('pbWrapper');
   const container = document.getElementById('catchCardsContainer');
-  const chev = document.getElementById('pbChevron');
+  const label = document.getElementById('pbToggleLabel');
   if (wrapper) wrapper.style.display = 'block';
-  if (container) container.style.display = 'block';
-  if (chev) chev.style.transform = '';
+  if (container) container.style.display = 'none';
+  if (label) label.textContent = 'Click to view';
 }
 
 // ===================== MOON PHASE =====================
@@ -4839,38 +4851,44 @@ async function setCatchHidden(catchId, hide) {
 async function openContestCatch(catchId) {
   if (!sbClient) return;
   try {
-    const { data: c, error } = await sbClient.from('catches')
-      .select('id,member_id,species,length_in,weight_lb,lure,depth,water_type,notes,conditions,lat,lon,caught_at,photo_path')
+    const { data: r, error } = await sbClient.from('catches')
+      .select('id,client_id,member_id,species,length_in,weight_lb,lure,depth,water_type,notes,conditions,lat,lon,caught_at,photo_path')
       .eq('id', catchId).single();
     if (error) throw error;
     let photoUrl = null;
-    if (c.photo_path) {
-      const { data: sg } = await sbClient.storage.from('catch-photos').createSignedUrl(c.photo_path, 3600);
+    if (r.photo_path) {
+      const { data: sg } = await sbClient.storage.from('catch-photos').createSignedUrl(r.photo_path, 3600);
       photoUrl = sg && sg.signedUrl;
     }
-    const row = contestRows.find(r => r.catch_id === catchId);
-    const who = row ? row.display_name : (((anglerList || []).find(a => a.id === c.member_id) || {}).display_name || 'Angler');
-    const rec = skRecords[c.species];
-    const len = c.length_in != null ? Number(c.length_in) : null, wt = c.weight_lb != null ? Number(c.weight_lb) : null;
-    const isRecord = rec && ((len && rec.length && len >= rec.length) || (wt && rec.weight && wt >= rec.weight));
-    const isNear = rec && !isRecord && ((len && rec.length && (rec.length - len) <= 1) || (wt && rec.weight && (rec.weight - wt) <= 2));
-    const badges = [isRecord ? '🌎 SK RECORD' : isNear ? '🔥 NEAR RECORD' : '', len && isMasterAngler(c.species, len) ? '🏅 M. ANGLER' : ''].filter(Boolean);
-    const line = (label, val) => val != null && val !== '' ? `<div><b>${label}:</b> ${val}</div>` : '';
-    const gps = c.lat != null && c.lon != null
-      ? `${Number(c.lat).toFixed(4)}, ${Number(c.lon).toFixed(4)} · <a href="https://www.google.com/maps?q=${Number(c.lat)},${Number(c.lon)}" target="_blank" rel="noopener" style="color:var(--water-mid);font-weight:600;">Open in Maps →</a>` : null;
-    document.getElementById('contestCatchTitle').textContent = `${speciesEmoji[c.species] || '🐟'} ${c.species}${len ? ' · ' + len + '"' : ''}`;
-    document.getElementById('contestCatchSub').textContent = `${who} · ${new Date(c.caught_at).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' })}`;
-    document.getElementById('contestCatchBody').innerHTML = `
-      ${photoUrl ? `<img class="contest-photo" src="${escHtml(photoUrl)}" alt="">` : ''}
-      ${badges.length ? `<div class="contest-metric">${badges.join(' · ')}</div>` : ''}
-      <div class="contest-detail">
-        ${line('Length', len ? len + '"' : null)}${line('Weight', wt ? wt + ' lb' : null)}
-        ${line('Lure / bait', c.lure ? escHtml(c.lure) : null)}${line('Depth', c.depth ? escHtml(c.depth) + ' ft' : null)}
-        ${line('Water', c.water_type ? escHtml(c.water_type) : null)}${line('GPS', gps)}
-        ${line('Conditions', c.conditions ? escHtml(c.conditions) : null)}${line('Notes', c.notes ? escHtml(c.notes) : null)}
-      </div>`;
+    const row = contestRows.find(x => x.catch_id === catchId);
+    const who = row ? row.display_name : (((anglerList || []).find(a => a.id === r.member_id) || {}).display_name || 'Angler');
+    fillCatchModal(rowToCatch(r, photoUrl), photoUrl, who);
+    document.getElementById('contestCatchActions').innerHTML = '';
     document.getElementById('contestCatchModal').classList.add('open');
   } catch (e) { showToast("⚠️ Couldn't open that catch. Try again with signal."); }
+}
+
+// Fill the catch details pop-up from a catch in app shape (see rowToCatch)
+function fillCatchModal(c, photoUrl, who) {
+  const rec = skRecords[c.species];
+  const len = c.length != null ? Number(c.length) : null, wt = c.weight != null ? Number(c.weight) : null;
+  const isRecord = rec && ((len && rec.length && len >= rec.length) || (wt && rec.weight && wt >= rec.weight));
+  const isNear = rec && !isRecord && ((len && rec.length && (rec.length - len) <= 1) || (wt && rec.weight && (rec.weight - wt) <= 2));
+  const badges = [isRecord ? '🌎 SK RECORD' : isNear ? '🔥 NEAR RECORD' : '', len && isMasterAngler(c.species, len) ? '🏅 M. ANGLER' : ''].filter(Boolean);
+  const line = (label, val) => val != null && val !== '' ? `<div><b>${label}:</b> ${val}</div>` : '';
+  const gps = c.lat != null && c.lon != null
+    ? `${Number(c.lat).toFixed(4)}, ${Number(c.lon).toFixed(4)} · <a href="https://www.google.com/maps?q=${Number(c.lat)},${Number(c.lon)}" target="_blank" rel="noopener" style="color:var(--water-mid);font-weight:600;">Open in Maps →</a>` : null;
+  document.getElementById('contestCatchTitle').textContent = `${speciesEmoji[c.species] || '🐟'} ${c.species}${len ? ' · ' + len + '"' : ''}`;
+  document.getElementById('contestCatchSub').textContent = `${who} · ${new Date(c.date).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' })}`;
+  document.getElementById('contestCatchBody').innerHTML = `
+    ${photoUrl ? `<img class="contest-photo" src="${escHtml(photoUrl)}" alt="">` : ''}
+    ${badges.length ? `<div class="contest-metric">${badges.join(' · ')}</div>` : ''}
+    <div class="contest-detail">
+      ${line('Length', len ? len + '"' : null)}${line('Weight', wt ? wt + ' lb' : null)}
+      ${line('Lure / bait', c.lure ? escHtml(c.lure) : null)}${line('Depth', c.depth ? escHtml(c.depth) + ' ft' : null)}
+      ${line('Water', c.waterType ? escHtml(c.waterType) : null)}${line('GPS', gps)}
+      ${line('Conditions', c.conditions ? escHtml(c.conditions) : null)}${line('Notes', c.notes ? escHtml(c.notes) : null)}
+    </div>`;
 }
 function closeContestCatch(e) {
   if (e && e.target !== document.getElementById('contestCatchModal')) return;
@@ -5124,6 +5142,86 @@ async function deleteCatch(species, catchId) {
 }
 
 // ── RENDER ──
+const PB_BIG3 = ['Walleye', 'Northern Pike', 'Yellow Perch'];   // "SK Big 3" shown as big cards
+let pbSpecies = null;                                           // species picked in the podium dropdown
+
+// One big podium card (photo banner, medal, badges, details); tap opens the catch details
+function podiumCardHtml(c, species) {
+  const rec = skRecords[species];
+  const isRecord = rec && ((c.length && rec.length && c.length >= rec.length) || (c.weight && rec.weight && c.weight >= rec.weight));
+  const isNearRecord = rec && !isRecord && ((c.length && rec.length && (rec.length - c.length) <= 1) || (c.weight && rec.weight && (rec.weight - c.weight) <= 2));
+
+  const dateStr = new Date(c.date).toLocaleDateString('en-CA', { month:'short', day:'numeric', year:'numeric' });
+  const gpsStr = (c.lat && c.lon) ? `${c.lat}°N ${Math.abs(c.lon)}°W` : '';
+
+  // Banner only when photo was uploaded
+  const bannerHtml = c.photo
+    ? `<div style="position:relative;">
+        <img class="catch-card-banner" src="${escHtml(c.photo)}" alt="${species}">
+        ${c.medal ? `<div class="catch-card-medal">${c.medal}</div>` : ''}
+        ${isRecord ? `<div class="catch-card-record-badge">SK RECORD</div>`
+          : isNearRecord ? `<div class="catch-card-record-badge">NEAR RECORD</div>` : ''}
+      </div>`
+    : '';
+
+  // Record label for no-photo cards
+  const recordLabel = isRecord ? ' <span class="catch-card-record-inline">SK RECORD</span>'
+    : isNearRecord ? ' <span class="catch-card-record-inline">NEAR RECORD</span>' : '';
+  const maLabel = isMasterAngler(species, c.length)
+    ? ' <span class="catch-card-record-inline" style="background:#166534;color:white;border-color:#166534;">M. ANGLER</span>' : '';
+
+  // Medal for no-photo cards
+  const medalLabel = !c.photo && c.medal ? `${c.medal} ` : '';
+
+  // Single compact detail line
+  const details = [];
+  if (c.length) details.push(`${c.length}"`);
+  if (c.weight) details.push(`${c.weight} lb`);
+  if (c.lure) details.push(escHtml(c.lure));
+  if (c.depth) details.push(`${escHtml(c.depth)} ft`);
+  if (c.waterType) details.push(c.waterType === 'Ice / Hard Water' ? 'Ice' : 'Open Water');
+  if (gpsStr) details.push(gpsStr);
+  if (c.pending) details.push('⏳ Waiting for signal to upload');
+
+  const conditionsHtml = c.conditions
+    ? `<div class="catch-card-conditions">${escHtml(c.conditions)}</div>`
+    : '';
+
+  const notesHtml = c.notes
+    ? `<div class="catch-card-notes">${escHtml(c.notes)}</div>`
+    : '';
+
+  return `<div class="catch-card" style="cursor:pointer;" onclick="openMyCatch('${escHtml(c.id)}')">
+    ${bannerHtml}
+    <div class="catch-card-body" style="padding-bottom:10px;">
+      <div class="catch-card-top-row">
+        <span class="catch-card-species">${medalLabel}${species}${recordLabel}${maLabel}</span>
+        <span class="catch-card-date">${dateStr}</span>
+      </div>
+      <div class="catch-card-detail-line">${details.join(' · ')}</div>
+      ${conditionsHtml}
+      ${notesHtml}
+    </div>
+  </div>`;
+}
+
+// Catch details pop-up for one of the signed-in angler's own catches (cloud or waiting
+// to upload), with Remove. Shares the contest catch pop-up.
+function openMyCatch(id) {
+  const all = getPodiumCatches();
+  let c = null;
+  Object.keys(all).forEach(sp => (all[sp] || []).forEach(x => { if (String(x.id) === String(id)) c = x; }));
+  if (!c) return;
+  fillCatchModal(c, c.photo, currentAngler ? currentAngler.display_name : '');
+  document.getElementById('contestCatchActions').innerHTML = `${c.pending ? '<div class="contest-metric">⏳ Waiting for signal to upload</div>' : ''}
+    <button class="btn-secondary" style="width:100%;margin-top:10px;color:#b91c1c;" onclick="removeFromCatchModal('${escHtml(c.species)}', '${escHtml(c.id)}')">🗑️ Remove this catch</button>`;
+  document.getElementById('contestCatchModal').classList.add('open');
+}
+async function removeFromCatchModal(species, id) {
+  await deleteCatch(species, id);
+  if (!getPodiumCatches()[species] || !getPodiumCatches()[species].some(x => String(x.id) === String(id))) closeContestCatch();
+}
+
 function renderCatchCards() {
   const container = document.getElementById('catchCardsContainer');
   if (!container) return;
@@ -5148,72 +5246,33 @@ function renderCatchCards() {
     return;
   }
 
+  // SK Big 3: all-time gold for each one logged, as big photo cards
+  const withMedals = {};
+  speciesList.forEach(sp => { withMedals[sp] = assignMedals(allCatches[sp]).slice(0, 3); });
+  const big3 = PB_BIG3.filter(sp => withMedals[sp] && withMedals[sp].length);
   let html = '';
-  speciesList.forEach(species => {
-    const catches = allCatches[species];
-    if (!catches || catches.length === 0) return;
-    const withMedals = assignMedals(catches).slice(0, 3);   // podium shows the top 3 by length
-
-    withMedals.forEach(c => {
-      const rec = skRecords[species];
-      const isRecord = rec && ((c.length && rec.length && c.length >= rec.length) || (c.weight && rec.weight && c.weight >= rec.weight));
-      const isNearRecord = rec && !isRecord && ((c.length && rec.length && (rec.length - c.length) <= 1) || (c.weight && rec.weight && (rec.weight - c.weight) <= 2));
-
-      const dateStr = new Date(c.date).toLocaleDateString('en-CA', { month:'short', day:'numeric', year:'numeric' });
-      const gpsStr = (c.lat && c.lon) ? `${c.lat}°N ${Math.abs(c.lon)}°W` : '';
-
-      // Banner only when photo was uploaded
-      const bannerHtml = c.photo
-        ? `<div style="position:relative;">
-            <img class="catch-card-banner" src="${escHtml(c.photo)}" alt="${species}">
-            ${c.medal ? `<div class="catch-card-medal">${c.medal}</div>` : ''}
-            ${isRecord ? `<div class="catch-card-record-badge">SK RECORD</div>`
-              : isNearRecord ? `<div class="catch-card-record-badge">NEAR RECORD</div>` : ''}
-          </div>`
-        : '';
-
-      // Record label for no-photo cards
-      const recordLabel = isRecord ? ' <span class="catch-card-record-inline">SK RECORD</span>'
-        : isNearRecord ? ' <span class="catch-card-record-inline">NEAR RECORD</span>' : '';
-      const maLabel = isMasterAngler(species, c.length)
-        ? ' <span class="catch-card-record-inline" style="background:#166534;color:white;border-color:#166534;">M. ANGLER</span>' : '';
-
-      // Medal for no-photo cards
-      const medalLabel = !c.photo && c.medal ? `${c.medal} ` : '';
-
-      // Single compact detail line
-      const details = [];
-      if (c.length) details.push(`${c.length}"`);
-      if (c.weight) details.push(`${c.weight} lb`);
-      if (c.lure) details.push(escHtml(c.lure));
-      if (c.depth) details.push(`${escHtml(c.depth)} ft`);
-      if (c.waterType) details.push(c.waterType === 'Ice / Hard Water' ? 'Ice' : 'Open Water');
-      if (gpsStr) details.push(gpsStr);
-      if (c.pending) details.push('⏳ Waiting for signal to upload');
-
-      const conditionsHtml = c.conditions
-        ? `<div class="catch-card-conditions">${escHtml(c.conditions)}</div>`
-        : '';
-
-      const notesHtml = c.notes
-        ? `<div class="catch-card-notes">${escHtml(c.notes)}</div>`
-        : '';
-
-      html += `<div class="catch-card">
-        ${bannerHtml}
-        <div class="catch-card-body">
-          <div class="catch-card-top-row">
-            <span class="catch-card-species">${medalLabel}${species}${recordLabel}${maLabel}</span>
-            <span class="catch-card-date">${dateStr}</span>
-          </div>
-          <div class="catch-card-detail-line">${details.join(' · ')}</div>
-          ${conditionsHtml}
-          ${notesHtml}
-        </div>
-        <button class="catch-card-delete" onclick="deleteCatch('${species}', '${escHtml(c.id)}')">Remove</button>
-      </div>`;
-    });
-  });
+  if (big3.length) {
+    html += `<div class="pb-sub-header">🏆 SK Big 3 · all-time bests</div>`;
+    big3.forEach(sp => { html += podiumCardHtml(withMedals[sp][0], sp); });
+  }
+  // Every species: 🥇🥈🥉 as leaderboard-style rows, picked from a dropdown
+  const ordered = Object.keys(skRecords).filter(sp => withMedals[sp]);
+  if (!ordered.includes(pbSpecies)) pbSpecies = ordered.includes('Walleye') ? 'Walleye' : ordered[0];
+  html += `<div class="pb-sub-header" style="margin-top:${big3.length ? 6 : 0}px;">🥇 All-time podium by species</div>
+    <div class="log-field"><label for="pbSpeciesPick">Species</label>
+      <select id="pbSpeciesPick" onchange="pbSpecies = this.value; renderCatchCards();">${ordered.map(sp =>
+      `<option value="${escHtml(sp)}"${sp === pbSpecies ? ' selected' : ''}>${speciesEmoji[sp] || '🐟'} ${escHtml(sp)}</option>`).join('')}</select></div>
+    <div class="contest-metric">📏 Ranked by LENGTH (inches) · tap a catch for details</div>`;
+  html += withMedals[pbSpecies].map(c => {
+    const thumb = c.photo ? `<img class="contest-thumb" src="${escHtml(c.photo)}" alt="">` : `<div class="contest-thumb"></div>`;
+    const sub = [c.weight ? c.weight + ' lb' : '', c.waterType ? (c.waterType === 'Ice / Hard Water' ? 'Ice' : 'Open Water') : '',
+                 c.pending ? '⏳ Waiting for signal to upload' : ''].filter(Boolean).join(' · ');
+    return `<div class="contest-row" onclick="openMyCatch('${escHtml(c.id)}')">
+      <div class="contest-rank">${c.medal || ''}</div>${thumb}
+      <div class="contest-who"><div class="contest-name">${new Date(c.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        <div class="contest-sub">${sub}</div></div>
+      <div class="contest-len">${c.length}"</div></div>`;
+  }).join('');
 
   container.innerHTML = html || `<div class="empty-trophy-state"><div class="empty-icon">🏆</div><p>No catches yet.</p></div>`;
 }

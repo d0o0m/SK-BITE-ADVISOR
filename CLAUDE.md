@@ -106,10 +106,17 @@ After ANY change, confirm none of these broke:
   queue first, then uploaded to Supabase (photo shrunk to ≤1600 px JPEG).
   With no signal it waits ("⏳ Waiting for signal to upload") and uploads
   when signal returns. Every catch is kept in the cloud, not just the top 3
-- Personal Bests podium: the signed-in angler's top 3 per species (cloud
-  catches + ones waiting to upload) with 🥇🥈🥉. Signed out, it shows a
+- Personal Bests podium: teal "My All-Time Podium: Click to view" header,
+  **collapsed every time Trophies opens**. Inside: "🏆 SK Big 3" (Walleye,
+  Northern Pike, Yellow Perch): the all-time 🥇 of each one logged, as the
+  big photo cards (no placeholder for one not logged yet); then a species
+  dropdown (species the angler has caught) with that species' 🥇🥈🥉 as
+  leaderboard-style rows. Data is the signed-in angler's cloud catches +
+  ones waiting to upload (⏳ on the row). Tapping a card or row opens the
+  catch details pop-up, which has the Remove button. Signed out, it shows a
   sign-in prompt. With no signal it shows the last cloud copy (no photos)
-- Deleting a cloud catch asks to confirm, then removes the row and its photo
+- Deleting a catch (Remove in the details pop-up) asks to confirm for a
+  cloud catch, then removes the row and its photo
 - The "📱 Older catches on this phone" box shows only when `sk_catch_log_v1`
   has catches. Signed in, **Move my catches to the cloud** uploads every
   older catch that has a length (with photo, original date, GPS and
@@ -421,9 +428,18 @@ block 2115–4867._
   `renderCatchCards()` (~4321, into `#catchCardsContainer`), `showToast()`
   (~4405; stays 3.2–8 s by message length, `toastTimer` restarts it).
 - Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
-  🥇🥈🥉); `togglePersonalBests()` (~3912), `collapsePersonalBests()`
-  (~3920), `expandPersonalBests()` (~3930). Since phase 3 nothing is
-  trimmed on save; `renderCatchCards()` shows `assignMedals(...).slice(0, 3)`.
+  🥇🥈🥉); `togglePersonalBests()` (~3912, `#pbToggleLabel`),
+  `collapsePersonalBests()` (~3920), `expandPersonalBests()` (~3930; shows
+  `pbWrapper` but leaves the podium collapsed). Since phase 3 nothing is
+  trimmed on save; `renderCatchCards()` uses `assignMedals(...).slice(0, 3)`.
+  Podium redesign: `PB_BIG3`, `pbSpecies` (dropdown `#pbSpeciesPick`),
+  `podiumCardHtml(c, species)` (one big card, tap opens details),
+  `openMyCatch(id)` and `removeFromCatchModal()`; markup `#pbCard` with
+  `#catchCardsContainer` inside `pbWrapper`; CSS `.pb-sub-header`; rows
+  reuse the `.contest-row` styles. The catch details pop-up
+  (`#contestCatchModal`, filled by `fillCatchModal(c, photoUrl, who)` from
+  a catch in app shape, with `#contestCatchActions` for Remove) serves both
+  contests and the podium.
 - SCPO records data + live fetch function: `skRecords` (~3751–3770, 18
   species: weight, weightStr, length, lengthStr, water, year);
   `speciesEmoji` (~3773); `renderRecordsTable(liveData, diffs)` (~3782,
@@ -576,10 +592,9 @@ don't change.
    is required to save. Older weight-only catches in `sk_catch_log_v1` are
    not moved to the cloud in phase 4 (Kirk's decision); they stay in the CSV
    backup.
-6. **The Personal Bests Podium doesn't follow the collapsible style.** It uses
-   a ▼ chevron on a plain header, not the teal "Click to view" button, and it
-   opens by itself when you go to Trophies. The Personal Podium Entry Form
-   starts collapsed, as the rule says.
+6. **FIXED: The Personal Bests Podium doesn't follow the collapsible style.**
+   It now has the teal "Click to view" header and stays collapsed when you go
+   to Trophies.
 
 **Needs checking:** the Master Angler list (`masterAnglerSizes`) has 23
 species, including some outside the 18, such as Goldeye, Cisco and Smallmouth
