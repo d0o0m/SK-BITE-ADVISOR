@@ -180,7 +180,8 @@ After ANY change, confirm none of these broke:
   choose or enter a 4-digit PIN; signed in it shows "Signed in as …" and
   Sign out. The pop-up closes after signing in or out. The signed-out podium
   message has its own Sign in button. The **Anglers (Organizer)** box is visible only when signed in as
-  the organizer (add / Invite / Reset PIN / Remove; the organizer can't remove
+  the organizer (add / Invite / Reset PIN / Remove, as an even row of
+  buttons under each name, `.angler-row-stack`; the organizer can't remove
   themself). Names are always HTML-escaped.
 - **Invite** (organizer, each angler but yourself): opens the phone's share
   sheet (Mail, Messages, …; a new email on a computer without one) with a
