@@ -3937,16 +3937,6 @@ const skRecords = {
   'Common Carp':      { weight: null,  weightStr: '—',             length: 39.5, lengthStr: '39.5"',  water: 'Valport',              year: 2016 },
 };
 
-// Species emoji map
-const speciesEmoji = {
-  'Walleye': '🎣', 'Northern Pike': '🐊', 'Yellow Perch': '🟡',
-  'Lake Trout': '🧊', 'Lake Whitefish': '🤍', 'Burbot': '🌙',
-  'Arctic Grayling': '✨', 'Brook Trout': '🟠', 'Brown Trout': '🟤',
-  'Rainbow Trout': '🌈', 'Sauger': '🐟', 'Splake': '❄️',
-  'Lake Sturgeon': '🦕', 'Channel Catfish': '🐈', 'Cutthroat Trout': '🔴',
-  'Tiger Trout': '🐯', 'Largemouth Bass': '💚', 'Common Carp': '🌿',
-};
-
 function renderRecordsTable(liveData, diffs) {
   // liveData: null (use hardcoded) or object keyed by species with same shape
   // diffs: array of species names that differ
@@ -3954,7 +3944,6 @@ function renderRecordsTable(liveData, diffs) {
   if (!wrap) return;
 
   const rows = Object.entries(skRecords).map(([species, rec]) => {
-    const em = speciesEmoji[species] || '🐟';
     const live = liveData ? liveData[species] : null;
     const isDiff = diffs && diffs.includes(species);
 
@@ -3986,7 +3975,7 @@ function renderRecordsTable(liveData, diffs) {
 
     const rowClass = isDiff ? ' class="rec-row-diff"' : '';
     return `<tr${rowClass}>
-      <td>${em} ${species}</td>
+      <td>${species}</td>
       ${diffCell(wStr, wChanged, rec.weightStr)}
       ${diffCell(lStr, lChanged, rec.lengthStr)}
       ${diffCell(water, wChanged2, rec.water)}
@@ -4190,7 +4179,7 @@ function initCatchLog() {
   Object.keys(skRecords).forEach(sp => {
     const opt = document.createElement('option');
     opt.value = sp;
-    opt.textContent = (speciesEmoji[sp] || '🐟') + ' ' + sp;
+    opt.textContent = sp;
     sel.appendChild(opt);
   });
   refreshConditionsDisplay();
@@ -4802,7 +4791,7 @@ function renderContests() {
     : '<span class="contest-status" style="color:var(--text-muted);">🏁 Ended: final results</span>';
   const speciesPick = k ? `<div class="log-field" style="margin-top:10px;"><label for="contestSpeciesPick">Species</label>
       <select id="contestSpeciesPick" onchange="pickContestSpecies(this.value)">${k.species.map(sp =>
-      `<option value="${escHtml(sp)}"${sp === contestSel.species ? ' selected' : ''}>${speciesEmoji[sp] || '🐟'} ${escHtml(sp)}</option>`).join('')}</select></div>` : '';
+      `<option value="${escHtml(sp)}"${sp === contestSel.species ? ' selected' : ''}>${escHtml(sp)}</option>`).join('')}</select></div>` : '';
   const org = currentAngler.is_organizer;
   const rows = contestRows.length ? contestRows.map(r => {
     const n = Number(r.rank);
@@ -4918,7 +4907,7 @@ function fillCatchModal(c, photoUrl, who) {
   const line = (label, val) => val != null && val !== '' ? `<div><b>${label}:</b> ${val}</div>` : '';
   const gps = c.lat != null && c.lon != null
     ? `${Number(c.lat).toFixed(4)}, ${Number(c.lon).toFixed(4)} · <a href="https://www.google.com/maps?q=${Number(c.lat)},${Number(c.lon)}" target="_blank" rel="noopener" style="color:var(--water-mid);font-weight:600;">Open in Maps →</a>` : null;
-  document.getElementById('contestCatchTitle').textContent = `${speciesEmoji[c.species] || '🐟'} ${c.species}${len ? ' · ' + len + '"' : ''}`;
+  document.getElementById('contestCatchTitle').textContent = `${c.species}${len ? ' · ' + len + '"' : ''}`;
   document.getElementById('contestCatchSub').textContent = `${who} · ${new Date(c.date).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' })}`;
   document.getElementById('contestCatchBody').innerHTML = `
     ${photoUrl ? `<img class="contest-photo" src="${escHtml(photoUrl)}" alt="">` : ''}
@@ -4984,7 +4973,7 @@ function renderNewContestSpecies() {
   const box = document.getElementById('newContestSpecies');
   if (!box) return;
   box.innerHTML = Object.keys(skRecords).map(sp =>
-    `<button class="contest-chip${newContestSpecies.includes(sp) ? ' active' : ''}" onclick="toggleNewContestSpecies('${escHtml(sp)}')">${speciesEmoji[sp] || '🐟'} ${escHtml(sp)}</button>`).join('');
+    `<button class="contest-chip${newContestSpecies.includes(sp) ? ' active' : ''}" onclick="toggleNewContestSpecies('${escHtml(sp)}')">${escHtml(sp)}</button>`).join('');
   const count = document.getElementById('newContestSpeciesCount');
   if (count) count.textContent = newContestSpecies.length ? newContestSpecies.length + ' chosen' : 'tap to choose';
 }
@@ -5301,7 +5290,7 @@ function renderCatchCards() {
   html += `<div class="pb-sub-header" style="margin-top:${big3.length ? 6 : 0}px;">🥇 All-time podium by species</div>
     <div class="log-field"><label for="pbSpeciesPick">Species</label>
       <select id="pbSpeciesPick" onchange="pbSpecies = this.value; renderCatchCards();">${ordered.map(sp =>
-      `<option value="${escHtml(sp)}"${sp === pbSpecies ? ' selected' : ''}>${speciesEmoji[sp] || '🐟'} ${escHtml(sp)}</option>`).join('')}</select></div>
+      `<option value="${escHtml(sp)}"${sp === pbSpecies ? ' selected' : ''}>${escHtml(sp)}</option>`).join('')}</select></div>
     <div class="contest-metric">📏 Ranked by LENGTH (inches) · tap a catch for details</div>`;
   html += withMedals[pbSpecies].map(c => {
     const thumb = c.photo ? `<img class="contest-thumb" src="${escHtml(c.photo)}" alt="">` : `<div class="contest-thumb"></div>`;
