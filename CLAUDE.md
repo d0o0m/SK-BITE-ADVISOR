@@ -544,3 +544,16 @@ don't change.
 species, including some outside the 18, such as Goldeye, Cisco and Smallmouth
 Bass. That may be correct for the program, but it hasn't been checked against
 SWF's Master Angler list.
+
+---
+
+## 11. Ideas parked for later (not approved to build yet)
+
+Kirk's ideas to come back to. Don't build any of these until Kirk asks;
+each needs a plan first (backend ones in Plan mode, per section 1).
+
+1. **Persistent angler badges (gamification).** Anglers earn badges that
+   stay on their profile for good, e.g. "2026 Walleye Champion", "2027
+   Perch Champion". Execution not decided yet: likely tied to phase 5
+   contests and leaderboards (e.g. a season or yearly winner per species),
+   stored in Supabase. Raised by Kirk on 2026-12-16.
