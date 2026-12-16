@@ -4445,12 +4445,14 @@ function shrinkPhoto(dataUrl) {
 }
 
 // ===================== MOVE OLDER PHONE CATCHES (phase 4) =====================
-// Catches saved on this phone before sign-in (sk_catch_log_v1). "Move" downloads a
-// CSV backup, then uploads every catch that has a length to the signed-in angler's
-// account (weight-only catches are skipped, as Kirk decided). Each gets a fixed
-// client_id ("legacy-<id>"), so moving twice never duplicates, and "moved" is checked
-// against the cloud. The phone copy is removed only when the angler taps Remove,
-// after every movable catch is confirmed in the cloud.
+// Catches saved on this phone before sign-in (sk_catch_log_v1). "Move" uploads every
+// catch that has a length to the signed-in angler's account (weight-only catches are
+// skipped, as Kirk decided). Each gets a fixed client_id ("legacy-<id>"), so moving
+// twice never duplicates, and "moved" is checked against the cloud. Move never touches
+// the phone copy. "Remove" (shown only after every movable catch is confirmed in the
+// cloud) downloads the CSV backup, then deletes the phone copy.
+// The backup is NOT downloaded during Move: on an iPhone home-screen app the download
+// sheet pauses the app's network, so every upload failed.
 let legacyMoveBusy = false;
 
 function legacyClientId(c) { return 'legacy-' + (c.id != null ? c.id : c.date); }
@@ -4476,18 +4478,18 @@ function renderLegacyCatchesBox() {
   if (!st.total || !textEl) return;
   const plural = n => n + (n === 1 ? ' catch' : ' catches');
   const skippedNote = st.skipped
-    ? ` ${plural(st.skipped)} with no length (weight only) can't be moved; ${st.skipped === 1 ? 'it stays' : 'they stay'} in your CSV backup.` : '';
+    ? ` ${plural(st.skipped)} with no length (weight only) can't be moved; ${st.skipped === 1 ? 'it goes' : 'they go'} into the CSV backup that downloads when you remove the phone copy.` : '';
   let text, showMove = false, showRemove = false;
   if (!currentAngler) {
     text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Sign in (top of Trophies) to move them to your account.`;
   } else if (st.movable.length && st.notMoved.length) {
-    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Move ${plural(st.notMoved.length)} to ${escHtml(currentAngler.display_name)}'s account: a CSV backup downloads first.${skippedNote}`;
+    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Move ${plural(st.notMoved.length)} to ${escHtml(currentAngler.display_name)}'s account. Nothing is removed from this phone until you tap Remove later.${skippedNote}`;
     showMove = true;
   } else if (st.movable.length) {
-    text = `✅ All ${plural(st.movable.length)} with a length are in ${escHtml(currentAngler.display_name)}'s account.${skippedNote} You can now remove the phone copy.`;
+    text = `✅ All ${plural(st.movable.length)} with a length are in ${escHtml(currentAngler.display_name)}'s account.${skippedNote} You can now remove the phone copy${st.skipped ? '' : ' (a CSV backup downloads first)'}.`;
     showRemove = true;
   } else {
-    text = `<strong>${plural(st.total)}</strong> from before sign-in have no length (weight only), so they can't be moved. Export a backup first, then you can remove the phone copy.`;
+    text = `<strong>${plural(st.total)}</strong> from before sign-in have no length (weight only), so they can't be moved. Removing the phone copy downloads a CSV backup first.`;
     showRemove = true;
   }
   textEl.innerHTML = text;
@@ -4501,13 +4503,14 @@ function renderLegacyCatchesBox() {
 
 async function moveLegacyCatches() {
   if (legacyMoveBusy || !currentAngler) return;
-  if (!sbClient || !navigator.onLine) { showToast("⚠️ Moving needs signal. Try again when you're connected."); return; }
+  if (!navigator.onLine) { showToast("⚠️ Moving needs signal. Try again when you're connected."); return; }
+  if (!sbClient) { showToast("⚠️ Can't reach the shared catch log right now. Close and reopen the app, then try again."); return; }
   const toMove = legacyStatus().notMoved;
   if (!toMove.length) { renderLegacyCatchesBox(); return; }
-  if (!confirm(`Move ${toMove.length} older catch${toMove.length === 1 ? '' : 'es'} to ${currentAngler.display_name}'s account?\n\nA CSV backup downloads first. Nothing is removed from this phone until you tap Remove later.`)) return;
+  if (!confirm(`Move ${toMove.length} older catch${toMove.length === 1 ? '' : 'es'} to ${currentAngler.display_name}'s account?\n\nNothing is removed from this phone until you tap Remove later.`)) return;
   legacyMoveBusy = true;
   renderLegacyCatchesBox();
-  exportCatchesCSV();   // backup first
+  let firstError = '';
   for (const c of toMove) {
     try {
       const photo = (typeof c.photo === 'string' && c.photo.startsWith('data:image/')) ? await shrinkPhoto(c.photo) : null;
@@ -4523,22 +4526,23 @@ async function moveLegacyCatches() {
         date: isNaN(when) ? new Date().toISOString() : when.toISOString(),
         photo
       });
-    } catch (e) { /* counted below: it shows as not moved */ }
+    } catch (e) { if (!firstError) firstError = (e && e.message) || String(e); }   // counted below: shows as not moved
   }
   legacyMoveBusy = false;
   await loadCloudCatches();   // re-reads the cloud and re-checks what moved
   const left = legacyStatus().notMoved.length;
-  showToast(left ? `⚠️ ${left} didn't move. Tap Move again when you have signal.`
+  showToast(left ? `⚠️ ${left} didn't move${firstError ? ' (' + firstError.slice(0, 80) + ')' : ''}. Tap Move to try again.`
                  : '✅ Catches moved to your account. You can now remove the phone copy.');
 }
 
 function removeLegacyCopy() {
   const st = legacyStatus();
   if (st.notMoved.length) { showToast('⚠️ Move your catches first'); renderLegacyCatchesBox(); return; }
-  const msg = `Remove the ${st.total} older catch${st.total === 1 ? '' : 'es'} from this phone?` +
+  const msg = `Remove the ${st.total} older catch${st.total === 1 ? '' : 'es'} from this phone?\n\nA CSV backup of all of them downloads first.` +
     (st.moved ? `\n\n${st.moved} moved catch${st.moved === 1 ? ' stays' : 'es stay'} in your account.` : '') +
-    (st.skipped ? `\n\n${st.skipped} weight-only catch${st.skipped === 1 ? '' : 'es'} will be gone from the app (${st.skipped === 1 ? "it's" : "they're"} in your CSV backup).` : '');
+    (st.skipped ? `\n\n${st.skipped} weight-only catch${st.skipped === 1 ? '' : 'es'} will be gone from the app (${st.skipped === 1 ? "it's" : "they're"} in the CSV backup).` : '');
   if (!confirm(msg)) return;
+  exportCatchesCSV();   // backup first: the file is built before anything is deleted
   try { localStorage.removeItem(CATCH_STORAGE_KEY); } catch (e) { /* nothing to remove */ }
   renderLegacyCatchesBox();
   showToast('Phone copy removed');
