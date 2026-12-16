@@ -180,8 +180,15 @@ After ANY change, confirm none of these broke:
   choose or enter a 4-digit PIN; signed in it shows "Signed in as …" and
   Sign out. The pop-up closes after signing in or out. The signed-out podium
   message has its own Sign in button. The **Anglers (Organizer)** box is visible only when signed in as
-  the organizer (add / Reset PIN / Remove; the organizer can't remove
+  the organizer (add / Invite / Reset PIN / Remove; the organizer can't remove
   themself). Names are always HTML-escaped.
+- **Invite** (organizer, each angler but yourself): opens the phone's share
+  sheet (Mail, Messages, …; a new email on a computer without one) with a
+  ready-made message: the live app link `APP_URL` +
+  `?invite=<angler id>`, Add to Home Screen steps (iPhone and Android) and
+  PIN steps. The app sends and stores nothing. Opening an invite link with
+  nobody signed in goes to Trophies with that angler's PIN screen; signed
+  in, or an unknown id, it does nothing
 - With no signal, or if the Supabase library can't load, every tab keeps
   working; the sign-in pop-up just says it can't connect and offers Try again.
   A phone that was signed in stays signed in (from the podium cache) and can
@@ -263,6 +270,11 @@ Everything shares one file, one CSS scope and one global JS scope.
   The CSV download opens a sheet over the app, and uploads started at the
   same time fail with a network error even with full signal (phase 4 Move
   failed this way). Never download a file in the middle of uploads.
+- **The home screen app has its own storage, separate from Safari**, and
+  with no web-app manifest its icon keeps the full address it was added
+  from (query included). That's why the `?invite=` part is never removed
+  from the address: the home screen copy needs it to open the right PIN
+  screen.
 - Test layouts at about 375–430 px wide. Tap targets should be big enough for
   a thumb with cold or wet hands.
 
@@ -534,7 +546,10 @@ block 2115–4867._
   `refreshAngler()`, `renderAnglerPanel()`, `pickAngler()`,
   `ensureAnonSession()`, `submitAnglerPin()`, `anglerSignOut()`,
   `renderAnglerAdmin()`, `adminCall()`, `addAngler()`, `anglerName()`,
-  `resetAnglerPin()`, `removeAngler()`.
+  `resetAnglerPin()`, `removeAngler()`; invites: constant `APP_URL`
+  (`https://d0o0m.github.io/SK-BITE-ADVISOR/`), `inviteAngler(id)`,
+  `applyInviteLink()` (called at the end of `refreshAngler()`, once per
+  page load via `inviteLinkUsed`).
 - Cloud catches (phase 3), right after `saveCatches()`: state
   `cloudCatches`, `uploadInProgress`, `photoProcessing`; functions
   `loadUploadQueue()` / `saveUploadQueue()`, `queueCatch()`,
