@@ -1308,6 +1308,20 @@
   .contest-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 12px; }
   .contest-detail { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
   .contest-detail b { color: var(--text-primary); }
+  /* ── Log a Catch call-to-action (Trophies) ── */
+  .log-cta-btn {
+    width: 100%; min-height: 58px; margin: 2px 0 16px; padding: 14px;
+    background: var(--accent-gold); color: var(--water-deep);
+    border: none; border-radius: var(--radius-sm); cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(232,160,32,0.35); transition: transform 0.15s;
+  }
+  .log-cta-btn:active { transform: scale(0.98); }
+  .log-cta-btn.open {
+    background: var(--surface); color: var(--text-secondary); box-shadow: none;
+    border: 1.5px solid var(--border); font-size: 16px; min-height: 48px; margin-bottom: 10px;
+  }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -1885,15 +1899,10 @@
       </div>
     </div>
 
-    <!-- LOG A PERSONAL BEST FORM -->
-    <div class="catches-section-header" style="margin-top:4px;">Log a Personal Best</div>
-    <div class="card" style="padding:0;overflow:hidden;">
-      <button onclick="toggleLogForm()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Personal Podium Entry Form: <span id="logFormChevron" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-        </div>
-      </button>
-      <div id="catchLogWrapper" style="display:none;">
+    <!-- LOG A CATCH: call-to-action button; the form opens under it -->
+    <button class="log-cta-btn" id="logCtaBtn" onclick="toggleLogForm()"><span id="logFormChevron">+ Log a Catch</span></button>
+    <div id="catchLogWrapper" style="display:none;">
+      <div class="card" style="padding:0;overflow:hidden;">
       <div class="log-form-body" id="logFormBody" style="display:none;">
 
         <div class="angler-msg" id="logSignInNote" style="display:none;">👤 <strong>Sign in first</strong> (Angler Sign-In at the top of Trophies). Your catches are saved to your account, even with no signal: they upload when you're back in range.</div>
@@ -1981,11 +1990,9 @@
     <div id="pbWrapper" style="display:none;">
     <div class="catches-section-header">Personal Bests Podium</div>
     <div class="card" style="padding:0;overflow:hidden;" id="pbCard">
-      <button onclick="togglePersonalBests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">My All-Time Podium: <span id="pbToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-        </div>
-      </button>
+      <div style="background:var(--water-deep);padding:12px 14px;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">My All-Time Podium</div>
+      </div>
       <div id="catchCardsContainer" style="display:none;padding:14px 16px;">
         <div class="empty-trophy-state">
           <div class="empty-icon">🏆</div>
@@ -4047,10 +4054,9 @@ function collapseLogForm() {
   logFormOpen = false;
   const wrapper = document.getElementById('catchLogWrapper');
   const body    = document.getElementById('logFormBody');
-  const lbl     = document.getElementById('logFormChevron');
   if (wrapper) wrapper.style.display = 'none';
   if (body)    body.style.display    = 'none';
-  if (lbl)     lbl.textContent       = 'Click to view';
+  setLogCta(false);
 }
 
 function expandLogForm() {
@@ -4058,40 +4064,24 @@ function expandLogForm() {
   logFormOpen = true;
   const wrapper = document.getElementById('catchLogWrapper');
   const body    = document.getElementById('logFormBody');
-  const lbl     = document.getElementById('logFormChevron');
   if (wrapper) wrapper.style.display = 'block';
   if (body)    body.style.display    = 'block';
-  if (lbl)     lbl.textContent       = 'Click to hide';
-}
-
-let pbOpen = false;
-function togglePersonalBests() {
-  pbOpen = !pbOpen;
-  const container = document.getElementById('catchCardsContainer');
-  const label = document.getElementById('pbToggleLabel');
-  if (container) container.style.display = pbOpen ? 'block' : 'none';
-  if (label) label.textContent = pbOpen ? 'Click to hide' : 'Click to view';
+  setLogCta(true);
 }
 
 function collapsePersonalBests() {
-  pbOpen = false;
   const wrapper = document.getElementById('pbWrapper');
   const container = document.getElementById('catchCardsContainer');
-  const label = document.getElementById('pbToggleLabel');
   if (wrapper) wrapper.style.display = 'none';
   if (container) container.style.display = 'none';
-  if (label) label.textContent = 'Click to view';
 }
 
-// Entering Trophies shows the podium section, collapsed (bug #6: it used to open by itself)
+// Entering Trophies shows the podium, always open (Kirk's choice, Dec 2026)
 function expandPersonalBests() {
-  pbOpen = false;
   const wrapper = document.getElementById('pbWrapper');
   const container = document.getElementById('catchCardsContainer');
-  const label = document.getElementById('pbToggleLabel');
   if (wrapper) wrapper.style.display = 'block';
-  if (container) container.style.display = 'none';
-  if (label) label.textContent = 'Click to view';
+  if (container) container.style.display = 'block';
 }
 
 // ===================== MOON PHASE =====================
@@ -4185,14 +4175,21 @@ function initCatchLog() {
   renderCatchCards();
 }
 
+// The Log a Catch button: bold gold when closed, quiet "Close" when the form is open
+function setLogCta(open) {
+  const btn = document.getElementById('logCtaBtn');
+  const lbl = document.getElementById('logFormChevron');
+  if (btn) btn.classList.toggle('open', open);
+  if (lbl) lbl.textContent = open ? 'Close the catch form' : '+ Log a Catch';
+}
+
 function toggleLogForm() {
   logFormOpen = !logFormOpen;
   const wrapper = document.getElementById('catchLogWrapper');
   const body    = document.getElementById('logFormBody');
-  const lbl     = document.getElementById('logFormChevron');
   if (wrapper) wrapper.style.display = logFormOpen ? 'block' : 'none';
   if (body)    body.style.display    = logFormOpen ? 'block' : 'none';
-  if (lbl)     lbl.textContent       = logFormOpen ? 'Click to hide' : 'Click to view';
+  setLogCta(logFormOpen);
 }
 
 // ── PHOTO ──
