@@ -43,7 +43,8 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping. Phases 1–4 have shipped; phase 5 is in review.
+  6 keep-awake ping + contest CSV export. Phases 1–5 have shipped; phase 6
+  is in review.
 
 ---
 
@@ -139,7 +140,12 @@ After ANY change, confirm none of these broke:
   contests keep their final standings with a 🏆 champion per species.
   After a catch uploads, "🏆 New contest leader!" shows if it took first
   place in a running contest. The organizer sees Hide on each row and a
-  "Hidden entries" list with Un-hide. Signed out it shows a sign-in prompt
+  "Hidden entries" list with Un-hide. Signed out it shows a sign-in prompt.
+  **Export results (CSV, all species)** downloads the selected contest's
+  standings for every species (rank, angler, length, weight, date, lure,
+  depth, water, GPS, notes). Text starting with = + - @ gets a leading '
+  so it can't run as a spreadsheet formula. It refuses to run while
+  catches are uploading (section 4.3)
 - **Contests (Organizer)** box (under the Anglers box, organizer only):
   one-tap "Start <year> Season" (Jan 1 – Dec 31, all 18 species; hidden
   once that season exists), a custom contest form (name, dates, species
@@ -176,6 +182,11 @@ After ANY change, confirm none of these broke:
 - iOS home screen icon is a real PNG embedded as a **base64 data URI** in the
   HTML. Never replace it with an external file path.
 - `sklogo.png` is in the repo but nothing in `index.html` uses it.
+- **Supabase keep-awake** (`.github/workflows/supabase-keepalive.yml`): every
+  3 days (and on demand from the Actions tab) it calls `list_anglers` with
+  the public URL and publishable key, so the free project never pauses. It
+  must only ever use the publishable key, never the secret key. If GitHub
+  disables it after 60 days without commits, re-enable it on the Actions tab
 - Every tab shows ONLY its own content (see section 4)
 
 ---
@@ -529,7 +540,8 @@ block 2115–4867._
   `renderContestAdmin()`, `renderNewContestSpecies()`,
   `toggleNewContestSpecies()`, `setNewContestSpecies()`, `insertContest()`,
   `startSeasonContest()`, `createContest()`, `endContestToday()`,
-  `deleteContest()`. Markup
+  `deleteContest()`, `exportContestCSV()` (after `pickContestSpecies()`;
+  button at the end of `renderContests()`). Markup
   `#contestAdminSection` (`#contestAdminBody`, `#seasonContestBtn`,
   `#newContestName`, `#newContestStart`, `#newContestEnd`,
   `#newContestSpecies`, `#contestAdminList`) after `#anglerAdminSection`;

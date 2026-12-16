@@ -112,9 +112,17 @@ Angler names, PINs and the group are kept, so nobody has to sign in again.
   could keep guessing PINs at 5 tries per 15 minutes.
 
 ## Free plan notes
-- Free projects pause after about a week without any use. A small automatic
-  "keep-awake" check will be added in a later phase. If it ever does pause,
-  open the Supabase dashboard and click **Restore**. Data is kept.
+- Free projects pause after about a week without any use. The GitHub
+  workflow `.github/workflows/supabase-keepalive.yml` ("Supabase keep-awake")
+  prevents that: every 3 days it asks Supabase for the angler name list
+  using the public key that is already in `index.html`. Nothing to set up.
+  - **Run it by hand:** GitHub repo → **Actions** → **Supabase keep-awake** →
+    **Run workflow**. A green tick means Supabase answered.
+  - **If it fails** (red cross), GitHub emails you. Open the Supabase
+    dashboard; if the project is paused, click **Restore**. Data is kept.
+  - GitHub switches off scheduled workflows in public repos after 60 days
+    with no commits. It emails you first. To turn it back on: **Actions** →
+    **Supabase keep-awake** → **Enable workflow**.
 - Supabase recommends a CAPTCHA for anonymous sign-ins on public sites. For a
   small trusted group we're skipping it; it can be added later if needed.
 - Check **Authentication** → **Rate Limits** if many people sign in from the
