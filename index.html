@@ -4764,12 +4764,15 @@ function renderCatchCards() {
 }
 
 // ── TOAST ──
+let toastTimer = null;
 function showToast(msg) {
   const t = document.getElementById('catchToast');
   if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3200);
+  // Longer messages stay up longer (3.2 s to 8 s); a new message restarts the timer
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), Math.min(8000, Math.max(3200, msg.length * 70)));
 }
 
 // ===================== EXPORT CATCHES AS CSV =====================
