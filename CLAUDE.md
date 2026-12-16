@@ -43,7 +43,7 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping. Phases 1–3 have shipped; phase 4 is in review.
+  6 keep-awake ping. Phases 1–4 have shipped.
 
 ---
 
@@ -111,14 +111,16 @@ After ANY change, confirm none of these broke:
   sign-in prompt. With no signal it shows the last cloud copy (no photos)
 - Deleting a cloud catch asks to confirm, then removes the row and its photo
 - The "📱 Older catches on this phone" box shows only when `sk_catch_log_v1`
-  has catches. Signed in, **Move my catches to the cloud** downloads the CSV
-  backup first, then uploads every older catch that has a length (with
-  photo, original date, GPS and conditions) to the signed-in angler.
-  Weight-only catches are skipped (Kirk's decision) and stay in the CSV.
+  has catches. Signed in, **Move my catches to the cloud** uploads every
+  older catch that has a length (with photo, original date, GPS and
+  conditions) to the signed-in angler, and never touches the phone copy.
+  Weight-only catches are skipped (Kirk's decision). If any fail, the
+  message gives the real error.
   Each moved catch gets client_id `legacy-<id>`, so moving twice never
   duplicates, and "moved" is checked against the cloud, not remembered.
   **Remove the phone copy** appears only once every movable catch is
-  confirmed in the cloud, asks to confirm, and only then deletes
+  confirmed in the cloud, asks to confirm, downloads the CSV backup of all
+  older catches (weight-only ones included), and only then deletes
   `sk_catch_log_v1`; the box then disappears. The export button stays in
   the box while it's shown
 - Bite conditions are auto-captured on save
@@ -210,6 +212,10 @@ Everything shares one file, one CSS scope and one global JS scope.
 - iOS caches hard. When Kirk says "I don't see the change", the first
   suspect is cache, not code. Suggest a hard refresh or removing and re-adding
   the home screen icon before changing code.
+- **A file download pauses the app's network on the home screen app.**
+  The CSV download opens a sheet over the app, and uploads started at the
+  same time fail with a network error even with full signal (phase 4 Move
+  failed this way). Never download a file in the middle of uploads.
 - Test layouts at about 375–430 px wide. Tap targets should be big enough for
   a thumb with cold or wet hands.
 
@@ -396,7 +402,7 @@ block 2115–4867._
   (~4114), `loadCatches()` / `saveCatches()` (~4185 / ~4191), `saveCatch()`
   (~4208), `resetLogForm()` (~4289), `deleteCatch()` (~4309),
   `renderCatchCards()` (~4321, into `#catchCardsContainer`), `showToast()`
-  (~4405).
+  (~4405; stays 3.2–8 s by message length, `toastTimer` restarts it).
 - Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
   🥇🥈🥉); `togglePersonalBests()` (~3912), `collapsePersonalBests()`
   (~3920), `expandPersonalBests()` (~3930). Since phase 3 nothing is
