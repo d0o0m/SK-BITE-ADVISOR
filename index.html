@@ -1286,6 +1286,11 @@
   .angler-row-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
   .angler-row-sub { font-size: 11px; font-weight: 400; color: var(--text-muted); }
   .angler-row .btn-secondary { padding: 10px 12px; min-height: 48px; font-size: 14px; }
+  /* Anglers (Organizer) rows: name on top, the buttons as an even row underneath */
+  .angler-row-stack { flex-wrap: wrap; }
+  .angler-row-stack .angler-row-name { flex: 1 1 100%; overflow-wrap: anywhere; }
+  .angler-row-btns { display: flex; gap: 8px; width: 100%; }
+  .angler-row-btns .btn-secondary { flex: 1 1 0; }
   /* ── Contests & leaderboard (phase 5) ── */
   .contest-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
   .contest-chip {
@@ -2175,7 +2180,7 @@
             </div>
           </div>
           <button class="btn-primary" onclick="addAngler()">➕ Add Angler</button>
-          <div class="angler-msg" style="margin-top:10px;">Tap <strong>Invite</strong> next to a name to send them the app link and sign-in steps by text or email. They tap their name and choose a 4-digit PIN.</div>
+          <div class="angler-msg" style="margin-top:10px;">Tap <strong>Invite</strong> under a name to send them the app link and sign-in steps by text or email. They tap their name and choose a 4-digit PIN.</div>
           <div id="anglerAdminList"></div>
         </div>
       </div>
@@ -5631,12 +5636,14 @@ function renderAnglerAdmin() {
   if (!isOrg) { list.innerHTML = ''; return; }
   list.innerHTML = anglerList.map(a => {
     const me = a.id === currentAngler.member_id;
-    return `<div class="angler-row">
+    return `<div class="angler-row angler-row-stack">
       <div class="angler-row-name">${escHtml(a.display_name)}${me ? ' (you)' : ''}<br>
         <span class="angler-row-sub">${a.has_pin ? 'PIN set' : 'Waiting for them to choose a PIN'}</span></div>
-      ${!me ? `<button class="btn-secondary" onclick="inviteAngler('${a.id}')">Invite</button>` : ''}
-      ${a.has_pin && !me ? `<button class="btn-secondary" onclick="resetAnglerPin('${a.id}')">Reset PIN</button>` : ''}
-      ${!me ? `<button class="btn-secondary" onclick="removeAngler('${a.id}')">Remove</button>` : ''}
+      ${!me ? `<div class="angler-row-btns">
+        <button class="btn-secondary" onclick="inviteAngler('${a.id}')">Invite</button>
+        ${a.has_pin ? `<button class="btn-secondary" onclick="resetAnglerPin('${a.id}')">Reset PIN</button>` : ''}
+        <button class="btn-secondary" onclick="removeAngler('${a.id}')">Remove</button>
+      </div>` : ''}
     </div>`;
   }).join('');
 }
@@ -5662,7 +5669,7 @@ async function addAngler() {
   const input = document.getElementById('newAnglerName');
   const name = (input && input.value || '').trim();
   if (!name) { showToast('⚠️ Type a name first'); return; }
-  if (await adminCall('admin_add_angler', { p_name: name }, '✅ Added ' + name + '. Tap Invite next to their name to send them the app.')) input.value = '';
+  if (await adminCall('admin_add_angler', { p_name: name }, '✅ Added ' + name + '. Tap Invite under their name to send them the app.')) input.value = '';
 }
 
 function anglerName(id) {
