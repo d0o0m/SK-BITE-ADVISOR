@@ -112,9 +112,40 @@ Angler names, PINs and the group are kept, so nobody has to sign in again.
   could keep guessing PINs at 5 tries per 15 minutes.
 
 ## Free plan notes
-- Free projects pause after about a week without any use. A small automatic
-  "keep-awake" check will be added in a later phase. If it ever does pause,
-  open the Supabase dashboard and click **Restore**. Data is kept.
+- Free projects pause after about a week without any use. The GitHub
+  workflow `.github/workflows/supabase-keepalive.yml` ("Supabase keep-awake")
+  prevents that: every 3 days it asks Supabase for the angler name list
+  using the public key that is already in `index.html`. Nothing to set up.
+  - **Run it by hand:** GitHub repo → **Actions** → **Supabase keep-awake** →
+    **Run workflow**. A green tick means Supabase answered.
+  - **If it fails** (red cross), GitHub emails you. Open the Supabase
+    dashboard; if the project is paused, click **Restore**. Data is kept.
+  - GitHub switches off scheduled workflows in public repos after 60 days
+    with no commits. It emails you first. To turn it back on: **Actions** →
+    **Supabase keep-awake** → **Enable workflow**.
+- **Second pinger: cron-job.org (set up December 2026).** A free cron-job.org
+  job makes the same request once a day. It doesn't depend on GitHub, so
+  Supabase stays awake even if the GitHub job gets switched off. To set it
+  up again (new account, or if it's ever deleted):
+  1. Sign in at cron-job.org → **Create cronjob**.
+  2. Tap **Import from cURL** and paste:
+     ```bash
+     curl -X POST "https://awfvpsvvgvrtecbzlrlh.supabase.co/rest/v1/rpc/list_anglers" -H "apikey: sb_publishable_HgSzzlLkFAnbvs5wMqQXKg_SiDQ1KHz" -H "Content-Type: application/json" -d "{}"
+     ```
+  3. **Common** tab: give it a title (e.g. "SK BITE POST") and set the
+     schedule to **Every day at 9 : 00**. The import can reset the schedule,
+     so check it.
+  4. **Advanced** tab: check method **POST**, the headers `apikey` (ends in
+     `…SiDQ1KHz`) and `Content-Type: application/json`, body `{}`, time zone
+     America/Regina.
+  5. **Notifications** tab: turn on emails when the job fails and when it's
+     disabled (cron-job.org switches off a job that keeps failing).
+  6. **Test run** should show **200 OK** with the angler names. Then
+     **Create**.
+
+  Only ever use the public `sb_publishable_…` key here, never the secret /
+  service_role key. If cron-job.org emails a failure, open the Supabase
+  dashboard; if the project is paused, click **Restore**.
 - Supabase recommends a CAPTCHA for anonymous sign-ins on public sites. For a
   small trusted group we're skipping it; it can be added later if needed.
 - Check **Authentication** → **Rate Limits** if many people sign in from the
