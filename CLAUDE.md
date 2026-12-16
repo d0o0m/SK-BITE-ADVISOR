@@ -186,7 +186,9 @@ After ANY change, confirm none of these broke:
   3 days (and on demand from the Actions tab) it calls `list_anglers` with
   the public URL and publishable key, so the free project never pauses. It
   must only ever use the publishable key, never the secret key. If GitHub
-  disables it after 60 days without commits, re-enable it on the Actions tab
+  disables it after 60 days without commits, re-enable it on the Actions tab.
+  A second, daily pinger runs on Kirk's cron-job.org account (outside the
+  repo; setup steps in `supabase/SETUP.md`, Free plan notes)
 - Every tab shows ONLY its own content (see section 4)
 
 ---
