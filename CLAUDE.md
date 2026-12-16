@@ -43,7 +43,7 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping. Phases 1–4 have shipped.
+  6 keep-awake ping. Phases 1–4 have shipped; phase 5 is in review.
 
 ---
 
@@ -123,6 +123,23 @@ After ANY change, confirm none of these broke:
   older catches (weight-only ones included), and only then deletes
   `sk_catch_log_v1`; the box then disappears. The export button stays in
   the box while it's shown
+- **Contests** section (under the podium, starts collapsed): contest
+  dropdown grouped Running / Upcoming / Past, species dropdown, label
+  "Ranked by LENGTH (inches)", leaderboard from `contest_leaderboard()`
+  (each angler's longest fish, ties to the earlier catch, hidden catches
+  never count). Tap a row for the full catch card (photo, all details, GPS
+  with an "Open in Maps" link, record / Master Angler badges). Ended
+  contests keep their final standings with a 🏆 champion per species.
+  After a catch uploads, "🏆 New contest leader!" shows if it took first
+  place in a running contest. The organizer sees Hide on each row and a
+  "Hidden entries" list with Un-hide. Signed out it shows a sign-in prompt
+- **Contests (Organizer)** box (under the Anglers box, organizer only):
+  one-tap "Start <year> Season" (Jan 1 – Dec 31, all 18 species; hidden
+  once that season exists), a custom contest form (name, dates, species
+  chips), **End today** on running contests (sets the last day to today,
+  Saskatchewan time) and Delete per contest (catches are never deleted).
+  Clearing all test catches is a dashboard job, in `supabase/SETUP.md`
+  ("Starting fresh")
 - Bite conditions are auto-captured on save
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
@@ -482,6 +499,30 @@ block 2115–4867._
   `refreshAngler()`); `online` / `visibilitychange` listeners retry the
   upload. Markup `#logSignInNote` (top of the log form).
   `loadCloudCatches()` also reads `client_id`, kept on each catch.
+- Contests & leaderboard (phase 5), after `removeLegacyCopy()`: constant
+  `CONTEST_TZ` (America/Regina); state `contestList`, `contestSel`
+  (`{ id, species }`), `contestRows`, `contestHidden`, `contestLoadError`,
+  `newContestSpecies`; functions `reginaDate()`, `contestState()`
+  (upcoming / running / ended), `fmtContestDate()`, `fmtLen()`,
+  `toggleContests()`, `toggleContestAdmin()`, `loadContests()` (called from
+  `onAnglerChanged()`), `selectedContest()`, `loadLeaderboard()`,
+  `loadHiddenForContest()`, `loadChampions()`, `renderContests()`,
+  `pickContest()`, `pickContestSpecies()`, `setCatchHidden()`,
+  `openContestCatch()` / `closeContestCatch()`, `checkContestLeads(items)`
+  (called by `flushUploadQueue()` with the catches it just uploaded),
+  `renderContestAdmin()`, `renderNewContestSpecies()`,
+  `toggleNewContestSpecies()`, `setNewContestSpecies()`, `insertContest()`,
+  `startSeasonContest()`, `createContest()`, `endContestToday()`,
+  `deleteContest()`. Markup
+  `#contestAdminSection` (`#contestAdminBody`, `#seasonContestBtn`,
+  `#newContestName`, `#newContestStart`, `#newContestEnd`,
+  `#newContestSpecies`, `#contestAdminList`) after `#anglerAdminSection`;
+  `#contestCard` (`#contestBody`, `#contestPanel`) after `pbWrapper`;
+  modal `#contestCatchModal` next to `#lureModal`. CSS `.contest-*` after
+  the `.angler-*` block. Contest species chips use `.contest-chip`, never
+  `.chip` (Tackle's `setupSpeciesChips()` grabs every `.chip`). No schema
+  change: phase 1 already had `contests`, `contest_leaderboard` and
+  `admin_set_catch_hidden`.
 - Move older phone catches (phase 4), after `shrinkPhoto()`: state
   `legacyMoveBusy`; functions `legacyClientId(c)` (`legacy-<id>`),
   `legacyStatus()` (total / movable / skipped / moved / notMoved, checked
@@ -556,4 +597,7 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    stay on their profile for good, e.g. "2026 Walleye Champion", "2027
    Perch Champion". Execution not decided yet: likely tied to phase 5
    contests and leaderboards (e.g. a season or yearly winner per species),
-   stored in Supabase. Raised by Kirk on 2026-12-16.
+   stored in Supabase. Raised by Kirk on 2026-12-16. Phase 5 groundwork:
+   "<year> Season" contests (Jan 1 – Dec 31, all 18 species) and ended
+   contests keep their #1 per species, so champions can be worked out from
+   finished contests without a schema change.
