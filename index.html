@@ -4521,10 +4521,12 @@ function saveCatch() {
         ? '🔥 CLOSE TO THE SK RECORD! Catch saved!'
         : '🏆 Catch saved!';
 
-  showToast(msg);
+  // Phone already knows it has no signal: say so right away, not after the upload fails
+  const knownOffline = !navigator.onLine || !sbClient;
+  showToast(knownOffline ? msg + ' ⏳ Saved on this phone: it uploads when you have signal.' : msg);
   resetLogForm();
   renderCatchCards();
-  flushUploadQueue(msg);
+  flushUploadQueue(knownOffline ? null : msg);
 }
 
 function resetLogForm() {
