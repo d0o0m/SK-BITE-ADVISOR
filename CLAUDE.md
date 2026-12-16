@@ -107,8 +107,13 @@ After ANY change, confirm none of these broke:
   queue first, then uploaded to Supabase (photo shrunk to ≤1600 px JPEG).
   With no signal it waits ("⏳ Waiting for signal to upload") and uploads
   when signal returns. Every catch is kept in the cloud, not just the top 3
-- Personal Bests podium: teal "My All-Time Podium: Click to view" header,
-  **collapsed every time Trophies opens**. Inside: "🏆 SK Big 3" (Walleye,
+- **Trophy Room order** (top to bottom): hero card (with the sign-in
+  button top right) → gold **+ Log a Catch** button → Personal Bests
+  podium → Contests → Master Angler → SK Provincial Records → older-catches
+  box (when shown) → Anglers (Organizer) → Contests (Organizer). Kirk's
+  layout (Dec 2026); keep the organizer boxes at the very bottom
+- Personal Bests podium: teal "My All-Time Podium" header, **always open**
+  (no toggle; Kirk's choice, Dec 2026). Inside: "SK Big 3" (Walleye,
   Northern Pike, Yellow Perch): the all-time 🥇 of each one logged, as the
   big photo cards (no placeholder for one not logged yet); then a species
   dropdown (species the angler has caught) with that species' 🥇🥈🥉 as
@@ -118,7 +123,7 @@ After ANY change, confirm none of these broke:
   sign-in prompt. With no signal it shows the last cloud copy (no photos)
 - Deleting a catch (Remove in the details pop-up) asks to confirm for a
   cloud catch, then removes the row and its photo
-- The "📱 Older catches on this phone" box shows only when `sk_catch_log_v1`
+- The "Older catches on this phone" box shows only when `sk_catch_log_v1`
   has catches. Signed in, **Move my catches to the cloud** uploads every
   older catch that has a length (with photo, original date, GPS and
   conditions) to the signed-in angler, and never touches the phone copy.
@@ -166,14 +171,19 @@ After ANY change, confirm none of these broke:
 - SCPO records table covers all 18 species, using hardcoded values. There is
   no live-fetch button or function yet: `renderRecordsTable(liveData, diffs)`
   can highlight differences, but it is only ever called with `(null, null)`
-- Personal Podium Entry Form starts **collapsed**
-- **Angler Sign-In** card (just under the Trophy Room hero) starts collapsed;
-  tap your name → choose or enter a 4-digit PIN; shows "Signed in as …" and
-  Sign out. The **Anglers (Organizer)** box is visible only when signed in as
+- The catch form starts **collapsed** behind the full-width gold
+  **+ Log a Catch** button (`.log-cta-btn`); open, the button reads
+  "Close the catch form"
+- **Sign-in:** a small button at the top right of the Trophy Room hero
+  (`#anglerChip`) shows "Sign in", or the angler's name once signed in. It
+  opens the **Angler Sign-In** pop-up (`#anglerModal`): tap your name →
+  choose or enter a 4-digit PIN; signed in it shows "Signed in as …" and
+  Sign out. The pop-up closes after signing in or out. The signed-out podium
+  message has its own Sign in button. The **Anglers (Organizer)** box is visible only when signed in as
   the organizer (add / Reset PIN / Remove; the organizer can't remove
   themself). Names are always HTML-escaped.
 - With no signal, or if the Supabase library can't load, every tab keeps
-  working; the sign-in card just says it can't connect and offers Try again.
+  working; the sign-in pop-up just says it can't connect and offers Try again.
   A phone that was signed in stays signed in (from the podium cache) and can
   still log catches into the upload queue. Only a 401/403 answer from
   Supabase signs the phone out; a network error never does.
@@ -311,7 +321,9 @@ Everything shares one file, one CSS scope and one global JS scope.
   licensing link use the base URL, never a link containing an expiring queue
   token.
 - **Community resources already in the app:** Ice Shanty SK, Sask Fishing
-  Club Facebook group, C-Map Genesis, GPS Nautical.
+  Club Facebook group, C-Map Genesis, GPS Nautical, and SaskLakes.ca (lake
+  guide, privately run; last link in Refs → Official Resources at Kirk's
+  request).
 - **Knots:** the app has no knot instructions of its own. The Refs tab's
   "Knot & Rig Resources" section is three outside links: Fishing Knots by
   Grog (animatedknots.com), Rigs by Dr. Fish, and Outdoor Canada: Walleye
@@ -339,8 +351,13 @@ patterns.
   sunlight.
 - **Defaults:** new collapsible sections start collapsed unless Kirk says
   otherwise.
-- Emoji used as icons (🎣 📏 ⚖️ 🥇 🏆 📚 📍) are part of the style. Keep using
-  them the same way.
+- **No emoji in section titles** (hero titles, section headers, card titles,
+  sub-headings) and **no emoji next to species names** (Kirk, Dec 2026: they
+  looked childish). Emoji are still fine on buttons, medals (🥇🥈🥉),
+  badges, toasts and status lines.
+- **Bottom tab bar** uses thin single-colour line icons drawn as inline SVG
+  in the file (`.tab-icon svg`, grey; teal on the active tab). Never swap
+  them for emoji or external image files.
 
 ---
 
@@ -375,7 +392,8 @@ _Line numbers are approximate, taken from `index.html` at commit `a40d635`
 block 2115–4867._
 
 - Tab bar element / tab switching function: `<nav class="tab-bar">` with six
-  `.tab-btn` buttons (~2063–2088); `switchTab(name, btn)` (~3866–3888) sets
+  `.tab-btn` buttons (~2063–2088), each with an inline-SVG `.tab-icon` and a
+  `.tab-label`; `switchTab(name, btn)` (~3866–3888) sets
   `style.display` on every `.panel` and toggles `.active`. On load, the
   `DOMContentLoaded` handler (~2124–2135) hides every panel except Bite.
 - Tab panel container IDs (all six), all `.panel`:
@@ -432,7 +450,8 @@ block 2115–4867._
   (~4651) is called from `getLureRec()`.
 - Catch log save / render functions: `initCatchLog()` (~4017, fills
   `#logSpecies` from `skRecords`), `toggleLogForm()` (~4031),
-  `collapseLogForm()` / `expandLogForm()` (~3890 / ~3900),
+  `collapseLogForm()` / `expandLogForm()` (~3890 / ~3900), `setLogCta(open)`
+  (button `#logCtaBtn`, label `#logFormChevron`),
   `handlePhotoSelect()` (~4042, sets `selectedPhotoBase64`),
   `refreshConditionsDisplay()` (~4060), `getCurrentConditionsString()`
   (~4086), `toggleConditionsImport()` (~4106), `updateRecordAlert()`
@@ -441,9 +460,9 @@ block 2115–4867._
   `renderCatchCards()` (~4321, into `#catchCardsContainer`), `showToast()`
   (~4405; stays 3.2–8 s by message length, `toastTimer` restarts it).
 - Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
-  🥇🥈🥉); `togglePersonalBests()` (~3912, `#pbToggleLabel`),
-  `collapsePersonalBests()` (~3920), `expandPersonalBests()` (~3930; shows
-  `pbWrapper` but leaves the podium collapsed). Since phase 3 nothing is
+  🥇🥈🥉); `collapsePersonalBests()` (~3920, on leaving Trophies),
+  `expandPersonalBests()` (~3930; shows `pbWrapper` and the podium, always
+  open). Since phase 3 nothing is
   trimmed on save; `renderCatchCards()` uses `assignMedals(...).slice(0, 3)`.
   Podium redesign: `PB_BIG3`, `pbSpecies` (dropdown `#pbSpeciesPick`),
   `podiumCardHtml(c, species)` (one big card, tap opens details),
@@ -455,7 +474,7 @@ block 2115–4867._
   contests and the podium.
 - SCPO records data + live fetch function: `skRecords` (~3751–3770, 18
   species: weight, weightStr, length, lengthStr, water, year);
-  `speciesEmoji` (~3773); `renderRecordsTable(liveData, diffs)` (~3782,
+  `renderRecordsTable(liveData, diffs)` (~3782,
   into `#recordsTableWrap`, `#recordsDiffBanner`); `toggleRecords()`
   (~3841). **No live-fetch function exists yet**: `renderRecordsTable` is
   only ever called with `(null, null)`.
@@ -501,14 +520,15 @@ block 2115–4867._
   `<group_id>/<member_id>/<file>.jpg`). `supabase/SETUP.md` is Kirk's setup
   guide; `supabase/tests/` holds local-only security tests.
 - Angler sign-in (phase 2), Trophies tab: Supabase library `<script async>`
-  tag just before the main `<script>`; markup `#anglerCard` (`#anglerHeaderName`,
-  `#anglerToggleLabel`, `#anglerBody`, `#anglerPanel`) and
-  `#anglerAdminSection` (`#anglerAdminBody`, `#newAnglerName`,
-  `#anglerAdminList`) right after the Trophy Room hero; CSS `.angler-*` at the
+  tag just before the main `<script>`; markup: hero button `#anglerChip`
+  (`#anglerHeaderName`), pop-up `#anglerModal` (`#anglerPanel`) next to
+  `#contestCatchModal`, and `#anglerAdminSection` (`#anglerAdminBody`,
+  `#newAnglerName`, `#anglerAdminList`) near the bottom of Trophies; CSS `.angler-*` at the
   end of the `<style>` block. JS after `toggleMA()`: constants
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`; state `sbClient`,
   `currentAngler`, `anglerList`, `anglerPick`, `anglerMessage`,
-  `anglerUnreachable`; functions `escHtml()`, `toggleAngler()`,
+  `anglerUnreachable`; functions `escHtml()`, `openAnglerModal()` /
+  `closeAnglerModal()`,
   `toggleAnglerAdmin()`, `anglerOffline()`, `initAngler()` (called from the
   library's `onload` and from `DOMContentLoaded`, safe to call twice),
   `refreshAngler()`, `renderAnglerPanel()`, `pickAngler()`,
