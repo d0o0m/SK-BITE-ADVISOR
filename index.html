@@ -1276,6 +1276,37 @@
   .angler-row-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
   .angler-row-sub { font-size: 11px; font-weight: 400; color: var(--text-muted); }
   .angler-row .btn-secondary { padding: 10px 12px; min-height: 48px; font-size: 14px; }
+  /* ── Contests & leaderboard (phase 5) ── */
+  .contest-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+  .contest-chip {
+    padding: 8px 12px; border-radius: 100px; min-height: 40px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
+    border: 2px solid var(--border); background: var(--surface); color: var(--text-secondary);
+    cursor: pointer; display: inline-flex; align-items: center;
+  }
+  .contest-chip.active { background: var(--water-deep); color: white; border-color: var(--water-deep); }
+  .contest-info { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 4px 0 2px; }
+  .contest-status { font-size: 12px; font-weight: 700; }
+  .contest-metric {
+    font-size: 12px; font-weight: 700; color: var(--water-deep); background: var(--surface-3);
+    border-radius: var(--radius-sm); padding: 8px 10px; margin: 8px 0 4px; line-height: 1.5;
+  }
+  .contest-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 0;
+    border-top: 1px solid var(--border); cursor: pointer;
+  }
+  .contest-rank { width: 34px; flex-shrink: 0; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--text-muted); }
+  .contest-who { flex: 1; min-width: 0; }
+  .contest-name { font-size: 15px; font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .contest-sub { font-size: 11px; color: var(--text-muted); }
+  .contest-len { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; color: var(--water-deep); white-space: nowrap; }
+  .contest-thumb { width: 44px; height: 44px; flex-shrink: 0; border-radius: 8px; object-fit: cover; background: var(--surface-3); }
+  .contest-hide-btn { padding: 8px 10px !important; min-height: 40px !important; font-size: 13px !important; }
+  .contest-champs { margin: 8px 0 4px; }
+  .contest-champ { font-size: 14px; padding: 6px 0; border-top: 1px solid var(--border); color: var(--text-primary); }
+  .contest-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 12px; }
+  .contest-detail { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+  .contest-detail b { color: var(--text-primary); }
 </style>
 </head>
 <body>
@@ -1871,6 +1902,46 @@
       </div>
     </div>
 
+    <!-- CONTESTS ADMIN (organizer only; the database also enforces this) -->
+    <div id="contestAdminSection" style="display:none;">
+      <div class="catches-section-header">🗓️ Contests (Organizer)</div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <button onclick="toggleContestAdmin()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Manage Contests: <span id="contestAdminToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          </div>
+        </button>
+        <div id="contestAdminBody" style="display:none;padding:14px 16px;">
+          <button class="btn-primary" id="seasonContestBtn" onclick="startSeasonContest()" style="display:none;margin-bottom:12px;"></button>
+          <div class="angler-msg" style="margin-bottom:8px;"><strong>Or create a custom contest</strong></div>
+          <div class="log-field-row">
+            <div class="log-field">
+              <label for="newContestName">Contest name</label>
+              <input type="text" id="newContestName" maxlength="60" placeholder="e.g. Ice Derby 2027" autocomplete="off">
+            </div>
+          </div>
+          <div class="log-field-row">
+            <div class="log-field">
+              <label for="newContestStart">Starts</label>
+              <input type="date" id="newContestStart">
+            </div>
+            <div class="log-field">
+              <label for="newContestEnd">Ends</label>
+              <input type="date" id="newContestEnd">
+            </div>
+          </div>
+          <div class="log-field" style="margin-bottom:4px;"><label>Species <span id="newContestSpeciesCount" style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;"></span></label></div>
+          <div class="contest-chips" id="newContestSpecies"></div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn-secondary" onclick="setNewContestSpecies(true)">Select all</button>
+            <button class="btn-secondary" onclick="setNewContestSpecies(false)">Clear</button>
+          </div>
+          <button class="btn-primary" onclick="createContest()">➕ Create Contest</button>
+          <div id="contestAdminList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- MASTER ANGLER PROGRAM -->
     <div class="catches-section-header" style="margin-top:4px;">🏅 Saskatchewan Master Angler Program</div>
@@ -2097,6 +2168,19 @@
 
     </div><!-- /pbWrapper -->
 
+    <!-- CONTESTS & LEADERBOARD (phase 5) -->
+    <div class="catches-section-header">🏆 Contests</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="contestCard">
+      <button onclick="toggleContests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Contest Leaderboards: <span id="contestToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="contestBody" style="display:none;padding:14px 16px;">
+        <div id="contestPanel"><div class="angler-msg">Sign in to see contests.</div></div>
+      </div>
+    </div>
+
     <!-- OLDER PHONE-ONLY CATCHES: move to cloud / export / remove (shown only while sk_catch_log_v1 has catches) -->
     <div id="legacyCatchesBox" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;color:#78350f;margin-bottom:4px;">📱 Older catches on this phone</div>
@@ -2164,6 +2248,17 @@
     <div class="modal-title" id="modalTitle"></div>
     <div class="modal-subtitle" id="modalSubtitle"></div>
     <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- CONTEST CATCH DETAILS (tap a leaderboard row) -->
+<div class="modal-overlay" id="contestCatchModal" onclick="closeContestCatch(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="contestCatchTitle"></div>
+    <div class="modal-subtitle" id="contestCatchSub"></div>
+    <div id="contestCatchBody"></div>
+    <button class="btn-secondary" style="width:100%;margin-top:14px;" onclick="closeContestCatch()">Close</button>
   </div>
 </div>
 
@@ -4411,9 +4506,11 @@ async function flushUploadQueue(savedMsg) {
   if (!mine.length) return;
   uploadInProgress = true;
   let uploaded = 0, failed = 0;
+  const done = [];
   for (const item of mine) {
     try {
       await uploadCatchItem(item);
+      done.push(item);
       saveUploadQueue(loadUploadQueue().filter(q => q.client_id !== item.client_id));
       uploaded++;
     } catch (e) {
@@ -4423,6 +4520,7 @@ async function flushUploadQueue(savedMsg) {
   uploadInProgress = false;
   if (uploaded) await loadCloudCatches(); else renderCatchCards();
   if (failed && pendingMsg) showToast(pendingMsg);
+  if (done.length) checkContestLeads(done);   // "New contest leader!" message
 }
 
 // Shrink a photo to a JPEG of at most 1600 px on the long side (small uploads on weak
@@ -4548,11 +4646,348 @@ function removeLegacyCopy() {
   showToast('Phone copy removed');
 }
 
+// ===================== CONTESTS & LEADERBOARD (phase 5) =====================
+// Contests live in Supabase (only the organizer can create/delete them; the database
+// enforces it). The leaderboard is contest_leaderboard(): each angler's longest fish of
+// a species inside the contest dates (America/Regina), ties go to the earlier catch,
+// hidden catches never count. Ended contests keep their final standings and champions.
+const CONTEST_TZ = 'America/Regina';
+let contestList = null;         // contests from Supabase, or null if not loaded
+let contestSel = { id: null, species: null };
+let contestRows = [];           // current leaderboard rows
+let contestHidden = [];         // organizer only: hidden catches for the current board
+let contestLoadError = false;
+let newContestSpecies = [];     // species chosen in the organizer form
+
+function reginaDate(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: CONTEST_TZ }); }  // YYYY-MM-DD
+function contestState(k) {
+  const today = reginaDate(Date.now());
+  return today < k.starts_on ? 'upcoming' : today > k.ends_on ? 'ended' : 'running';
+}
+function fmtContestDate(iso) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function fmtLen(n) { return Number(n) + '"'; }
+
+function toggleContests() {
+  const body = document.getElementById('contestBody');
+  const label = document.getElementById('contestToggleLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+  if (!isOpen) loadContests();
+}
+
+function toggleContestAdmin() {
+  const body = document.getElementById('contestAdminBody');
+  const label = document.getElementById('contestAdminToggleLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+}
+
+async function loadContests() {
+  if (!sbClient || !currentAngler) { renderContests(); return; }
+  try {
+    const { data, error } = await sbClient.from('contests')
+      .select('id,name,starts_on,ends_on,species,created_at').order('starts_on', { ascending: false });
+    if (error) throw error;
+    contestList = data || [];
+    contestLoadError = false;
+  } catch (e) { contestLoadError = true; }
+  if (contestList && !contestList.some(k => k.id === contestSel.id)) contestSel = { id: null, species: null };
+  if (contestList && !contestSel.id && contestList.length) {
+    const pick = contestList.find(k => contestState(k) === 'running')
+      || contestList.find(k => contestState(k) === 'upcoming') || contestList[0];
+    contestSel = { id: pick.id, species: null };
+  }
+  renderContestAdmin();
+  await loadLeaderboard();
+}
+
+function selectedContest() { return (contestList || []).find(k => k.id === contestSel.id) || null; }
+
+async function loadLeaderboard() {
+  const k = selectedContest();
+  contestRows = []; contestHidden = [];
+  if (k) {
+    if (!contestSel.species || !k.species.includes(contestSel.species))
+      contestSel.species = k.species.includes('Walleye') ? 'Walleye' : k.species[0];
+    try {
+      const { data, error } = await sbClient.rpc('contest_leaderboard', { p_contest: k.id, p_species: contestSel.species });
+      if (error) throw error;
+      contestRows = data || [];
+      const paths = contestRows.map(r => r.photo_path).filter(Boolean);
+      if (paths.length) {
+        const { data: signed } = await sbClient.storage.from('catch-photos').createSignedUrls(paths, 3600);
+        const urls = {};
+        (signed || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+        contestRows.forEach(r => { r.photoUrl = urls[r.photo_path] || null; });
+      }
+      if (currentAngler && currentAngler.is_organizer) contestHidden = await loadHiddenForContest(k, contestSel.species);
+      contestLoadError = false;
+    } catch (e) { contestLoadError = true; }
+  }
+  renderContests();
+}
+
+// Organizer only (the database only returns hidden rows to the organizer)
+async function loadHiddenForContest(k, species) {
+  const next = new Date(k.ends_on + 'T12:00:00Z'); next.setUTCDate(next.getUTCDate() + 1);
+  const { data, error } = await sbClient.from('catches')
+    .select('id,member_id,length_in,caught_at')
+    .eq('hidden', true).eq('species', species)
+    .gte('caught_at', k.starts_on + 'T00:00:00-06:00')
+    .lt('caught_at', next.toISOString().slice(0, 10) + 'T00:00:00-06:00')
+    .order('length_in', { ascending: false });
+  if (error) return [];
+  return data || [];
+}
+
+async function loadChampions(k) {
+  const el = document.getElementById('contestChamps');
+  if (!el) return;
+  const champs = await Promise.all(k.species.map(async sp => {
+    try {
+      const { data } = await sbClient.rpc('contest_leaderboard', { p_contest: k.id, p_species: sp });
+      return data && data[0] ? { sp, r: data[0] } : null;
+    } catch (e) { return null; }
+  }));
+  if (selectedContest() !== k) return;   // the angler picked another contest meanwhile
+  const list = champs.filter(Boolean);
+  el.innerHTML = list.length
+    ? list.map(c => `<div class="contest-champ">🏆 <b>${escHtml(c.sp)}</b> Champion: ${escHtml(c.r.display_name)} · ${fmtLen(c.r.length_in)}</div>`).join('')
+    : '<div class="contest-sub">No catches were entered in this contest.</div>';
+}
+
+function renderContests() {
+  const panel = document.getElementById('contestPanel');
+  if (!panel) return;
+  if (!currentAngler) { panel.innerHTML = '<div class="angler-msg">Sign in (Angler Sign-In, top of Trophies) to see contests.</div>'; return; }
+  if (!sbClient || (contestLoadError && !contestList)) {
+    panel.innerHTML = `<div class="angler-msg">Can't reach the shared catch log right now (no signal?).</div>
+      <button class="btn-secondary" style="width:100%;" onclick="loadContests()">Try again</button>`;
+    return;
+  }
+  if (!contestList) { panel.innerHTML = '<div class="angler-msg">Loading contests…</div>'; return; }
+  if (!contestList.length) {
+    panel.innerHTML = `<div class="angler-msg">No contests yet.${currentAngler.is_organizer ? ' Start one in 🗓️ Contests (Organizer) above.' : ' The organizer will start one.'}</div>`;
+    return;
+  }
+  const groups = [['running', '🟢 Running'], ['upcoming', '⏳ Upcoming'], ['ended', '🏁 Past contests']];
+  const options = groups.map(([st, label]) => {
+    const ks = contestList.filter(k => contestState(k) === st);
+    return ks.length ? `<optgroup label="${label}">${ks.map(k =>
+      `<option value="${escHtml(k.id)}"${k.id === contestSel.id ? ' selected' : ''}>${escHtml(k.name)}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  const k = selectedContest();
+  const st = k ? contestState(k) : null;
+  const statusTxt = st === 'running' ? '<span class="contest-status" style="color:#15803d;">🟢 Running</span>'
+    : st === 'upcoming' ? '<span class="contest-status" style="color:#b45309;">⏳ Starts ' + fmtContestDate(k.starts_on) + '</span>'
+    : '<span class="contest-status" style="color:var(--text-muted);">🏁 Ended: final results</span>';
+  const speciesPick = k ? `<div class="log-field" style="margin-top:10px;"><label for="contestSpeciesPick">Species</label>
+      <select id="contestSpeciesPick" onchange="pickContestSpecies(this.value)">${k.species.map(sp =>
+      `<option value="${escHtml(sp)}"${sp === contestSel.species ? ' selected' : ''}>${speciesEmoji[sp] || '🐟'} ${escHtml(sp)}</option>`).join('')}</select></div>` : '';
+  const org = currentAngler.is_organizer;
+  const rows = contestRows.length ? contestRows.map(r => {
+    const n = Number(r.rank);
+    const medal = n === 1 ? (st === 'ended' ? '🏆' : '🥇') : n === 2 ? '🥈' : n === 3 ? '🥉' : '#' + n;
+    const thumb = r.photoUrl ? `<img class="contest-thumb" src="${escHtml(r.photoUrl)}" alt="">` : `<div class="contest-thumb"></div>`;
+    return `<div class="contest-row" onclick="openContestCatch('${escHtml(r.catch_id)}')">
+      <div class="contest-rank">${medal}</div>${thumb}
+      <div class="contest-who"><div class="contest-name">${escHtml(r.display_name)}${n === 1 && st === 'ended' ? ' · Champion' : ''}</div>
+        <div class="contest-sub">${new Date(r.caught_at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}${r.weight_lb ? ' · ' + Number(r.weight_lb) + ' lb' : ''}</div></div>
+      <div class="contest-len">${fmtLen(r.length_in)}</div>
+      ${org ? `<button class="btn-secondary contest-hide-btn" onclick="event.stopPropagation();setCatchHidden('${escHtml(r.catch_id)}', true)">Hide</button>` : ''}
+    </div>`;
+  }).join('') : `<div class="angler-msg" style="margin-top:8px;">No ${escHtml(contestSel.species || '')} entered yet.${st !== 'ended' ? ' Log a catch with a length to take the lead!' : ''}</div>`;
+  const names = {}; (anglerList || []).forEach(a => { names[a.id] = a.display_name; });
+  const hidden = org && contestHidden.length ? `<div class="angler-msg" style="margin:14px 0 4px;"><strong>Hidden entries</strong> (only you see these; they don't count)</div>` +
+    contestHidden.map(h => `<div class="angler-row"><div class="angler-row-name">${escHtml(names[h.member_id] || 'Angler')} · ${fmtLen(h.length_in)}<br>
+      <span class="angler-row-sub">${new Date(h.caught_at).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })}</span></div>
+      <button class="btn-secondary" onclick="setCatchHidden('${escHtml(h.id)}', false)">Un-hide</button></div>`).join('') : '';
+  panel.innerHTML = `
+    <div class="log-field"><label for="contestPick">Contest</label>
+      <select id="contestPick" onchange="pickContest(this.value)">${options}</select></div>
+    ${k ? `<div class="contest-info">${fmtContestDate(k.starts_on)} – ${fmtContestDate(k.ends_on)} · ${statusTxt}</div>` : ''}
+    ${st === 'ended' ? '<div class="contest-champs" id="contestChamps"><div class="contest-sub">Loading champions…</div></div>' : ''}
+    ${speciesPick}
+    <div class="contest-metric">📏 Ranked by LENGTH (inches) · each angler's longest ${escHtml(contestSel.species || '')} · ties go to the earlier catch</div>
+    ${rows}${hidden}
+    ${contestLoadError ? '<div class="angler-msg angler-error" style="margin-top:8px;">Couldn\'t refresh. Showing the last results.</div>' : ''}`;
+  if (st === 'ended') loadChampions(k);
+}
+
+function pickContest(id) { contestSel = { id, species: null }; loadLeaderboard(); }
+function pickContestSpecies(sp) { contestSel.species = sp; loadLeaderboard(); }
+
+async function setCatchHidden(catchId, hide) {
+  if (!sbClient || !currentAngler || !currentAngler.is_organizer) return;
+  if (hide && !confirm("Hide this entry from the leaderboard? It isn't deleted, and you can un-hide it.")) return;
+  try {
+    const { data, error } = await sbClient.rpc('admin_set_catch_hidden', { p_catch: catchId, p_hidden: hide });
+    if (error) throw error;
+    if (!data || !data.ok) throw new Error((data && data.error) || 'failed');
+    showToast(hide ? 'Entry hidden' : 'Entry back on the leaderboard');
+  } catch (e) { showToast("⚠️ Couldn't change it. Try again with signal."); }
+  await loadLeaderboard();
+}
+
+// Full catch card for a leaderboard row (everything logged is shared with the group)
+async function openContestCatch(catchId) {
+  if (!sbClient) return;
+  try {
+    const { data: c, error } = await sbClient.from('catches')
+      .select('id,member_id,species,length_in,weight_lb,lure,depth,water_type,notes,conditions,lat,lon,caught_at,photo_path')
+      .eq('id', catchId).single();
+    if (error) throw error;
+    let photoUrl = null;
+    if (c.photo_path) {
+      const { data: sg } = await sbClient.storage.from('catch-photos').createSignedUrl(c.photo_path, 3600);
+      photoUrl = sg && sg.signedUrl;
+    }
+    const row = contestRows.find(r => r.catch_id === catchId);
+    const who = row ? row.display_name : (((anglerList || []).find(a => a.id === c.member_id) || {}).display_name || 'Angler');
+    const rec = skRecords[c.species];
+    const len = c.length_in != null ? Number(c.length_in) : null, wt = c.weight_lb != null ? Number(c.weight_lb) : null;
+    const isRecord = rec && ((len && rec.length && len >= rec.length) || (wt && rec.weight && wt >= rec.weight));
+    const isNear = rec && !isRecord && ((len && rec.length && (rec.length - len) <= 1) || (wt && rec.weight && (rec.weight - wt) <= 2));
+    const badges = [isRecord ? '🌎 SK RECORD' : isNear ? '🔥 NEAR RECORD' : '', len && isMasterAngler(c.species, len) ? '🏅 M. ANGLER' : ''].filter(Boolean);
+    const line = (label, val) => val != null && val !== '' ? `<div><b>${label}:</b> ${val}</div>` : '';
+    const gps = c.lat != null && c.lon != null
+      ? `${Number(c.lat).toFixed(4)}, ${Number(c.lon).toFixed(4)} · <a href="https://www.google.com/maps?q=${Number(c.lat)},${Number(c.lon)}" target="_blank" rel="noopener" style="color:var(--water-mid);font-weight:600;">Open in Maps →</a>` : null;
+    document.getElementById('contestCatchTitle').textContent = `${speciesEmoji[c.species] || '🐟'} ${c.species}${len ? ' · ' + len + '"' : ''}`;
+    document.getElementById('contestCatchSub').textContent = `${who} · ${new Date(c.caught_at).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' })}`;
+    document.getElementById('contestCatchBody').innerHTML = `
+      ${photoUrl ? `<img class="contest-photo" src="${escHtml(photoUrl)}" alt="">` : ''}
+      ${badges.length ? `<div class="contest-metric">${badges.join(' · ')}</div>` : ''}
+      <div class="contest-detail">
+        ${line('Length', len ? len + '"' : null)}${line('Weight', wt ? wt + ' lb' : null)}
+        ${line('Lure / bait', c.lure ? escHtml(c.lure) : null)}${line('Depth', c.depth ? escHtml(c.depth) + ' ft' : null)}
+        ${line('Water', c.water_type ? escHtml(c.water_type) : null)}${line('GPS', gps)}
+        ${line('Conditions', c.conditions ? escHtml(c.conditions) : null)}${line('Notes', c.notes ? escHtml(c.notes) : null)}
+      </div>`;
+    document.getElementById('contestCatchModal').classList.add('open');
+  } catch (e) { showToast("⚠️ Couldn't open that catch. Try again with signal."); }
+}
+function closeContestCatch(e) {
+  if (e && e.target !== document.getElementById('contestCatchModal')) return;
+  document.getElementById('contestCatchModal').classList.remove('open');
+}
+
+// After catches upload: did any of them take the lead in a running contest?
+async function checkContestLeads(items) {
+  if (!sbClient || !currentAngler || !items.length) return;
+  if (!contestList) await loadContests();
+  for (const item of items) {
+    const day = reginaDate(item.date);
+    for (const k of (contestList || [])) {
+      if (!k.species.includes(item.species) || day < k.starts_on || day > k.ends_on || contestState(k) === 'ended') continue;
+      try {
+        const { data } = await sbClient.rpc('contest_leaderboard', { p_contest: k.id, p_species: item.species });
+        const top = data && data[0];
+        if (top && top.member_id === currentAngler.member_id && Number(top.length_in) === Number(item.length)
+            && new Date(top.caught_at).getTime() === new Date(item.date).getTime()) {
+          showToast(`🏆 New contest leader! ${k.name}: ${item.species} · ${item.length}"`);
+        }
+      } catch (e) { /* the leaderboard still updates next time it's opened */ }
+    }
+  }
+  if (document.getElementById('contestBody') && document.getElementById('contestBody').style.display !== 'none') loadLeaderboard();
+}
+
+// ── Organizer: contests ──
+function renderContestAdmin() {
+  const section = document.getElementById('contestAdminSection');
+  if (!section) return;
+  const isOrg = !!(currentAngler && currentAngler.is_organizer);
+  section.style.display = isOrg ? 'block' : 'none';
+  if (!isOrg) return;
+  const year = Number(reginaDate(Date.now()).slice(0, 4));
+  const seasonBtn = document.getElementById('seasonContestBtn');
+  const hasSeason = (contestList || []).some(k => k.name === `${year} Season`);
+  if (seasonBtn) {
+    seasonBtn.style.display = contestList && !hasSeason ? 'block' : 'none';
+    seasonBtn.textContent = `🏁 Start ${year} Season (Jan 1 – Dec 31, all 18 species)`;
+  }
+  const startEl = document.getElementById('newContestStart');
+  if (startEl && !startEl.value) startEl.value = reginaDate(Date.now());
+  renderNewContestSpecies();
+  const list = document.getElementById('contestAdminList');
+  if (list) list.innerHTML = (contestList || []).map(k => `<div class="angler-row">
+      <div class="angler-row-name">${escHtml(k.name)}<br><span class="angler-row-sub">${fmtContestDate(k.starts_on)} – ${fmtContestDate(k.ends_on)} · ${k.species.length} species</span></div>
+      <button class="btn-secondary" onclick="deleteContest('${escHtml(k.id)}')">Delete</button></div>`).join('');
+}
+
+function renderNewContestSpecies() {
+  const box = document.getElementById('newContestSpecies');
+  if (!box) return;
+  box.innerHTML = Object.keys(skRecords).map(sp =>
+    `<button class="contest-chip${newContestSpecies.includes(sp) ? ' active' : ''}" onclick="toggleNewContestSpecies('${escHtml(sp)}')">${speciesEmoji[sp] || '🐟'} ${escHtml(sp)}</button>`).join('');
+  const count = document.getElementById('newContestSpeciesCount');
+  if (count) count.textContent = newContestSpecies.length ? newContestSpecies.length + ' chosen' : 'tap to choose';
+}
+function toggleNewContestSpecies(sp) {
+  newContestSpecies = newContestSpecies.includes(sp) ? newContestSpecies.filter(x => x !== sp) : newContestSpecies.concat(sp);
+  renderNewContestSpecies();
+}
+function setNewContestSpecies(all) { newContestSpecies = all ? Object.keys(skRecords) : []; renderNewContestSpecies(); }
+
+async function insertContest(row, okMsg) {
+  if (!sbClient || !currentAngler || !currentAngler.is_organizer) return false;
+  try {
+    const { error } = await sbClient.from('contests').insert(Object.assign({ group_id: currentAngler.group_id }, row));
+    if (error) throw error;
+    showToast(okMsg);
+    contestSel = { id: null, species: null };
+    await loadContests();
+    return true;
+  } catch (e) { showToast("⚠️ Couldn't create the contest. Try again with signal."); return false; }
+}
+
+function startSeasonContest() {
+  const year = Number(reginaDate(Date.now()).slice(0, 4));
+  if (!confirm(`Start the ${year} Season? It runs Jan 1 – Dec 31, ${year}, for all 18 species, and counts every catch logged this year.`)) return;
+  insertContest({ name: `${year} Season`, starts_on: `${year}-01-01`, ends_on: `${year}-12-31`, species: Object.keys(skRecords) },
+    `✅ ${year} Season started`);
+}
+
+async function createContest() {
+  const name = (document.getElementById('newContestName').value || '').trim();
+  const start = document.getElementById('newContestStart').value;
+  const end = document.getElementById('newContestEnd').value;
+  if (!name) { showToast('⚠️ Give the contest a name'); return; }
+  if (!start || !end) { showToast('⚠️ Choose a start and end date'); return; }
+  if (end < start) { showToast('⚠️ The end date is before the start date'); return; }
+  if (!newContestSpecies.length) { showToast('⚠️ Choose at least one species'); return; }
+  if (await insertContest({ name: name.slice(0, 60), starts_on: start, ends_on: end, species: newContestSpecies.slice() }, `✅ ${name} created`)) {
+    document.getElementById('newContestName').value = '';
+    document.getElementById('newContestEnd').value = '';
+    newContestSpecies = [];
+    renderNewContestSpecies();
+  }
+}
+
+async function deleteContest(id) {
+  const k = (contestList || []).find(x => x.id === id);
+  if (!k || !sbClient) return;
+  if (!confirm(`Delete the contest "${k.name}"? Nobody's catches are deleted; only the contest and its leaderboard go away.`)) return;
+  try {
+    const { error } = await sbClient.from('contests').delete().eq('id', id);
+    if (error) throw error;
+    showToast('Contest deleted');
+  } catch (e) { showToast("⚠️ Couldn't delete it. Try again with signal."); }
+  await loadContests();
+}
+
 // Called whenever the signed-in angler may have changed (sign in/out, app load).
 async function onAnglerChanged() {
-  if (!currentAngler) { cloudCatches = null; renderCatchCards(); return; }
+  if (!currentAngler) { cloudCatches = null; contestList = null; renderCatchCards(); renderContests(); renderContestAdmin(); return; }
   await flushUploadQueue(false);
   await loadCloudCatches();
+  await loadContests();
 }
 
 window.addEventListener('online', () => { if (sbClient && currentAngler) flushUploadQueue(false); });
