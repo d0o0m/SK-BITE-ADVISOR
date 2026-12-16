@@ -321,7 +321,9 @@ Everything shares one file, one CSS scope and one global JS scope.
   licensing link use the base URL, never a link containing an expiring queue
   token.
 - **Community resources already in the app:** Ice Shanty SK, Sask Fishing
-  Club Facebook group, C-Map Genesis, GPS Nautical.
+  Club Facebook group, C-Map Genesis, GPS Nautical, and SaskLakes.ca (lake
+  guide, privately run; last link in Refs → Official Resources at Kirk's
+  request).
 - **Knots:** the app has no knot instructions of its own. The Refs tab's
   "Knot & Rig Resources" section is three outside links: Fishing Knots by
   Grog (animatedknots.com), Rigs by Dr. Fish, and Outdoor Canada: Walleye
