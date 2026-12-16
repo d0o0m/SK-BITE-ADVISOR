@@ -24,8 +24,8 @@ Saskatchewan year-round, both open water and ice.
 - **Users (current):** Kirk plus a few family and friends he adds by name.
   Anglers sign in with name + 4-digit PIN (Supabase, since phase 2). Since
   phase 3, new catches and photos are saved to Supabase. Catches logged
-  before sign-in stay on the phone (`sk_catch_log_v1`) until phase 4 moves
-  them.
+  before sign-in (`sk_catch_log_v1`) can be moved to the cloud from the
+  "Older catches on this phone" box (phase 4).
 - **Planned direction:** a shared cloud database so friends can join
   leaderboards and a running competition with catches, photos and details,
   replacing on-device storage for trophies, personal bests and catch logs.
@@ -43,7 +43,7 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping. Phases 1–3 have shipped.
+  6 keep-awake ping. Phases 1–3 have shipped; phase 4 is in review.
 
 ---
 
@@ -111,7 +111,16 @@ After ANY change, confirm none of these broke:
   sign-in prompt. With no signal it shows the last cloud copy (no photos)
 - Deleting a cloud catch asks to confirm, then removes the row and its photo
 - The "📱 Older catches on this phone" box shows only when `sk_catch_log_v1`
-  has catches; it keeps the CSV export button as their backup until phase 4
+  has catches. Signed in, **Move my catches to the cloud** downloads the CSV
+  backup first, then uploads every older catch that has a length (with
+  photo, original date, GPS and conditions) to the signed-in angler.
+  Weight-only catches are skipped (Kirk's decision) and stay in the CSV.
+  Each moved catch gets client_id `legacy-<id>`, so moving twice never
+  duplicates, and "moved" is checked against the cloud, not remembered.
+  **Remove the phone copy** appears only once every movable catch is
+  confirmed in the cloud, asks to confirm, and only then deletes
+  `sk_catch_log_v1`; the box then disappears. The export button stays in
+  the box while it's shown
 - Bite conditions are auto-captured on save
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
@@ -403,8 +412,8 @@ block 2115–4867._
   (~4502). Markup `#maCard` / `#maBody` (~1823–1919).
 - CSV export function: `exportCatchesCSV()` (~4414).
 - localStorage keys in use: `sk_catch_log_v1` (`CATCH_STORAGE_KEY`,
-  ~4013; legacy catches from before sign-in, read-only since phase 3,
-  migrated in phase 4), and `sk_angler_session_v1` (Supabase sign-in session, written by
+  ~4013; legacy catches from before sign-in, read-only since phase 3;
+  deleted only by "Remove the phone copy" after the phase 4 move), and `sk_angler_session_v1` (Supabase sign-in session, written by
   the Supabase library; only exists after someone signs in). Format: an object keyed by species name, each an array (max 3) of
   `{ id, species, length, weight, lure, depth, waterType, notes,
   conditions, lat, lon, date, photo }`, where `photo` is a base64 data URL.
@@ -462,11 +471,18 @@ block 2115–4867._
   + 1-hour signed photo URLs), `getPodiumCatches()`, `dataUrlToBlob()`,
   `flushUploadQueue(savedMsg)` (photo to `catch-photos`, then upsert on
   `member_id,client_id`, so retries never duplicate), `shrinkPhoto()`,
-  `renderLegacyCatchesBox()`, `onAnglerChanged()` (called at the end of
+  `uploadCatchItem(item)` (one catch: photo then row; used by the queue and
+  by the phase 4 move), `onAnglerChanged()` (called at the end of
   `refreshAngler()`); `online` / `visibilitychange` listeners retry the
-  upload. Markup `#logSignInNote` (top of the log form) and
-  `#legacyCatchesBox` / `#legacyCatchesCount` (replaced the old "stored
-  locally" warning). `saveCatch()` and `deleteCatch()` (async) now use the
+  upload. Markup `#logSignInNote` (top of the log form).
+  `loadCloudCatches()` also reads `client_id`, kept on each catch.
+- Move older phone catches (phase 4), after `shrinkPhoto()`: state
+  `legacyMoveBusy`; functions `legacyClientId(c)` (`legacy-<id>`),
+  `legacyStatus()` (total / movable / skipped / moved / notMoved, checked
+  against `cloudCatches`), `renderLegacyCatchesBox()`, `moveLegacyCatches()`,
+  `removeLegacyCopy()`. Markup `#legacyCatchesBox` (replaced the old
+  "stored locally" warning) with `#legacyCatchesText`, `#legacyMoveBtn`,
+  the export button and `#legacyRemoveBtn`. `saveCatch()` and `deleteCatch()` (async) now use the
   queue and Supabase; `loadCatches()` / `saveCatches()` only touch the legacy
   key.
 
@@ -510,8 +526,9 @@ don't change.
    after saving now says "🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!" and
    checks length and weight independently, like the live alert.
 5. **FIXED: You can save a catch with weight only.** Since phase 3 a length
-   is required to save. (Older weight-only catches in `sk_catch_log_v1` are
-   still there; phase 4 needs to handle them.)
+   is required to save. Older weight-only catches in `sk_catch_log_v1` are
+   not moved to the cloud in phase 4 (Kirk's decision); they stay in the CSV
+   backup.
 6. **The Personal Bests Podium doesn't follow the collapsible style.** It uses
    a ▼ chevron on a plain header, not the teal "Click to view" button, and it
    opens by itself when you go to Trophies. The Personal Podium Entry Form
