@@ -4828,12 +4828,51 @@ function renderContests() {
     ${speciesPick}
     <div class="contest-metric">📏 Ranked by LENGTH (inches) · each angler's longest ${escHtml(contestSel.species || '')} · ties go to the earlier catch</div>
     ${rows}${hidden}
-    ${contestLoadError ? '<div class="angler-msg angler-error" style="margin-top:8px;">Couldn\'t refresh. Showing the last results.</div>' : ''}`;
+    ${contestLoadError ? '<div class="angler-msg angler-error" style="margin-top:8px;">Couldn\'t refresh. Showing the last results.</div>' : ''}
+    ${k ? '<button class="btn-secondary" style="width:100%;margin-top:12px;" onclick="exportContestCSV()">📤 Export results (CSV, all species)</button>' : ''}`;
   if (st === 'ended') loadChampions(k);
 }
 
 function pickContest(id) { contestSel = { id, species: null }; loadLeaderboard(); }
 function pickContestSpecies(sp) { contestSel.species = sp; loadLeaderboard(); }
+
+// Contest results as CSV: every species' standings, with each fish's details.
+// Never while uploads run: on the iPhone home screen app a download pauses the network.
+async function exportContestCSV() {
+  const k = selectedContest();
+  if (!k || !sbClient || !currentAngler) return;
+  if (uploadInProgress) { showToast('⏳ Catches are uploading. Try the export again in a moment.'); return; }
+  try {
+    const boards = await Promise.all(k.species.map(async sp => {
+      const { data, error } = await sbClient.rpc('contest_leaderboard', { p_contest: k.id, p_species: sp });
+      if (error) throw error;
+      return (data || []).map(r => Object.assign({ species: sp }, r));
+    }));
+    const all = boards.flat();
+    if (!all.length) { showToast('No catches in this contest yet'); return; }
+    const { data: details, error } = await sbClient.from('catches')
+      .select('id,lure,depth,water_type,lat,lon,notes').in('id', all.map(r => r.catch_id));
+    if (error) throw error;
+    const byId = {}; (details || []).forEach(d => { byId[d.id] = d; });
+    // Text that starts with = + - @ could run as a formula in Excel, so it gets a leading '
+    const txt = v => { const t = v == null ? '' : String(v); return /^[=+\-@\t\r]/.test(t) ? "'" + t : t; };
+    const num = v => v == null || v === '' ? '' : Number(v);
+    const rows = [['Contest', 'Species', 'Rank', 'Angler', 'Length (in)', 'Weight (lb)', 'Date', 'Lure / Bait', 'Depth (ft)', 'Water Type', 'GPS Lat', 'GPS Lon', 'Notes']];
+    all.forEach(r => {
+      const d = byId[r.catch_id] || {};
+      rows.push([txt(k.name), txt(r.species), Number(r.rank), txt(r.display_name), num(r.length_in), num(r.weight_lb),
+        reginaDate(new Date(r.caught_at)), txt(d.lure), txt(d.depth), txt(d.water_type), num(d.lat), num(d.lon), txt(d.notes)]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sk-contest-${k.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'results'}-${reginaDate(new Date())}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('📤 Contest results downloaded');
+  } catch (e) { showToast("⚠️ Couldn't export the results. Try again with signal."); }
+}
 
 async function setCatchHidden(catchId, hide) {
   if (!sbClient || !currentAngler || !currentAngler.is_organizer) return;
