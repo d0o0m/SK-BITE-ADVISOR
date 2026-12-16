@@ -4918,6 +4918,7 @@ function renderContestAdmin() {
   const list = document.getElementById('contestAdminList');
   if (list) list.innerHTML = (contestList || []).map(k => `<div class="angler-row">
       <div class="angler-row-name">${escHtml(k.name)}<br><span class="angler-row-sub">${fmtContestDate(k.starts_on)} – ${fmtContestDate(k.ends_on)} · ${k.species.length} species</span></div>
+      ${contestState(k) === 'running' ? `<button class="btn-secondary" onclick="endContestToday('${escHtml(k.id)}')">End today</button>` : ''}
       <button class="btn-secondary" onclick="deleteContest('${escHtml(k.id)}')">Delete</button></div>`).join('');
 }
 
@@ -4968,6 +4969,21 @@ async function createContest() {
     newContestSpecies = [];
     renderNewContestSpecies();
   }
+}
+
+// End a running contest early: its last day becomes today (Saskatchewan time), so
+// catches logged today still count and the results are final after midnight.
+async function endContestToday(id) {
+  const k = (contestList || []).find(x => x.id === id);
+  if (!k || !sbClient) return;
+  const today = reginaDate(Date.now());
+  if (!confirm(`End "${k.name}" today? Catches logged today still count; after midnight the results are final and the champions are set.`)) return;
+  try {
+    const { error } = await sbClient.from('contests').update({ ends_on: today }).eq('id', id);
+    if (error) throw error;
+    showToast(`🏁 ${k.name} ends today`);
+  } catch (e) { showToast("⚠️ Couldn't change it. Try again with signal."); }
+  await loadContests();
 }
 
 async function deleteContest(id) {
