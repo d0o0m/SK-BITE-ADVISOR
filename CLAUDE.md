@@ -108,8 +108,13 @@ in the water with the highest probability of success as fast as I can")
 - The game plan is a teal panel of white tiles (`.coach-plan`,
   `.coach-tile`), like the old coach's cards. Top to bottom: "Using
   today's Bite tab conditions" line → status tile (e.g. catch-and-release
-  only, with "Refer to the Anglers' Guide if unsure") → **Target depth**
-  (big; uses the rulebook's time-of-day figure when there is one, e.g.
+  only, with "Refer to the Anglers' Guide if unsure") → **Bite windows**
+  (the Bite tab's dawn, dusk and solunar windows: "● Now" ones and the
+  next two with time until; a dawn or dusk window adds the rulebook's
+  low-light depth when it has one; keep its offsets in step with
+  `renderBiteWindows()`) → **Target depth**
+  (big; uses the rulebook's time-of-day figure when there is one, matched
+  by `coachLightMatch()` so a "sunset" rule is never used at dawn or night, e.g.
   walleye early ice at dusk 10–16 ft, midwinter midday 25–35+ ft; else the
   shallow or deep half of the season range from today's conditions; a
   reading at depth makes it "At X °C at Y ft: fish …", with the fixed
@@ -500,10 +505,10 @@ block 2115–4867._
   `coachMore(key, title, html)` (collapsed sections), `coachAdjFor()`
   (species rule for a condition, else shared), `coachHasInfo()`,
   `coachText()` / `coachEsc()` (all data text goes through `escHtml`),
-  `coachConfTag(src)` (AI Assist tag only), `coachRodPower()` (UL / ML /
+  `coachConfTag(src)` (AI Assist tag only), `coachLightMatch(clause, light)`, `coachRodPower()` (UL / ML /
   M-MH … in words), `coachMph()`, `coachRow()`. CSS
   `.coach-*` at the end of the `<style>` block (game plan:
-  `.coach-plan`, `.coach-from`, `.coach-tile`, `.coach-depth`,
+  `.coach-plan`, `.coach-from`, `.coach-tile`, `.coach-win`, `.coach-depth`,
   `.coach-how`, `.coach-colour`, `.coach-tip`).
 - Coach rulebook data (~3145–3343): `coachRules` (one line per species:
   `status`, `regs`, `target`, `spawn`, `where`, `forage`, `iceNote`,

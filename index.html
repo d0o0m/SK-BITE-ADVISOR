@@ -1225,6 +1225,9 @@
   .coach-tile { background: var(--surface); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; }
   .coach-tile-status .coach-status { margin-bottom: 0; }
   .coach-depth-temp { font-size: 22px; }
+  .coach-win { font-size: 14px; color: var(--text-primary); line-height: 1.45; padding: 4px 0; }
+  .coach-win-now { color: var(--accent-green); }
+  .coach-win-in { color: var(--text-muted); font-size: 13px; }
   .coach-plan-head {
     font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: white;
     display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;
@@ -2957,6 +2960,15 @@ function coachAdjFor(d, k) {
   if (coachShared[k]) { const [text, src, conf] = coachShared[k]; return { text, src, conf, own: false }; }
   return null;
 }
+// Does a rulebook depth clause apply to this time of day? "Low light (about an hour either side
+// of sunset)" is a dusk rule, not a dawn or night rule.
+function coachLightMatch(c, light) {
+  if (light === 'dusk') return /low light|sunset|dusk|twilight/i.test(c);
+  if (light === 'dawn') return /sunrise|dawn|twilight/i.test(c) || (/low light/i.test(c) && !/sunset/i.test(c));
+  if (light === 'night') return /night/i.test(c);
+  if (light === 'midday') return /midday|by day/i.test(c);
+  return false;
+}
 function coachFirstClause(t) { return String(t || '').split(/;\s|\.\s/)[0].trim(); }
 
 function renderCoach() {
@@ -3028,6 +3040,39 @@ function renderCoach() {
   if (statusFirst) plan += `<div class="coach-tile coach-tile-status"><div class="coach-status">${coachEsc(statusFirst)}. <span class="coach-status-guide">Refer to the Anglers' Guide if unsure.</span></div>${water === 'ice' && d.winterNote ? `<div class="coach-warn">${coachEsc(d.winterNote)}</div>` : ''}</div>`;
   else if (water === 'ice' && d.winterNote) plan += `<div class="coach-tile"><div class="coach-warn">${coachEsc(d.winterNote)}</div></div>`;
 
+  // ----- Bite windows: now and coming up (same windows as the Bite tab) -----
+  {
+    const nowT = new Date();
+    const lat = currentLat || 52.13, lon = currentLon || -106.67;
+    const sun = getSunTimes(nowT, lat, lon);
+    const sol = getSolunarPeriods(nowT, lat, lon);
+    // Keep these offsets in step with renderBiteWindows() on the Bite tab
+    const wins = [
+      { name: 'Dawn window', start: new Date(sun.sunrise.getTime() - 30 * 60000), end: new Date(sun.sunrise.getTime() + 90 * 60000), low: true },
+      { name: 'Dusk window', start: new Date(sun.sunset.getTime() - 60 * 60000), end: new Date(sun.sunset.getTime() + 45 * 60000), low: true },
+      { name: 'Major solunar', start: sol.major1, end: sol.major1End },
+      { name: 'Major solunar', start: sol.major2, end: sol.major2End },
+      { name: 'Minor solunar', start: sol.minor1, end: sol.minor1End },
+      { name: 'Minor solunar', start: sol.minor2, end: sol.minor2End }
+    ].filter(w => w.end > nowT).sort((a, b) => a.start - b.start);
+    if (wins.filter(w => w.start > nowT).length < 2 && sun.sunrise.getTime() - 30 * 60000 < nowT) {   // late in the day: add tomorrow's dawn
+      const tm = new Date(nowT.getTime() + 86400000), sunT = getSunTimes(tm, lat, lon);
+      wins.push({ name: 'Dawn window tomorrow', start: new Date(sunT.sunrise.getTime() - 30 * 60000), end: new Date(sunT.sunrise.getTime() + 90 * 60000), low: true });
+    }
+    const until = t => { const m = Math.round((t - nowT) / 60000); return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h ${m % 60} min`; };
+    // The rulebook's low-light depth for this season, if it has one (e.g. walleye early ice 10–16 ft)
+    const lowDepthFor = w => {
+      if (s.skipped || !w.low) return null;
+      const c = String(s.depth || '').split(/\.\s+|;\s+/).find(x => coachLightMatch(x, /Dawn/.test(w.name) ? 'dawn' : 'dusk'));
+      return c ? (c.match(/(\d+\s*[–-]\s*\d+\+?)\s*ft/) || [])[1] || null : null;
+    };
+    const active = wins.filter(w => w.start <= nowT), next = wins.filter(w => w.start > nowT).slice(0, 2);
+    let bw = active.map(w => `<div class="coach-win coach-win-now"><b>● Now: ${escHtml(w.name)}</b> until ${formatTime(w.end)}${lowDepthFor(w) ? ` · ${escHtml(species)} ${escHtml(lowDepthFor(w))} ft` : ''}</div>`).join('');
+    bw += next.map(w => `<div class="coach-win"><b>${escHtml(w.name)}</b> ${formatTime(w.start)}–${formatTime(w.end)} <span class="coach-win-in">(${until(w.start)})</span>${lowDepthFor(w) ? `<div class="coach-sub">Move up to ${escHtml(lowDepthFor(w))} ft for it</div>` : ''}</div>`).join('');
+    if (!active.length) bw = '<div class="coach-sub coach-sub-dark">No bite window right now.</div>' + bw;
+    plan += tile('Bite windows', bw);
+  }
+
   if (s.skipped) {
     addSrc(s.src);
     plan += tile('This season', `<div class="coach-main">${coachEsc(s.skipped)}</div>`);
@@ -3038,7 +3083,7 @@ function renderCoach() {
     const brightNow = !!(cond && (cond.light === 'midday' || (cond.light === 'day' && cond.sky === 'bright')));
     const clauses = String(s.depth || '').split(/\.\s+|;\s+/).map(x => x.trim()).filter(Boolean);
     const lowRe = /low light|sunset|sunrise|twilight|night|dusk|dawn/i, dayRe = /midday|by day/i;
-    const lightClause = clauses.find(c => (lowLight && lowRe.test(c)) || (brightNow && dayRe.test(c)));
+    const lightClause = clauses.find(c => (lowLight && coachLightMatch(c, cond.light)) || (brightNow && dayRe.test(c)));
     const rangeOf = t => { const m = String(t || '').match(/(\d+)\s*[–-]\s*(\d+)(\+?)/); return m ? [Number(m[1]), Number(m[2]), m[3]] : null; };
     let sh = [], dp = [];
     for (const k of keysNow) {
