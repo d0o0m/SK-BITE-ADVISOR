@@ -676,8 +676,11 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    come from a sourced, Kirk-reviewed "rulebook" (data in `index.html`),
    researched with `docs/tackle-rulebook-research-prompt.md`: SK Big 3
    first, then the other 15 species in batches. Batch 1 (Big 3) is in
-   `docs/tackle-rulebook-batch1.md`; Kirk's answers and the review notes
-   are in `docs/tackle-rulebook-owner-notes.md`. Replaces today's generic
+   `docs/tackle-rulebook-batch1.md`, batch 2 (Sauger, Lake Trout, Lake
+   Whitefish, Burbot, Splake) in `docs/tackle-rulebook-batch2.md`; Kirk's
+   answers and the review notes are in `docs/tackle-rulebook-owner-notes.md`.
+   Any regulation the coach quotes adds a reminder to check the current
+   Anglers' Guide (Kirk's rule). Replaces today's generic
    coach rules, Lure Selector and Rod & Setup Guide (keeps the light-loss
    colour rule, condition inputs, lure list and rod data as inputs). Lure
    Reference: keep or drop not decided. Raised by Kirk on 2026-12-16.
