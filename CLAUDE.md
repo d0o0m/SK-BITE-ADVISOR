@@ -88,36 +88,35 @@ After ANY change, confirm none of these broke:
   (CSS: `.science-overlay` and related classes; these were lost once before,
   so don't delete them)
 
-**Tackle tab** (the species Targeting Coach, Dec 2026)
-- Order: hero (`today-tackle`, summary line "Species · Season · Activity")
-  → inputs card → "Today's conditions" strip → output cards
-- Species dropdown has all 18 SCPO species (no emoji). Ice / Open water
-  is preset from the month (Nov–Mar = ice) with a two-button override;
-  Season dropdown shows "Auto (…)" plus that water type's three seasons.
-  Nothing is saved between visits (Kirk's choice)
-- Water temperature (°C or °F; surface, at depth, depth in ft) shows on
-  open water only; on ice a note says ~0 °C under the ice / ~4 °C near the
-  bottom is assumed
-- Conditions come from the Bite tab's weather data: pressure trend (current
-  hour vs 3 hours earlier), light (dawn / dusk / night / midday), sky,
-  wind and activity from `currentBiteScore`. With no signal the strip says
-  so and the season's base advice still shows
-- Output, top to bottom: species card (status line first, Grayling intro,
-  Sauger note, sturgeon handling, Regulations + "refer to the current
-  Saskatchewan Anglers' Guide if unsure", Where in SK) → Stage and
-  temperature (reading rules; surface + depth uses the fixed 3 °C rule;
-  summer without readings shows the 10–40 ft thermocline note) → Where to
-  fish (teal card: depth, structure, bathymetry, bottom, behaviour) →
-  Colour → Lures and presentation (casting, trolling with mph and km/h,
-  jigging / ice, 🔍 Photos links) → Rod and line → Adjusted for today →
-  Ice safety (ice seasons; Lifesaving Society figures) → Sources
-  (collapsible, starts collapsed)
-- Any depth over 30 ft shows the catch-and-release warning; over 40 ft
-  adds the "deep lakes only" note
-- Every card shows its confidence (High / Medium / Low, plus "Owner
-  knowledge"). A skipped season shows its reason instead of advice
-- Colour advice follows depth-based light loss (red fades by ~15 ft, orange by
-  ~25 ft, etc.), via `getColourAdvice()`
+**Tackle tab** (the species Targeting Coach, Dec 2026; Kirk: "get my hook
+in the water with the highest probability of success as fast as I can")
+- Order: hero (`today-tackle`, "Species · Season") → inputs card →
+  **Game plan** card → collapsed "more" sections. Keep the game plan short
+  and digestible; detail goes in the collapsed sections, never on top
+- Inputs: species (all 18 SCPO species, no emoji), Ice / Open water
+  (preset from the month, Nov–Mar = ice, two-button override), water
+  clarity, then a collapsed "More options" with Season ("Auto (…)" plus
+  that water type's three seasons) and, on open water only, water
+  temperature (°C or °F; surface, at depth, depth in ft). Nothing is saved
+  between visits (Kirk's choice)
+- The Bite tab's conditions (pressure trend, light, sky, wind, activity
+  from `currentBiteScore`) are **not shown as their own strip**: they shape
+  the plan. Only the collapsed "How today's conditions were used" lists them
+- Game plan, top to bottom: status line (e.g. catch-and-release only, with
+  "Refer to the Anglers' Guide if unsure") → Target depth (big; leans
+  shallow or deep from today's conditions; summer with no reading adds the
+  10–40 ft thermocline note; over 30 ft shows the catch-and-release
+  warning, over 40 ft the deep-lakes note) → Where → How to fish (cast /
+  troll with mph / jig, 🔍 photo links, and a Pace line from the bite
+  activity) → Colour (top 3 from `getColourAdvice()`, depth-based light
+  loss) → Your water temperature (only when readings are entered; fixed
+  3 °C rule) → Today (up to 3 condition tips, species rules first)
+- Collapsed sections: species, regulations and biology (with the Anglers'
+  Guide reminder) → water temperature rules → rod and line → how today's
+  conditions were used → ice safety (ice only, Lifesaving Society
+  figures) → sources
+- A skipped season shows its reason instead of a plan. With no signal a
+  line says it's the season's base plan
 
 **Trophies tab**
 - Catch log with photo upload; Personal Best is decided by **length in
@@ -470,9 +469,10 @@ block 2115–4867._
   `#todayTackle` (`#coachHeroSub`), inputs `#coachSpecies`,
   `#coachWaterToggle`, `#coachSeason`, `#coachClarity`, `#coachTempBox`
   (`#coachUnitToggle`, `#coachSurf`, `#coachDeepT`, `#coachDeepFt`),
-  `#coachIceNote`; `#coachConditions`; output `#coachOutput`. JS
-  (~2750–3143): state `coachCond`, `coachWater`, `coachUnit`,
-  `coachSourcesOpen`, `coachLastData`; `updateTodayTackle(data)` (called
+  `#coachIceNote` (season and temperature inside the collapsed
+  `#coachMore-options`); output `#coachOutput`. JS
+  (~2750–3150): state `coachCond`, `coachWater`, `coachUnit`,
+  `coachOpen` (which collapsed sections are open), `coachLastData`; `updateTodayTackle(data)` (called
   by `loadWeather()`, with `null` from its offline fallback, and by
   `switchTab('tackle')`) → `readBiteConditions(data)` (pressure trend,
   light, sky, wind, activity) → `renderCoach()` (builds every card; also
@@ -480,11 +480,14 @@ block 2115–4867._
   `COACH_SEASON_NAMES`, `COACH_LABELS`, `coachShared` (the rulebook's
   "gen" condition rules), `coachData(species)` (Sauger → Walleye seasons
   via `baseOn`), `coachAutoWater()`, `coachAutoSeason()`,
-  `setCoachWater()`, `setCoachUnit()`, `toggleCoachSources()`,
+  `setCoachWater()`, `setCoachUnit()`, `toggleCoachMore(key)` /
+  `coachMore(key, title, html)` (collapsed sections), `coachAdjFor()`
+  (species rule for a condition, else shared), `coachHasInfo()`,
   `coachText()` / `coachEsc()` (all data text goes through `escHtml`),
   `coachConfTag()`, `coachMph()`, `coachRange()`, `coachRow()`. CSS
-  `.coach-*` at the end of the `<style>` block; the Where to fish card
-  reuses `.today-tackle` and `.tc-grid` / `.tc-item`.
+  `.coach-*` at the end of the `<style>` block (game plan:
+  `.coach-plan`, `.coach-sec`, `.coach-depth`, `.coach-how`, `.coach-colour`,
+  `.coach-tip`).
 - Coach rulebook data (~3145–3343): `coachRules` (one line per species:
   `status`, `regs`, `target`, `spawn`, `where`, `forage`, `iceNote`,
   optional `intro` / `winterNote` / `handling` / `baseOn` + `baseNote`,
@@ -548,7 +551,7 @@ block 2115–4867._
   shared class or shared toggle function**. Each section copies the same
   inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
   with a `Click to view` / `Click to hide` label span, and a body div with
-  `style="display:none"`. Toggles: `toggleCoachSources`, `toggleMA`,
+  `style="display:none"`. Toggles: `toggleCoachMore`, `toggleMA`,
   `toggleRecords`, `toggleLogForm`. Section
   titles above the cards use `.catches-section-header` (CSS ~1077).
 - `tab-hero` CSS: `.tab-hero`, `.tab-hero-label`, `.tab-hero-title`,
