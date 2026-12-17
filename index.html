@@ -3004,7 +3004,12 @@ function renderCoach() {
       }
       if (deepC != null) {
         const m = rules.filter(r => r.r === 'depth' && match(r, deepC));
-        read += `<div class="coach-read"><b>${deepFt != null ? deepFt + ' ft' : 'At depth'}: ${fmt(deepC)}:</b> ` + (m.length ? m.map(r => { addSrc(r.src); return `${coachEsc(r.t)} ${coachConfTag(r.conf, r.src)}`; }).join('<br>') : 'No rule in the rulebook for this reading in this season.') + '</div>';
+        const band = rules.find(r => r.r === 'depth' && r.min != null && r.max != null);
+        let txt;
+        if (m.length) txt = m.map(r => { addSrc(r.src); return `${coachEsc(r.t)} ${coachConfTag(r.conf, r.src)}`; }).join('<br>');
+        else if (band) { addSrc(band.src); txt = `${deepC > band.max ? 'Warmer' : 'Colder'} than the rulebook's ${coachRange(band)} band. Its rule: ${coachEsc(band.t)} ${coachConfTag(band.conf, band.src)}`; }
+        else txt = 'No rule in the rulebook for this reading in this season.';
+        read += `<div class="coach-read"><b>${deepFt != null ? deepFt + ' ft' : 'At depth'}: ${fmt(deepC)}:</b> ${txt}</div>`;
       }
       if (surfC != null && deepC != null) {
         const D = surfC - deepC;
