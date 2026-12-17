@@ -1,6 +1,6 @@
 # Tackle rulebook: owner notes and review
 
-Kirk's answers to the questions at the end of `tackle-rulebook-batch1.md`, plus Claude's review of that report. When the coach is built, rules taken from here carry the tag **"Owner knowledge"** (Kirk's experience), with the links he gave as supporting sources. Where those links are Facebook posts, YouTube videos or general fishing sites, they count as **Low** confidence.
+Kirk's answers to the questions at the end of `tackle-rulebook-batch1.md`, plus Claude's review of that report. When the coach is built, rules taken from here carry the tag **"AI Assist"** (the label Kirk chose; the rules come from his experience), with the links he gave as supporting sources. Where those links are Facebook posts, YouTube videos or general fishing sites, they count as **Low** confidence.
 
 ---
 

@@ -2910,7 +2910,7 @@ function coachHasInfo(t) { return !!t && !/^(unverified|n\/a|not typical|same|â€
 function coachConfTag(conf, src) {
   let h = '';
   if (conf) h += `<span class="coach-conf coach-conf-${escHtml(String(conf).split(/[â€“-]/)[0].toLowerCase())}">${escHtml(conf)}</span>`;
-  if (src && src.includes('OWNER')) h += '<span class="coach-conf coach-conf-owner">Owner knowledge</span>';
+  if (src && src.includes('OWNER')) h += '<span class="coach-conf coach-conf-owner">AI Assist</span>';
   return h;
 }
 function coachMph(t) {
