@@ -100,3 +100,30 @@ Report: `tackle-rulebook-batch2.md`. Its JSON is complete (all six seasons per s
 5. **Adjustment names differ between batches** (batch 1: `dawn_dusk`, `windward_shore`, `clarity_murky`; batch 2: 23 separate keys). Line them up when building.
 6. **Bait:** where sources use minnows (sauger, whitefish minnow heads, splake tip-ups), they must be dead, commercially frozen or preserved bait in Saskatchewan.
 7. **Regulations:** not checked line by line (Kirk's decision). The coach shows what the report found and tells the angler to refer to the Anglers' Guide if unsure (rule in section 10).
+
+---
+
+# Batch 3 (Rainbow, Brown, Brook, Tiger, Cutthroat Trout, Arctic Grayling)
+
+Report: `tackle-rulebook-batch3.md` (normal chat with web search, so thinner than batches 1–2). Its JSON is complete: six species, six seasons each.
+
+## 12. Kirk's answers (batch 3)
+1. **Cutthroat: no Saskatchewan water holds them now.** The project rule is to always cover all 18 species, so keep Cutthroat in the coach's species list. Instead of tactics it shows a note: "No known Saskatchewan water holds cutthroat now (historic stocking only; the provincial record is from Little Raspberry Lake, 1996)." Kirk can still decide to hide it later.
+2. **Stocked trout ponds in summer are unpredictable.** People fish them all summer, success unknown; some stocked waters are said to produce all year. The coach keeps summer pond advice Low and doesn't promise a bite.
+3. **Rainbow trolling speeds** (owner knowledge; replaces the report's US 1.5–2.5 mph spring figure; the Diefenbaker fall 2–2.5 mph from Hooked Magazine still fits):
+   - **Early spring and late fall** (cold water, roughly under 50–60 °F): start around **1.2–1.8 mph**. Drop to 1.0–1.5 mph when fish are sluggish, or run 1.8–2.5 mph with clean-running spoons or flies when there's chop and fish are active. Rainbows sit near the surface or in the top 5–20 ft.
+   - **Summer** (warm water, thermocline):
+     - Search trolling: **2.5–3.0+ mph** with spoons, crankbaits or trolling flies to cover water and trigger reaction bites, especially in low light or wind chop.
+     - Deep or fussy fish: **1.0–2.0 mph** when rainbows are deep (often 15–60+ ft depending on surface temperature) or on small presentations such as a dodger and worm.
+4. **Brook, tiger and cutthroat rods:** Kirk has no gear for these; use the app's current values (Low, unsourced), as the report did.
+5. **Grayling:** Kirk has never fished them and would rely on the app on a first trip. Grayling advice must be clear and beginner-friendly, and say it's summer-focused with no ice or fall pattern.
+
+## 13. Claude's review of batch 3 (to fix when building)
+1. **Ignore the report's record figures.** It quotes records from a 2022 news list (T9) that disagree with the app's SCPO table (brook trout 6 lb 2 oz Lake Amyot 1973 vs the app's 7 lb 5 oz Loch Leven 2004; brown trout 17 lb 12 oz Piprell 1987 vs the app's 38" Diefenbaker 2018). The coach doesn't need record figures; the Trophies records table stays as it is.
+2. **Summer rows assume a deep lake.** Many trout ponds are shallow; label summer depth advice "in deeper lakes" and keep pond advice Low.
+3. **Grayling spawning (mid-May to mid-June) overlaps the May 25 northern opener.** In spring, the coach says to leave spawning fish in the rapids alone.
+4. **Brook trout "go deeper above 20 °C" is rated High** on a single source (COSEWIC). Use Medium.
+5. **Tiger trout and cutthroat** mostly borrow "same as Brook / Rainbow", so they're nearly all Low.
+6. **Weak sources:** the 2022 Stacker record list (T9), a 1998 government page copied to a personal GitHub site (T7, T25), lodge blogs (T46, T48), and heavy use of SaskLakes (privately run).
+7. **Bait:** sources using live minnows or prawns (T28, T31) become dead or preserved bait, worms, Saskatchewan leeches or artificials.
+8. **Regulations:** shown as the report found them, with "refer to the Anglers' Guide if unsure" (section 10).
