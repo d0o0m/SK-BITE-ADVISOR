@@ -1341,6 +1341,66 @@
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
     letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px;
   }
+  /* ── Species Targeting Coach (Tackle) ── */
+  .coach-input-label {
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;
+  }
+  .coach-toggle { display: flex; gap: 8px; margin-bottom: 12px; }
+  .coach-toggle button {
+    flex: 1; min-height: 46px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text-secondary); cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700;
+  }
+  .coach-toggle button.active { background: var(--water-deep); border-color: var(--water-deep); color: white; }
+  .coach-toggle-small button { min-height: 40px; font-size: 15px; }
+  .coach-temp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  .coach-temp-grid label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .coach-temp-grid input {
+    display: block; width: 100%; margin-top: 4px; padding: 11px 8px; font-size: 16px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface);
+  }
+  .coach-cond { padding: 12px 14px; }
+  .coach-cond-title, .coach-card-title {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--water-deep); margin-bottom: 8px;
+  }
+  .coach-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+  .coach-chip { background: var(--water-pale); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .coach-chip span { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
+  .coach-cond-off { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+  .coach-card { padding: 14px 16px; }
+  .coach-p { font-size: 14px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 8px; }
+  .coach-line, .coach-adj { font-size: 14px; color: var(--text-secondary); line-height: 1.5; padding: 7px 0; border-top: 1px solid var(--border); }
+  .coach-line-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 2px; }
+  .coach-status { font-size: 15px; font-weight: 700; color: var(--accent-orange); line-height: 1.45; margin-bottom: 8px; }
+  .coach-warn { font-size: 13px; color: var(--accent-orange); background: #fdf1e8; border-radius: var(--radius-sm); padding: 8px 10px; margin: 6px 0 8px; line-height: 1.45; }
+  .coach-guide { font-size: 13px; color: var(--text-secondary); background: var(--water-pale); border-radius: var(--radius-sm); padding: 8px 10px; margin: 4px 0 8px; line-height: 1.45; }
+  .coach-guide a, .coach-card a { color: var(--water-mid); font-weight: 600; }
+  .coach-note { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 6px 0 4px; }
+  .coach-read { font-size: 14px; color: var(--text-secondary); line-height: 1.5; padding: 8px 0; border-top: 1px solid var(--border); }
+  .coach-read b { color: var(--text-primary); }
+  .coach-conf { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 1px 6px; border-radius: 10px; vertical-align: middle; margin-left: 4px; }
+  .coach-conf-high { background: #e3f2e5; color: var(--accent-green); }
+  .coach-conf-medium { background: #fdf3df; color: #a46b00; }
+  .coach-conf-low { background: #eef1f3; color: var(--text-muted); }
+  .coach-conf-owner { background: #e6f0fa; color: var(--water-mid); }
+  .coach-where { margin-bottom: 14px; }
+  .coach-where-title { font-size: 22px; margin-bottom: 10px; }
+  .coach-where .coach-conf { background: rgba(255,255,255,0.18); color: white; }
+  .coach-tc-text { font-size: 13px; color: white; }
+  .coach-where-note { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 10px; line-height: 1.45; }
+  .coach-where-warn { color: #ffd9a8; font-weight: 600; }
+  .coach-block { padding: 8px 0; border-top: 1px solid var(--border); }
+  .coach-block-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .coach-photo { font-family: 'Barlow', sans-serif; font-size: 12px; font-weight: 600; color: var(--water-mid); text-decoration: none; padding: 4px 0 4px 10px; }
+  .coach-block .coach-line { border-top: none; padding: 3px 0; }
+  .coach-ice { display: grid; gap: 4px; margin: 4px 0 10px; }
+  .coach-ice div { font-size: 13px; color: var(--text-secondary); background: var(--surface-2); border-radius: 6px; padding: 6px 10px; }
+  .coach-ice b { display: inline-block; min-width: 92px; color: var(--text-primary); }
+  .coach-src { font-size: 12px; color: var(--text-secondary); line-height: 1.45; padding: 5px 0; border-top: 1px solid var(--border); word-break: break-word; }
+  .coach-src a { color: var(--water-mid); }
+  .coach-src-id { display: inline-block; min-width: 64px; font-weight: 700; color: var(--text-muted); }
 </style>
 </head>
 <body>
@@ -1432,17 +1492,71 @@
 
     <!-- TARGETING COACH HERO -->
     <div class="today-tackle" id="todayTackle">
-      <div class="tab-hero-label">Live Conditions Advisor</div>
+      <div class="tab-hero-label">Species Targeting Coach</div>
       <div class="tab-hero-title">Targeting Coach</div>
-      <div class="tab-hero-sub" style="margin-bottom:14px;">Recommendations update with live conditions · Based on solunar theory, barometric science &amp; Saskatchewan fishing consensus</div>
-      <div class="tc-grid" id="tcGrid">
-        <div class="tc-item"><div class="tc-item-label">Target Depth</div><div class="tc-item-value" id="tcDepth">—</div><div class="tc-item-reason" id="tcDepthReason">Calculating...</div></div>
-        <div class="tc-item"><div class="tc-item-label">Structure</div><div class="tc-item-value" id="tcStructure">—</div><div class="tc-item-reason" id="tcStructureReason">Calculating...</div></div>
-        <div class="tc-item"><div class="tc-item-label">Bathymetry</div><div class="tc-item-value" id="tcBathy">—</div><div class="tc-item-reason" id="tcBathyReason">Calculating...</div></div>
-        <div class="tc-item"><div class="tc-item-label">Bottom</div><div class="tc-item-value" id="tcBottom">—</div><div class="tc-item-reason" id="tcBottomReason">Calculating...</div></div>
-        <div class="tc-item tc-item-full"><div class="tc-item-label">Colour Rationale</div><div class="tc-item-value" id="tcColour">—</div><div class="tc-item-reason" id="tcColourReason">Calculating...</div></div>
-      </div>
+      <div class="tab-hero-sub" id="coachHeroSub">Pick a species for sourced Saskatchewan advice</div>
     </div>
+
+    <!-- COACH INPUTS -->
+    <div class="card coach-inputs">
+      <div class="select-row">
+        <label for="coachSpecies">Species</label>
+        <select id="coachSpecies" onchange="renderCoach()">
+            <option value="Walleye">Walleye</option>
+            <option value="Northern Pike">Northern Pike</option>
+            <option value="Yellow Perch">Yellow Perch</option>
+            <option value="Sauger">Sauger</option>
+            <option value="Lake Trout">Lake Trout</option>
+            <option value="Lake Whitefish">Lake Whitefish</option>
+            <option value="Burbot">Burbot</option>
+            <option value="Splake">Splake</option>
+            <option value="Rainbow Trout">Rainbow Trout</option>
+            <option value="Brown Trout">Brown Trout</option>
+            <option value="Brook Trout">Brook Trout</option>
+            <option value="Tiger Trout">Tiger Trout</option>
+            <option value="Cutthroat Trout">Cutthroat Trout</option>
+            <option value="Arctic Grayling">Arctic Grayling</option>
+            <option value="Lake Sturgeon">Lake Sturgeon</option>
+            <option value="Channel Catfish">Channel Catfish</option>
+            <option value="Largemouth Bass">Largemouth Bass</option>
+            <option value="Common Carp">Common Carp</option>
+        </select>
+      </div>
+      <div class="coach-input-label">Water</div>
+      <div class="coach-toggle" id="coachWaterToggle">
+        <button type="button" data-v="ice" onclick="setCoachWater('ice')">Ice</button>
+        <button type="button" data-v="open" onclick="setCoachWater('open')">Open water</button>
+      </div>
+      <div class="select-row">
+        <label for="coachSeason">Season</label>
+        <select id="coachSeason" onchange="renderCoach()"><option value="auto">Auto</option></select>
+      </div>
+      <div class="select-row">
+        <label for="coachClarity">Water clarity</label>
+        <select id="coachClarity" onchange="renderCoach()">
+          <option value="clear">Clear</option>
+          <option value="stained" selected>Stained</option>
+          <option value="murky">Murky</option>
+        </select>
+      </div>
+      <div id="coachTempBox" style="display:none;">
+        <div class="coach-input-label">Water temperature (optional)</div>
+        <div class="coach-toggle coach-toggle-small" id="coachUnitToggle">
+          <button type="button" data-v="C" onclick="setCoachUnit('C')">°C</button>
+          <button type="button" data-v="F" onclick="setCoachUnit('F')">°F</button>
+        </div>
+        <div class="coach-temp-grid">
+          <label>Surface<input type="number" inputmode="decimal" id="coachSurf" oninput="renderCoach()"></label>
+          <label>At depth<input type="number" inputmode="decimal" id="coachDeepT" oninput="renderCoach()"></label>
+          <label>Depth (ft)<input type="number" inputmode="decimal" id="coachDeepFt" oninput="renderCoach()"></label>
+        </div>
+      </div>
+      <div class="coach-note" id="coachIceNote" style="display:none;">Under ice: about 0 °C just under the ice and about 4 °C near the bottom (assumed), so no temperature is needed.</div>
+    </div>
+
+    <div class="card coach-cond" id="coachConditions"></div>
+
+    <div id="coachOutput"></div>
 
     <!-- LURE SELECTOR — collapsed -->
     <div class="catches-section-header" style="margin-top:4px;">Lure Selector</div>
@@ -2327,6 +2441,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRecordsTable(null, null);
   setupSpeciesChips();
   initCatchLog();
+  renderCoach();
   if (window.sbLibReady) initAngler(); else if (window.sbLibFailed) anglerOffline();
 });
 
@@ -2378,6 +2493,7 @@ async function loadWeather(lat, lon) {
     document.getElementById('sunNoon').textContent = formatTime(sun.solarNoon);
     document.getElementById('sunSet').textContent = formatTime(sun.sunset);
     updateBiteRatingOffline(sun, moon);
+    updateTodayTackle(null);
   }
 }
 
@@ -2926,228 +3042,398 @@ function updateMoonDisplay(moon) {
 }
 
 // ===================== TODAY'S TACKLE =====================
+// Species Targeting Coach. Advice comes only from coachRules (below); today's
+// conditions come from the same weather data the Bite tab uses.
+let coachCond = null;           // last conditions from readBiteConditions()
+let coachWater = null;          // 'ice' | 'open' (null = auto from the month)
+let coachUnit = 'C';            // temperature input unit
+let coachSourcesOpen = false;
+
+let coachLastData = null;       // last weather response (null = offline / not loaded)
+
 function updateTodayTackle(data) {
-  updateTargetCoach(data);
+  coachLastData = data;
+  coachCond = readBiteConditions(data);
+  renderCoach();
 }
 
-function updateTargetCoach(data) {
-  const now    = new Date();
-  const month  = now.getMonth() + 1;
-  const hour   = now.getHours();
-  const moon   = getMoonPhase(now);
-  const isIce  = month >= 11 || month <= 3;
-  const airTemp = data.current?.temperature_2m ?? 10;
-  const cloud   = data.current?.cloud_cover ?? 50;
-  const windKph = data.current?.wind_speed_10m ?? 0;
-
-  // Pressure trend
-  let pressureTrend = 'stable';
-  let pressureDiff  = 0;
-  if (data.hourly?.pressure_msl && data.hourly?.time) {
-    const nowHT = now.getHours();
-    const curIdxT = data.hourly.time.findIndex(t => new Date(t).getHours() === nowHT);
-    if (curIdxT >= 3) pressureDiff = data.hourly.pressure_msl[curIdxT] - data.hourly.pressure_msl[curIdxT - 3];
-    if (Math.abs(pressureDiff) < 0.8)   pressureTrend = 'stable';
-    else if (pressureDiff <= -2.0)      pressureTrend = 'falling_fast';
-    else if (pressureDiff <  -0.8)      pressureTrend = 'falling';
-    else if (pressureDiff >=  2.0)      pressureTrend = 'rising_fast';
-    else                                pressureTrend = 'rising';
-  }
-
-  // Bite modifier
-  let biteModifier = 'standard';
-  if (currentBiteScore >= 72)      biteModifier = 'aggressive';
-  else if (currentBiteScore >= 52) biteModifier = 'standard';
-  else if (currentBiteScore >= 34) biteModifier = 'finesse';
-  else if (currentBiteScore > 0)   biteModifier = 'deadstick';
-
-  // Time of day
-  const lat  = currentLat || 52.13, lon = currentLon || -106.67;
-  const sun  = getSunTimes(now, lat, lon);
-  const srH  = sun.sunrise.getHours() + sun.sunrise.getMinutes() / 60;
-  const ssH  = sun.sunset.getHours()  + sun.sunset.getMinutes()  / 60;
-  const hourF = hour + now.getMinutes() / 60;
-  const isDawn  = hourF >= srH - 0.5 && hourF <= srH + 1.5;
-  const isDusk  = hourF >= ssH - 1.0 && hourF <= ssH + 0.75;
-  const isNight = hourF < srH - 0.5  || hourF > ssH + 0.75;
-  const isMid   = hourF >= 11 && hourF < 14;
-  const isOvercast = cloud >= 60;
-
-  // Season
-  let season = 'spring';
-  if ([5,6].includes(month))        season = 'spring';
-  else if ([7,8].includes(month))   season = 'summer';
-  else if ([9,10].includes(month))  season = 'fall';
-  else if ([11,12].includes(month)) season = 'earlyice';
-  else if (month === 1)             season = 'midwinter';
-  else if ([2,3].includes(month))   season = 'lateice';
-
-  // ── TARGET DEPTH ──
-  let depth, depthReason;
-  if (isIce) {
-    if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
-      depth = '25–40 ft'; depthReason = 'Pressure dropping — fish retreating to deepest basin';
-    } else if (isDawn || isDusk || biteModifier === 'aggressive') {
-      depth = '12–22 ft'; depthReason = 'Active bite window — fish pushing to mid-depth feeding zones';
-    } else if (season === 'midwinter') {
-      depth = '20–35 ft'; depthReason = 'Mid-winter cold — fish suspended deep, metabolism low';
-    } else if (season === 'earlyice') {
-      depth = '10–20 ft'; depthReason = 'Early ice — fish still active from fall, holding at mid-depth';
-    } else if (isNight) {
-      depth = '15–25 ft'; depthReason = 'Night session — walleye roaming mid-depth under cover of dark';
-    } else {
-      depth = '15–25 ft'; depthReason = 'Standard ice depth range for SK walleye and perch';
+// Reads today's conditions. data = Open-Meteo response, or null when offline.
+function readBiteConditions(data) {
+  const now = new Date();
+  const cond = { trend: null, sky: null, wind: null, light: null, activity: null };
+  if (data && data.current) {
+    const cloud = data.current.cloud_cover;
+    const windKph = data.current.wind_speed_10m;
+    if (typeof cloud === 'number') cond.sky = cloud < 30 ? 'bright' : cloud >= 60 ? 'overcast' : 'partly';
+    if (typeof windKph === 'number') cond.wind = windKph < 12 ? 'calm' : windKph < 29 ? 'moderate' : 'strong';
+    // Pressure trend: current hour against 3 hours earlier (same rule as the Bite tab)
+    if (data.hourly?.pressure_msl && data.hourly?.time) {
+      const curIdx = data.hourly.time.findIndex(t => new Date(t).getHours() === now.getHours());
+      if (curIdx >= 3) {
+        const diff = data.hourly.pressure_msl[curIdx] - data.hourly.pressure_msl[curIdx - 3];
+        if (Math.abs(diff) < 0.8) cond.trend = 'stable';
+        else if (diff <= -2.0) cond.trend = 'falling_fast';
+        else if (diff < -0.8) cond.trend = 'falling';
+        else if (diff >= 2.0) cond.trend = 'rising_fast';
+        else cond.trend = 'rising';
+      }
     }
+  }
+  // Time of day from sun times (works offline too)
+  const sun = getSunTimes(now, currentLat || 52.13, currentLon || -106.67);
+  const srH = sun.sunrise.getHours() + sun.sunrise.getMinutes() / 60;
+  const ssH = sun.sunset.getHours() + sun.sunset.getMinutes() / 60;
+  const h = now.getHours() + now.getMinutes() / 60;
+  if (h >= srH - 0.5 && h <= srH + 1.5) cond.light = 'dawn';
+  else if (h >= ssH - 1.0 && h <= ssH + 0.75) cond.light = 'dusk';
+  else if (h < srH - 0.5 || h > ssH + 0.75) cond.light = 'night';
+  else if (h >= 11 && h < 14) cond.light = 'midday';
+  else cond.light = 'day';
+  // Bite activity from the Bite tab rating
+  if (currentBiteScore >= 72) cond.activity = 'aggressive';
+  else if (currentBiteScore >= 52) cond.activity = 'standard';
+  else if (currentBiteScore >= 34) cond.activity = 'finesse';
+  else if (currentBiteScore > 0) cond.activity = 'deadstick';
+  cond.offline = !(data && data.current);
+  return cond;
+}
+
+const COACH_SEASON_NAMES = { earlyice: 'Early ice', midwinter: 'Midwinter', lateice: 'Late ice', spring: 'Spring', summer: 'Summer', fall: 'Fall' };
+const COACH_LABELS = {
+  aggressive: 'Aggressive', standard: 'Standard', finesse: 'Finesse', deadstick: 'Deadstick',
+  falling_fast: 'Falling fast', falling: 'Falling', stable: 'Steady', rising: 'Rising', rising_fast: 'Rising fast',
+  dawn: 'Dawn', dusk: 'Dusk', night: 'Night', midday: 'Midday', day: 'Daytime',
+  bright: 'Bright', overcast: 'Overcast', partly: 'Partly cloudy',
+  calm: 'Calm', moderate: 'Moderate wind', strong: 'Strong wind',
+  clear: 'Clear water', stained: 'Stained water', murky: 'Murky water'
+};
+
+// Shared condition rules ("gen" in the rulebook), from batch 1's shared section.
+const COACH_PRESSURE = ['Studies of walleye, pike and perch found no clear effect of pressure on catch, so this counts for little', ['SHAW21', 'KUP10', 'VDW14'], 'Low'];
+const coachShared = {
+  aggressive: ['Fish are active: cover water with faster retrieves (general advice, unsourced)', [], 'Low'],
+  standard: ['Fish the season pattern below (general advice, unsourced)', [], 'Low'],
+  finesse: ['Slow down, downsize and pause longer (general advice, unsourced)', [], 'Low'],
+  deadstick: ['Very slow bite: hold the bait still near the bottom (general advice, unsourced)', [], 'Low'],
+  falling_fast: COACH_PRESSURE, falling: COACH_PRESSURE, stable: COACH_PRESSURE, rising: COACH_PRESSURE,
+  rising_fast: ['After a cold front, slow down one step and go one lure size smaller. Studies found no clear pressure effect on catch, so keep the change small', ['SHAW21', 'KUP10', 'VDW14'], 'Low'],
+  dawn: ['Low light: walleye and pike catch rises in low light; fish shallower edges', ['SHAW21', 'KUP10'], 'Medium'],
+  dusk: ['Low light: walleye and pike catch rises in low light; fish shallower edges', ['SHAW21', 'KUP10'], 'Medium'],
+  night: ['Low light: low-light feeders move shallower', ['SHAW21', 'LES04'], 'Low'],
+  midday: ['Bright midday: fish go deeper or tighter to cover', ['LES04'], 'Medium'],
+  bright: ['Bright sky: fish go deeper or tighter to cover', ['LES04'], 'Medium'],
+  overcast: ['Overcast widens the shallow feeding window (inferred from light studies)', ['LES04'], 'Low'],
+  calm: ['Calm, flat water lets more light in: fish may hold deeper (inferred)', ['LES04'], 'Low'],
+  moderate: ['A light chop cuts light and can move fish shallower (inferred)', ['LES04'], 'Low'],
+  strong: ['Wind cuts light and can move fish shallower on the windward shore (inferred)', ['LES04', 'KUP10'], 'Low'],
+  windward: ['Wind-blown shores cut light and push baitfish (inferred)', ['LES04'], 'Low'],
+  sheltered: ['Sheltered water is easier to fish in strong wind (general advice, unsourced)', [], 'Low'],
+  clear: ['Clear water: fish hold deeper by day; low light matters more', ['LES04'], 'Medium'],
+  stained: ['Stained water: fish can feed shallower and longer through the day', ['LES04'], 'Medium'],
+  murky: ['Murky water: fish shallower; use flash, vibration and high-contrast colours', ['LRM20'], 'Low']
+};
+
+function coachData(species) {
+  const d = coachRules[species];
+  if (!d || !d.baseOn) return d;
+  const b = coachRules[d.baseOn];
+  return Object.assign({}, b, d, { seasons: b.seasons, rules: b.rules, rod: b.rod, src: [...d.src] });
+}
+
+function coachAutoWater(month) { return (month >= 11 || month <= 3) ? 'ice' : 'open'; }
+function coachAutoSeason(month, water) {
+  if (water === 'ice') {
+    if (month === 11 || month === 12) return 'earlyice';
+    if (month === 1) return 'midwinter';
+    if (month === 2 || month === 3) return 'lateice';
+    return month <= 6 ? 'lateice' : 'earlyice';
+  }
+  if (month >= 4 && month <= 6) return 'spring';
+  if (month === 7 || month === 8) return 'summer';
+  if (month === 9 || month === 10) return 'fall';
+  return month >= 11 ? 'fall' : 'spring';
+}
+
+function setCoachWater(w) {
+  coachWater = w;
+  const sel = document.getElementById('coachSeason');
+  if (sel) sel.value = 'auto';
+  renderCoach();
+}
+function setCoachUnit(u) {
+  coachUnit = u;
+  renderCoach();
+}
+function toggleCoachSources() {
+  coachSourcesOpen = !coachSourcesOpen;
+  const body = document.getElementById('coachSourcesBody');
+  const label = document.getElementById('coachSourcesLabel');
+  if (body) body.style.display = coachSourcesOpen ? 'block' : 'none';
+  if (label) label.textContent = coachSourcesOpen ? 'Click to hide' : 'Click to view';
+}
+
+// Display helpers
+function coachText(t) {
+  if (t == null) return '';
+  t = String(t).trim();
+  if (/^UNVERIFIED\.?$/i.test(t)) return 'No sourced figure yet';
+  t = t.replace(/UNVERIFIED/g, 'unverified');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function coachEsc(t) { return escHtml(coachText(t)); }
+function coachConfTag(conf, src) {
+  let h = '';
+  if (conf) h += `<span class="coach-conf coach-conf-${escHtml(String(conf).split(/[–-]/)[0].toLowerCase())}">${escHtml(conf)}</span>`;
+  if (src && src.includes('OWNER')) h += '<span class="coach-conf coach-conf-owner">Owner knowledge</span>';
+  return h;
+}
+function coachMph(t) {
+  return coachEsc(t).replace(/(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?(\+?) mph/g, (m, a, b, plus) => {
+    const k = x => Math.round(parseFloat(x) * 1.609 * 10) / 10;
+    return `${m} (${k(a)}${b ? '–' + k(b) : ''}${plus} km/h)`;
+  });
+}
+function coachDepthNums(t) { return (String(t || '').match(/\d+(?:\.\d+)?/g) || []).map(Number); }
+function coachRange(r) {
+  const f = c => Math.round(c * 9 / 5 + 32);
+  if (r.min != null && r.max != null) return `${r.min}–${r.max} °C (${f(r.min)}–${f(r.max)} °F)`;
+  if (r.min != null) return `above ${r.min} °C (${f(r.min)} °F)`;
+  return `below ${r.max} °C (${f(r.max)} °F)`;
+}
+function coachRow(label, value) {
+  if (!value) return '';
+  return `<div class="coach-line"><span class="coach-line-label">${escHtml(label)}</span>${value}</div>`;
+}
+function coachReadNum(id) {
+  const el = document.getElementById(id);
+  if (!el || el.value.trim() === '') return null;
+  const v = parseFloat(el.value);
+  return isNaN(v) ? null : v;
+}
+
+function renderCoach() {
+  const out = document.getElementById('coachOutput');
+  if (!out) return;
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const species = document.getElementById('coachSpecies').value;
+  const d = coachData(species);
+  const water = coachWater || coachAutoWater(month);
+  const seasonSel = document.getElementById('coachSeason');
+  const autoSeason = coachAutoSeason(month, water);
+  const keys = water === 'ice' ? ['earlyice', 'midwinter', 'lateice'] : ['spring', 'summer', 'fall'];
+  const picked = seasonSel.value;
+  seasonSel.innerHTML = `<option value="auto">Auto (${COACH_SEASON_NAMES[autoSeason]})</option>` +
+    keys.map(k => `<option value="${k}">${COACH_SEASON_NAMES[k]}</option>`).join('');
+  seasonSel.value = keys.includes(picked) ? picked : 'auto';
+  const season = seasonSel.value === 'auto' ? autoSeason : seasonSel.value;
+  const clarity = document.getElementById('coachClarity').value;
+  const cond = coachCond;
+  const used = new Set();
+  const addSrc = arr => (arr || []).forEach(x => used.add(x));
+
+  // Water switch + temperature inputs
+  document.querySelectorAll('#coachWaterToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === water));
+  document.querySelectorAll('#coachUnitToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === coachUnit));
+  document.getElementById('coachTempBox').style.display = water === 'open' ? 'block' : 'none';
+  document.getElementById('coachIceNote').style.display = water === 'ice' ? 'block' : 'none';
+  const toC = v => v == null ? null : (coachUnit === 'F' ? (v - 32) * 5 / 9 : v);
+  const surfC = water === 'open' ? toC(coachReadNum('coachSurf')) : null;
+  const deepC = water === 'open' ? toC(coachReadNum('coachDeepT')) : null;
+  const deepFt = water === 'open' ? coachReadNum('coachDeepFt') : null;
+
+  // Today's conditions strip
+  const condEl = document.getElementById('coachConditions');
+  if (!cond) {
+    condEl.innerHTML = '<div class="coach-cond-title">Today\'s conditions (from the Bite tab)</div><div class="coach-cond-off">Waiting for conditions…</div>';
   } else {
-    if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
-      depth = '25–40 ft'; depthReason = 'Poor conditions — fish pushed to deepest available structure';
-    } else if (season === 'spring' && (isDawn || isDusk || biteModifier === 'aggressive')) {
-      depth = '4–12 ft'; depthReason = 'Post-spawn spring — walleye feeding aggressively in shallows';
-    } else if (season === 'spring') {
-      depth = '8–18 ft'; depthReason = 'Spring — fish transitioning from spawning shallows to mid-depth';
-    } else if (season === 'summer' && isMid) {
-      depth = '22–35 ft'; depthReason = 'Midday summer heat — fish pushed to thermocline depth';
-    } else if (season === 'summer') {
-      depth = '12–22 ft'; depthReason = 'Summer — fish at mid-depth, shallowing at dawn/dusk';
-    } else if (season === 'fall') {
-      depth = '10–22 ft'; depthReason = 'Fall feeding frenzy — fish aggressive on mid-depth structure';
-    } else if (isDawn || isDusk) {
-      depth = '6–15 ft'; depthReason = 'Prime light window — predators pushing shallow to feed';
-    } else if (isOvercast) {
-      depth = '8–18 ft'; depthReason = 'Overcast sky extends feeding window into shallower water';
-    } else {
-      depth = '15–25 ft'; depthReason = 'Standard open water holding depth for SK predators';
-    }
+    const chip = (label, v) => `<div class="coach-chip"><span>${label}</span>${v ? escHtml(COACH_LABELS[v] || v) : '—'}</div>`;
+    condEl.innerHTML = '<div class="coach-cond-title">Today\'s conditions (from the Bite tab)</div><div class="coach-chips">' +
+      chip('Pressure', cond.trend) + chip('Light', cond.light) + chip('Sky', cond.sky) + chip('Wind', cond.wind) + chip('Activity', cond.activity) +
+      '</div>' + (cond.offline ? '<div class="coach-cond-off">No weather data: pressure, sky and wind are unavailable, so this shows the season\'s base advice.</div>' : '');
   }
 
-  // ── PRIMARY STRUCTURE ──
-  let structure, structureReason;
-  if (isIce) {
-    if (season === 'midwinter' || biteModifier === 'deadstick') {
-      structure = 'Basin flat'; structureReason = 'Inactive fish suspend over soft bottom — drill grid pattern';
-    } else if (isDawn || isDusk || biteModifier === 'aggressive') {
-      structure = 'Rocky shoal edge'; structureReason = 'Active fish hunting hard structure edges at feeding time';
-    } else if (pressureTrend === 'stable') {
-      structure = 'Weed edge transition'; structureReason = 'Stable pressure — perch and walleye holding on weed lines';
-    } else {
-      structure = 'Mid-depth flat'; structureReason = 'Fish scattered — drill multiple holes and cover flats systematically';
-    }
+  // Hero summary
+  const heroSub = document.getElementById('coachHeroSub');
+  if (heroSub) heroSub.textContent = `${species} · ${COACH_SEASON_NAMES[season]}${cond && cond.activity ? ' · Activity: ' + COACH_LABELS[cond.activity] : ''}`;
+
+  let h = '';
+  // 1. Status and regulations
+  addSrc(d.src);
+  let st = '';
+  if (d.status) st += `<div class="coach-status">${coachEsc(d.status)}</div>`;
+  if (d.intro) st += `<div class="coach-p">${coachEsc(d.intro)}</div>`;
+  if (d.baseNote) st += `<div class="coach-p">${coachEsc(d.baseNote)}</div>`;
+  if (d.handling) st += coachRow('Handling', coachEsc(d.handling));
+  if (water === 'ice' && d.winterNote) st += `<div class="coach-warn">${coachEsc(d.winterNote)}</div>`;
+  st += coachRow('Regulations', coachEsc(d.regs));
+  st += `<div class="coach-guide">Regulations change: refer to the current <a href="https://www.saskatchewan.ca/residents/parks-culture-heritage-and-sport/hunting-trapping-and-angling/angling/regulations" target="_blank" rel="noopener">Saskatchewan Anglers' Guide</a> if unsure.</div>`;
+  st += coachRow('Where in SK', coachEsc(d.where));
+  h += `<div class="card coach-card"><div class="coach-card-title">${escHtml(species)}</div>${st}</div>`;
+
+  const s = d.seasons[season];
+  if (s.skipped) {
+    addSrc(s.src);
+    h += `<div class="card coach-card"><div class="coach-card-title">${COACH_SEASON_NAMES[season]} ${coachConfTag(s.conf, s.src)}</div><div class="coach-p">${coachEsc(s.skipped)}</div></div>`;
   } else {
-    if (season === 'spring') {
-      structure = 'Rocky point / shoal'; structureReason = 'Post-spawn walleye staging on first hard structure off spawning beds';
-    } else if (season === 'fall') {
-      structure = 'Weed edge / drop-off'; structureReason = 'Fall — baitfish stacked on last green weeds before ice-up';
-    } else if (season === 'summer' && isMid) {
-      structure = 'Deep basin edge'; structureReason = 'Midday heat — fish holding on deepest available structural edge';
-    } else if (isDawn || isDusk) {
-      structure = 'Weed edge / flat'; structureReason = 'Low light brings fish onto shallow feeding flats and weed edges';
-    } else if (pressureTrend === 'falling') {
-      structure = 'Break line'; structureReason = 'Pre-front — fish active on first major depth transition';
-    } else if (biteModifier === 'aggressive') {
-      structure = 'Point / shoal'; structureReason = 'Excellent conditions — fish positioned aggressively on hard structure';
+    addSrc(s.src);
+    // 2. Stage and temperature
+    let t = '';
+    t += coachRow('Stage', coachEsc(s.stage));
+    t += coachRow('Water', coachEsc(s.water) + (/\d$/.test(s.water || '') ? ' °C' : ''));
+    t += coachRow('Target temperature', coachEsc(d.target));
+    t += coachRow('Spawning', coachEsc(d.spawn));
+    if (water === 'ice') {
+      t += `<div class="coach-note">Under the ice the coach assumes about 0 °C just under the ice and about 4 °C near the bottom. Large, shallow, wind-exposed lakes can run colder (under 2 °C; unverified for Saskatchewan lakes), and rivers stay near 0 °C top to bottom.</div>`;
+      if (d.iceNote) t += coachRow('Under the ice', coachEsc(d.iceNote));
+      addSrc(['PNAS26', 'S57']);
     } else {
-      structure = 'Drop-off break'; structureReason = 'Standard holding position — first major depth change from shore';
+      const rules = (d.rules || []).filter(r => r.s.includes(season));
+      const match = (r, v) => (r.min == null || v >= r.min) && (r.max == null || v <= r.max);
+      const fmt = c => `${Math.round(c * 10) / 10} °C (${Math.round(c * 9 / 5 + 32)} °F)`;
+      let read = '';
+      if (surfC != null) {
+        const m = rules.filter(r => r.r === 'surface' && match(r, surfC));
+        read += `<div class="coach-read"><b>Surface ${fmt(surfC)}:</b> ` + (m.length ? m.map(r => { addSrc(r.src); return `${coachEsc(r.t)} ${coachConfTag(r.conf, r.src)}`; }).join('<br>') : 'No rule in the rulebook for this reading in this season.') + '</div>';
+      }
+      if (deepC != null) {
+        const m = rules.filter(r => r.r === 'depth' && match(r, deepC));
+        read += `<div class="coach-read"><b>${deepFt != null ? deepFt + ' ft' : 'At depth'}: ${fmt(deepC)}:</b> ` + (m.length ? m.map(r => { addSrc(r.src); return `${coachEsc(r.t)} ${coachConfTag(r.conf, r.src)}`; }).join('<br>') : 'No rule in the rulebook for this reading in this season.') + '</div>';
+      }
+      if (surfC != null && deepC != null) {
+        const D = surfC - deepC;
+        const at = deepFt != null ? `${deepFt} ft` : 'your reading depth';
+        let msg;
+        if (D < 0) msg = 'Inverse layering (surface below 4 °C): near ice-out or freeze-up.';
+        else if (D < 1) msg = `Mixed down to at least ${at}: any thermocline is deeper or absent (turnover, or a shallow, wind-mixed lake).`;
+        else if (D < 3) msg = 'Weak layering or afternoon surface warming: any thermocline is probably deeper. Take a deeper reading.';
+        else msg = `Layered: the thermocline is at or above ${at}.`;
+        addSrc(['S23', 'S24']);
+        let extra = '';
+        const pr = rules.find(r => r.r === 'pair');
+        if (pr) {
+          const rest = pr.t.replace(/^(batch 2 )?shared fixed rule[;:,]?\s*/i, '').replace(/^(fixed rule:)?\s*D≥3 layered.*?inverse(\s*\(near ice-out\/freeze-up\))?\.?\s*/i, '').trim();
+          if (rest) { extra = `<br>For ${escHtml(species)}: ${coachEsc(rest)} ${coachConfTag(pr.conf, pr.src)}`; addSrc(pr.src); }
+        }
+        read += `<div class="coach-read"><b>Difference ${Math.round(D * 10) / 10} °C:</b> ${msg} <span class="coach-conf coach-conf-medium">Medium</span>${extra}</div>`;
+      }
+      if (!read && season === 'summer') {
+        read = '<div class="coach-note">No reading entered: the summer thermocline is typically 10–40 ft, shallower in stained or small lakes. Many Saskatchewan lakes are shallow or wind-swept, so layering varies lake to lake. Add a surface and a depth reading to find it.</div>';
+        addSrc(['OWNER']);
+      } else if (!read) {
+        read = '<div class="coach-note">Add a water temperature above to see what it means for this species.</div>';
+      }
+      t += read;
     }
+    h += `<div class="card coach-card"><div class="coach-card-title">Stage and temperature ${coachConfTag(s.conf, s.src)}</div>${t}</div>`;
+
+    // 3. Where to fish
+    const nums = coachDepthNums(s.depth);
+    const maxFt = nums.length ? Math.max(...nums) : 0;
+    let w = '<div class="tc-grid">';
+    const item = (label, v, full) => `<div class="tc-item${full ? ' tc-item-full' : ''}"><div class="tc-item-label">${label}</div><div class="tc-item-reason coach-tc-text">${coachEsc(v || 'UNVERIFIED')}</div></div>`;
+    w += item('Depth', s.depth, true) + item('Structure', s.structure) + item('Bathymetry', s.bathy) + item('Bottom', s.bottom) + item('Behaviour', s.behaviour);
+    w += '</div>';
+    if (maxFt > 40) w += '<div class="coach-where-note">Depths past about 40 ft apply in deep lakes only. Most Saskatchewan lakes bottom out near 30 ft and some reach 40–60 ft (Lake Diefenbaker and Tobin are deeper). In a shallower lake, fish the deepest basin.</div>';
+    if (maxFt > 30) { w += '<div class="coach-where-note coach-where-warn">Fish caught deeper than 30 ft usually don\'t survive release: the Anglers\' Guide says to avoid catch-and-release deeper than 30 ft. Keep legal fish; if you release one, reel slowly, keep it in the water and don\'t fizz it.</div>'; addSrc(['SK-AG26']); }
+    h += `<div class="today-tackle coach-where"><div class="tab-hero-label">Where to fish</div><div class="tab-hero-title coach-where-title">${COACH_SEASON_NAMES[season]} ${coachConfTag(s.conf, s.src)}</div>${w}</div>`;
+
+    // 4. Colour
+    const light = cond && ['dawn', 'dusk', 'night'].includes(cond.light) ? 'low' : (cond && cond.sky === 'bright' ? 'bright' : 'overcast');
+    const depthForColour = nums.length ? nums[0] : 15;
+    const tempForColour = water === 'ice' ? 2 : (surfC != null ? surfC : 10);
+    const ca = getColourAdvice(clarity, light, tempForColour, species, depthForColour);
+    let c = '';
+    if (s.colour) c += coachRow(`${species} notes`, coachEsc(s.colour));
+    c += coachRow('Try', escHtml(ca.colours.join(', ')));
+    c += `<div class="coach-p">${escHtml(ca.reason)}</div>`;
+    c += '<div class="coach-note">General light-loss rule for all species: red fades by about 15 ft and orange by about 25 ft in clear water, and much shallower in stained water.</div>';
+    addSrc(['BED']);
+    h += `<div class="card coach-card"><div class="coach-card-title">Colour</div>${c}</div>`;
+
+    // 5. Lures and presentation
+    const photo = text => `<a class="coach-photo" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(species + ' ' + coachText(text).slice(0, 80))}" target="_blank" rel="noopener">🔍 Photos</a>`;
+    let l = '';
+    if (water === 'open' && s.casting) l += `<div class="coach-block"><div class="coach-block-title">Casting ${photo(s.casting)}</div><div class="coach-p">${coachEsc(s.casting)}</div></div>`;
+    if (water === 'open' && s.trolling) {
+      if (typeof s.trolling === 'object') {
+        let tr = '';
+        tr += coachRow('Speed', s.trolling.speed ? coachMph(s.trolling.speed) : '');
+        tr += coachRow('Lures', s.trolling.lures ? coachEsc(s.trolling.lures) : '');
+        tr += coachRow('Running depth', s.trolling.depth ? coachEsc(s.trolling.depth) : '');
+        tr += coachRow('Rig', s.trolling.rig ? coachEsc(s.trolling.rig) : '');
+        l += `<div class="coach-block"><div class="coach-block-title">Trolling ${s.trolling.lures ? photo(s.trolling.lures) : ''}</div>${tr}</div>`;
+      } else {
+        l += `<div class="coach-block"><div class="coach-block-title">Trolling</div><div class="coach-p">${coachMph(s.trolling)}</div></div>`;
+      }
+    }
+    if (s.jig) l += `<div class="coach-block"><div class="coach-block-title">${water === 'ice' ? 'Jigging / ice' : 'Jigging'} ${photo(s.jig)}</div><div class="coach-p">${coachEsc(s.jig)}</div></div>`;
+    if (!l) l = '<div class="coach-p">No sourced presentation for this season.</div>';
+    l += '<div class="coach-note">No live fish as bait in Saskatchewan: use dead, commercially frozen or preserved bait, artificial lures, Saskatchewan leeches or worms.</div>';
+    h += `<div class="card coach-card"><div class="coach-card-title">Lures and presentation</div>${l}</div>`;
   }
 
-  // ── BATHYMETRIC FEATURE ──
-  let bathy, bathyReason;
-  if (isIce) {
-    if (biteModifier === 'aggressive' || isDawn || isDusk) {
-      bathy = 'Inside turn'; bathyReason = 'Feeding fish funnel into inside turns — concentrates baitfish';
-    } else if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
-      bathy = 'Basin centre'; bathyReason = 'Inactive fish suspend in the deepest water — drill basin midpoints';
+  // 6. Rod and line
+  const r = d.rod;
+  if (r) {
+    addSrc(r.src);
+    let rr = '';
+    if (water === 'ice') {
+      rr += coachRow('Ice', coachEsc(r.ice || 'UNVERIFIED'));
     } else {
-      bathy = 'Saddle between basins'; bathyReason = 'Fish travel saddle routes between deep basins — intercept them here';
+      rr += coachRow('Power', coachEsc(r.power)) + coachRow('Action', coachEsc(r.action)) + coachRow('Length', coachEsc(r.length)) + coachRow('Line', coachEsc(r.line)) + coachRow('Setup', coachEsc(r.setup));
+      if (s && s.trolling && typeof s.trolling === 'object') rr += coachRow('Trolling', coachEsc(r.trolling));
     }
-  } else {
-    if (season === 'spring' || (isDawn || isDusk)) {
-      bathy = 'Inside turn off point'; bathyReason = 'Inside turns concentrate baitfish and ambush predators — highest probability location';
-    } else if (biteModifier === 'aggressive' && pressureTrend === 'stable') {
-      bathy = 'Outside point'; bathyReason = 'Aggressive fish post up on outside points — wind-driven current delivers baitfish';
-    } else if (season === 'summer' && isMid) {
-      bathy = 'Steep break'; bathyReason = 'Steep breaks let fish move vertically with minimal energy in warm water';
-    } else if (pressureTrend === 'falling') {
-      bathy = 'Inside turn'; bathyReason = 'Pre-front — fish retreating to sheltered inside turns before pressure drops';
-    } else if (pressureTrend === 'rising' || pressureTrend === 'rising_fast') {
-      bathy = 'Gradual taper'; bathyReason = 'Post-front recovery — fish easing back up gradual structure, not committing to hard edges yet';
-    } else if (season === 'fall') {
-      bathy = 'Steep break / wall'; bathyReason = 'Fall fish stack vertically on steep breaks — depth change is the key feature';
-    } else {
-      bathy = 'Gradual taper off point'; bathyReason = 'Moderate conditions — fish spread along gradual structure transitions';
-    }
+    h += `<div class="card coach-card"><div class="coach-card-title">Rod and line ${coachConfTag(r.conf, r.src)}</div>${rr}</div>`;
   }
 
-  // ── BOTTOM COMPOSITION ──
-  let bottom, bottomReason;
-  if (isIce) {
-    if (season === 'midwinter' || biteModifier === 'deadstick') {
-      bottom = 'Soft / mud'; bottomReason = 'Inactive fish holding near soft bottom — scent from dead bait critical';
-    } else if (isDawn || isDusk || biteModifier === 'aggressive') {
-      bottom = 'Rock / gravel'; bottomReason = 'Feeding walleye and perch prefer hard bottom at active times';
-    } else {
-      bottom = 'Hard with weed edge'; bottomReason = 'Weed-to-hard transitions concentrate forage and predators through ice';
+  // 7. Adjusted for today
+  if (!s.skipped) {
+    const keysNow = [];
+    if (cond) {
+      if (cond.activity) keysNow.push(cond.activity);
+      if (cond.trend) keysNow.push(cond.trend);
+      if (cond.light && cond.light !== 'day') keysNow.push(cond.light);
+      if (cond.sky === 'bright' || cond.sky === 'overcast') keysNow.push(cond.sky);
+      if (cond.wind) keysNow.push(cond.wind);
+      if (cond.wind === 'moderate' || cond.wind === 'strong') keysNow.push('windward');
     }
-  } else {
-    if (season === 'spring') {
-      bottom = 'Rock / gravel'; bottomReason = 'Post-spawn walleye stage on rock — same substrate as spawning areas';
-    } else if (season === 'fall') {
-      bottom = 'Hard bottom / rock'; bottomReason = 'Fall fish stack on hard structure — rock retains heat longer than mud';
-    } else if (biteModifier === 'deadstick' || pressureTrend === 'falling_fast') {
-      bottom = 'Soft / mud'; bottomReason = 'Inactive fish drop to soft bottom — slow presentation on the floor';
-    } else if (isDawn || isDusk) {
-      bottom = 'Weed / soft transition'; bottomReason = 'Feeding fish move onto weed edges and soft flats at low light';
-    } else {
-      bottom = 'Hard / mixed'; bottomReason = 'Mixed hard bottom transitions hold the most diverse forage options';
+    keysNow.push(clarity);
+    let a = '';
+    for (const k of keysNow) {
+      let text, src, conf;
+      if (d.adj && d.adj[k]) { [text, src] = d.adj[k]; conf = (text.match(/\((High|Medium|Low)\)\s*$/) || [])[1]; text = text.replace(/\s*\((High|Medium|Low)\)\s*$/, ''); }
+      else if (coachShared[k]) { [text, src, conf] = coachShared[k]; }
+      if (!text) continue;
+      addSrc(src);
+      const label = k === 'windward' ? 'Windward shore' : COACH_LABELS[k];
+      a += `<div class="coach-adj"><span class="coach-line-label">${escHtml(label)}</span>${coachEsc(text)} ${coachConfTag(conf, src)}</div>`;
     }
+    h += `<div class="card coach-card"><div class="coach-card-title">Adjusted for today</div>${a || '<div class="coach-p">No adjustments.</div>'}</div>`;
   }
 
-  // ── COLOUR RATIONALE ──
-  // Pulls from depth + light + water conditions (same science as lure selector)
-  const depthNum = parseInt(depth.split('–')[0]) || 15;
-  let colour, colourReason;
-
-  let lightCond = 'overcast';
-  if (isDawn || isDusk || isNight) lightCond = 'low';
-  else if (cloud < 30) lightCond = 'bright';
-
-  if (isIce) {
-    // Ice — clarity matters less, focus on light penetration through ice
-    if (lightCond === 'low' || isNight) {
-      colour = 'Glow White / UV Orange'; colourReason = 'Low light under ice — charge glow finishes, UV triggers reaction strikes';
-    } else if (biteModifier === 'deadstick') {
-      colour = 'Natural / White'; colourReason = 'Inactive fish — subtle natural profile, no flash to spook neutral walleye';
-    } else {
-      colour = 'Gold / Chartreuse'; colourReason = 'Standard ice light — gold retains flash at depth, chartreuse for murky conditions';
-    }
-  } else {
-    if (depthNum > 30) {
-      colour = 'Glow White / Chartreuse'; colourReason = `At ${depthNum}ft+ red and orange are absorbed — only glow, chartreuse and blue retain colour`;
-    } else if (depthNum > 20) {
-      colour = 'Chartreuse / Gold'; colourReason = `At ${depthNum}ft red is fading — gold, chartreuse and white are most visible`;
-    } else if (lightCond === 'bright' && depthNum <= 15) {
-      colour = 'Natural Shad / Silver'; colourReason = 'Clear bright conditions — match the hatch, avoid flash that spooks wary fish';
-    } else if (lightCond === 'low') {
-      colour = 'Gold / Glow / Fire Tiger'; colourReason = 'Low light — gold captures ambient light, glow and fire tiger maximise visibility';
-    } else if (isOvercast) {
-      colour = 'Gold / Natural Perch'; colourReason = 'Diffused overcast light — gold and natural patterns reliable in flat light conditions';
-    } else {
-      colour = 'Gold / Chartreuse'; colourReason = `At ${depthNum}ft in standard light — gold and chartreuse are the most versatile SK choices`;
-    }
+  // 8. Safety (ice seasons)
+  if (water === 'ice') {
+    addSrc(['LSS', 'SASKLAKES-ICE']);
+    h += `<div class="card coach-card"><div class="coach-card-title">Ice safety</div>
+      <div class="coach-p">Minimum thickness for new, clear, hard ice (Lifesaving Society). No ice is ever 100% safe.</div>
+      <div class="coach-ice"><div><b>3 in or less</b>Stay off</div><div><b>4 in</b>One person walking or ice fishing</div><div><b>5–7 in</b>One snowmobile or ATV</div><div><b>8–12 in</b>One car or a group of people</div><div><b>12–15 in</b>One medium truck</div></div>
+      <div class="coach-p"><a href="https://www.lifesavingsociety.sk.ca/education/watersmart/check-the-ice" target="_blank" rel="noopener">Lifesaving Society: Check the ice</a> · <a href="https://sasklakes.ca/lake-ice-dates/" target="_blank" rel="noopener">SaskLakes lake ice dates</a></div></div>`;
   }
 
-  // ── SET ALL VALUES ──
-  function set(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
-  set('tcDepth',         depth);
-  set('tcDepthReason',   depthReason);
-  set('tcStructure',     structure);
-  set('tcStructureReason', structureReason);
-  set('tcBathy',         bathy);
-  set('tcBathyReason',   bathyReason);
-  set('tcBottom',        bottom);
-  set('tcBottomReason',  bottomReason);
-  set('tcColour',        colour);
-  set('tcColourReason',  colourReason);
+  // 9. Sources
+  const list = [...used].filter(id => coachSources[id]).sort();
+  const srcHtml = list.map(id => {
+    const [title, url] = coachSources[id];
+    return `<div class="coach-src"><span class="coach-src-id">${escHtml(id)}</span>${url ? `<a href="${escHtml(url)}" target="_blank" rel="noopener">${escHtml(title)}</a>` : escHtml(title)}</div>`;
+  }).join('');
+  h += `<div class="card" style="padding:0;overflow:hidden;">
+    <button onclick="toggleCoachSources()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;align-items:center;text-align:left;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Sources: <span id="coachSourcesLabel" style="font-weight:400;opacity:0.75;">${coachSourcesOpen ? 'Click to hide' : 'Click to view'}</span></div>
+    </button>
+    <div id="coachSourcesBody" style="display:${coachSourcesOpen ? 'block' : 'none'};padding:12px 14px;">${srcHtml}</div></div>`;
+
+  out.innerHTML = h;
 }
 
 // ===================== TARGETING COACH RULEBOOK =====================
@@ -4270,6 +4556,8 @@ function switchTab(name, btn) {
     renderCatchCards();
     expandPersonalBests();
   }
+  // Refresh the Targeting Coach (time of day may have moved on)
+  if (name === 'tackle' && coachCond) updateTodayTackle(coachLastData);
 }
 
 function collapseLogForm() {
