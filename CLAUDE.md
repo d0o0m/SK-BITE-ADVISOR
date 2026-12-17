@@ -79,6 +79,11 @@ After ANY change, confirm none of these broke:
   readings match consumer weather apps
 - Pressure trend compares the **current hour against 3 hours earlier**, never
   a fixed clock window such as midnight vs 3am
+- Solunar windows (`getSolunarPeriods()`) come from the moon's position:
+  majors centred on moon overhead and underfoot (2 h), minors on moonrise
+  and moonset (1 h). The same day always gives the same windows (an
+  earlier formula drifted about 50 min every hour). Checked against the
+  suncalc library: within about 5 min
 - Stoplight rows show red / yellow / green per factor. There are 8 rows:
   barometric pressure, pressure trend, moon phase, solunar, time of day, cloud
   cover, wind, season
@@ -470,7 +475,9 @@ block 2115–4867._
 - Bite rating calculation function: `updateBiteRating(data)` (~2441–2614);
   `updateBiteRatingOffline(sun, moon)` (~2645–2721). Sets globals
   `currentBiteScore` / `currentBiteLabel` (~2120). Helpers:
-  `getSolunarPeriods()` (~2389), `isWithinWindow()`, `minutesUntil()`,
+  `getSolunarPeriods()` (~2424, low-precision moon position; scans the
+  day ±12 h for transit, underfoot, rise and set), `isWithinWindow()`
+  (handles windows past midnight), `minutesUntil()`,
   `renderBiteWindows()` (~2616), `updateMoonDisplay()` (~2723),
   `getMoonPhase()` (~3941), `getSunTimes()` (~3965), `formatTime()` (~4008).
 - Stoplight rendering function: `setStoplight(id, color, val, reason)`

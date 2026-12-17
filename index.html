@@ -2424,39 +2424,52 @@ function setStoplight(id, color, val, reason) {
 // Major periods: moon overhead + moon underfoot (~2hrs each)
 // Minor periods: moonrise + moonset (~1hr each)
 function getSolunarPeriods(date, lat, lon) {
-  // Calculate moon's transit times based on lunar position
-  const moon = getMoonPhase(date);
-  const lunarCycle = 29.53058867;
-
-  // Approximate moon's right ascension from phase
-  // Moon overhead time shifts ~50 minutes later each day
-  const daysSinceNewMoon = moon.phase * lunarCycle;
-  const moonTransitHour = (daysSinceNewMoon * (24 / lunarCycle) * 24) % 24;
-
-  // Major periods: moon overhead & underfoot
-  const now = new Date(date);
-  const major1Hour = moonTransitHour;
-  const major2Hour = (moonTransitHour + 12) % 24;
-  // Minor periods: moonrise & moonset (approx 6hr offset from majors)
-  const minor1Hour = (moonTransitHour + 6) % 24;
-  const minor2Hour = (moonTransitHour + 18) % 24;
-
-  function makeTime(h) {
-    const wrapped = ((h % 24) + 24) % 24; // safe wrap for any value
-    const d = new Date(now);
-    d.setHours(Math.floor(wrapped), Math.round((wrapped % 1) * 60), 0, 0);
-    return d;
+  // Moon position from a standard low-precision formula (accurate to a few minutes for
+  // timing): the same day always gives the same windows. Majors are centred on the moon
+  // overhead (transit) and underfoot; minors on moonrise and moonset.
+  const rad = Math.PI / 180, e = rad * 23.4397;
+  const day0 = new Date(date); day0.setHours(0, 0, 0, 0);          // local midnight
+  const J2000 = Date.UTC(2000, 0, 1, 12);
+  function moonAt(t) {                                              // t = Date
+    const d = (t.getTime() - J2000) / 86400000;
+    const L = rad * (218.316 + 13.176396 * d), M = rad * (134.963 + 13.064993 * d), F = rad * (93.272 + 13.229350 * d);
+    const l = L + rad * 6.289 * Math.sin(M), b = rad * 5.128 * Math.sin(F);
+    const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+    const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+    const H = rad * (280.16 + 360.9856235 * d) + rad * lon - ra;    // local hour angle
+    const alt = Math.asin(Math.sin(rad * lat) * Math.sin(dec) + Math.cos(rad * lat) * Math.cos(dec) * Math.cos(H));
+    return { H: Math.atan2(Math.sin(H), Math.cos(H)), alt };
   }
-
+  // Scan 12 h either side of the day in 10-minute steps for transit (H crosses 0), underfoot
+  // (H crosses ±180°), moonrise and moonset (altitude crosses +0.13°, allowing for parallax and
+  // refraction)
+  const step = 10 * 60000, h0 = 0.13 * rad, start = new Date(day0.getTime() - 12 * 3600000);
+  const ev = { over: [], under: [], rise: [], set: [] };
+  let prev = moonAt(start), prevT = start;
+  for (let i = 1; i <= 288; i++) {
+    const t = new Date(start.getTime() + i * step), cur = moonAt(t);
+    const at = (a, b) => new Date(prevT.getTime() + step * (a / (a - b)));   // linear interpolation
+    if (prev.H < 0 && cur.H >= 0) ev.over.push(at(prev.H, cur.H));
+    if (prev.H > 2 && cur.H < -2) ev.under.push(at(prev.H - Math.PI, cur.H + Math.PI));
+    if (prev.alt < h0 && cur.alt >= h0) ev.rise.push(at(prev.alt - h0, cur.alt - h0));
+    if (prev.alt >= h0 && cur.alt < h0) ev.set.push(at(prev.alt - h0, cur.alt - h0));
+    prev = cur; prevT = t;
+  }
+  const add = (t, m) => new Date(t.getTime() + m * 60000);
+  // Each event today; a day can miss one (the moon runs ~50 min later each day), so then take
+  // the one nearest to the day, just before or after it
+  const noon = day0.getTime() + 12 * 3600000, end = day0.getTime() + 86400000;
+  const pick = list => list.find(t => t >= day0 && t < end) ||
+    list.slice().sort((a, b) => Math.abs(a - noon) - Math.abs(b - noon))[0];
+  const over = pick(ev.over) || add(day0, 720);
+  const under = pick(ev.under) || add(over, over.getHours() >= 12 ? -745 : 745);
+  const rise = pick(ev.rise) || add(over, -372);
+  const set = pick(ev.set) || add(over, 372);
   return {
-    major1: makeTime(major1Hour),
-    major1End: makeTime(major1Hour + 2),
-    major2: makeTime(major2Hour),
-    major2End: makeTime(major2Hour + 2),
-    minor1: makeTime(minor1Hour),
-    minor1End: makeTime(minor1Hour + 1),
-    minor2: makeTime(minor2Hour),
-    minor2End: makeTime(minor2Hour + 1),
+    major1: add(over, -60), major1End: add(over, 60),
+    major2: add(under, -60), major2End: add(under, 60),
+    minor1: add(rise, -30), minor1End: add(rise, 30),
+    minor2: add(set, -30), minor2End: add(set, 30),
   };
 }
 
@@ -2464,7 +2477,7 @@ function isWithinWindow(now, start, end) {
   const n = now.getHours() * 60 + now.getMinutes();
   const s = start.getHours() * 60 + start.getMinutes();
   const e = end.getHours() * 60 + end.getMinutes();
-  return n >= s && n <= e;
+  return e >= s ? (n >= s && n <= e) : (n >= s || n <= e);   // a window can run past midnight
 }
 
 function minutesUntil(now, target) {
