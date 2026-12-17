@@ -127,3 +127,30 @@ Report: `tackle-rulebook-batch3.md` (normal chat with web search, so thinner tha
 6. **Weak sources:** the 2022 Stacker record list (T9), a 1998 government page copied to a personal GitHub site (T7, T25), lodge blogs (T46, T48), and heavy use of SaskLakes (privately run).
 7. **Bait:** sources using live minnows or prawns (T28, T31) become dead or preserved bait, worms, Saskatchewan leeches or artificials.
 8. **Regulations:** shown as the report found them, with "refer to the Anglers' Guide if unsure" (section 10).
+
+---
+
+# Batch 4 (Lake Sturgeon, Channel Catfish, Largemouth Bass, Common Carp)
+
+Report: `tackle-rulebook-batch4.md` (normal chat with web search). Its JSON is complete: four species, six seasons each, the same 23 adjustment keys, plus a `status` line per species (show it first) and `handling` rules for sturgeon. All 18 species now have a rulebook.
+
+## 14. Kirk's answers (batch 4)
+1. **Sturgeon spawning sites: steer anglers away.** Lake sturgeon are borderline endangered. In spring (11–18 °C, May–June) the coach says to stay away from spawning sites below dams, falls and rapids, not just mention them. Always show the handling rules and "catch-and-release only".
+2. **Sturgeon through the ice:** Kirk knows of no one doing it, but it's possible (they live in Lake Diefenbaker, and some river sections freeze enough to fish). Ice seasons stay skipped ("no winter coaching; no source"). If ever added, the handling rule needs an ice version (don't haul the fish out onto the ice).
+3. **Cut bait for catfish:** cut-up frozen minnows or shiners are fine (commercially frozen or preserved dead bait, batch 1). Replace the report's "non-edible parts of a kept fish only" wording with that.
+4. **Boundary Dam Reservoir bass in winter** (owner knowledge):
+   - About 1,412–1,484 acres; power-station discharge keeps a large part ice-free. No published depth chart (max/average depth unknown).
+   - Winter bite centres on the open, warm water around the power station's return, not classic ice fishing.
+   - Where: transitions where warm discharge meets deeper holding water, rock and riprap edges, remaining weed lines and drop-offs. Summer bass sit shallower in weeds and bays; in cold water they hold tighter to warm edges, rock and deeper basins.
+   - Bite: slower, more deliberate takes than summer; fish can stack on current seams and edges, so work the water methodically.
+   - Presentations: Texas-rigged craws or creature baits (natural brown/orange, or black/blue) dragged with long pauses; Ned rigs or small jig-and-plastic combos hopped slowly on the bottom; now and then a swimbait, blade or suspending jerkbait to check for fish staging off the main plume.
+   - Safety: the warm plume makes ice edges deceptive, slushy and shifting. Treat any nearby ice as unsafe.
+   - Regulation: limit 0, catch-and-release (refer to the Anglers' Guide if unsure).
+
+## 15. Claude's review of batch 4 (to fix when building)
+1. **No winter coaching** for sturgeon, catfish and carp (skipped, no source); bass winter now comes from Kirk's notes above.
+2. **Carp temperature conflict:** 27–32 °C (U28) vs about 20 °C (U29).
+3. **No High-confidence rules.** Spawning timing is from Ontario; many tactics are US (one carp source is UK); Boundary Dam details come from Wikipedia and a news story.
+4. **Bait:** sources using live minnows or frogs become nightcrawlers, legal dead bait, stink bait or artificials.
+5. **Records:** the report's catfish record (14 lb 2 oz, Qu'Appelle River, 1998) matches the app's SCPO table; the coach doesn't need record figures anyway.
+6. **Regulations:** shown as the report found them, with "refer to the Anglers' Guide if unsure" (section 10).
