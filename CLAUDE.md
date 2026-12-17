@@ -95,26 +95,40 @@ in the water with the highest probability of success as fast as I can")
   and digestible; detail goes in the collapsed sections, never on top
 - Inputs: species (all 18 SCPO species, no emoji), Ice / Open water
   (preset from the month, Nov–Mar = ice, two-button override), water
-  clarity, then a collapsed "More options" with Season ("Auto (…)" plus
+  clarity, Water surface (open water only: Auto from the Bite tab's
+  wind / Calm / Chop; the angler's pick wins), then a collapsed "More
+  options" with Season ("Auto (…)" plus
   that water type's three seasons) and, on open water only, water
   temperature (°C or °F; surface, at depth, depth in ft). Nothing is saved
   between visits (Kirk's choice)
 - The Bite tab's conditions (pressure trend, light, sky, wind, activity
   from `currentBiteScore`) are **not shown as their own strip**: they shape
-  the plan. Only the collapsed "How today's conditions were used" lists them
-- Game plan, top to bottom: status line (e.g. catch-and-release only, with
-  "Refer to the Anglers' Guide if unsure") → Target depth (big; leans
-  shallow or deep from today's conditions; summer with no reading adds the
-  10–40 ft thermocline note; over 30 ft shows the catch-and-release
-  warning, over 40 ft the deep-lakes note) → Where → How to fish (cast /
-  troll with mph / jig, 🔍 photo links, and a Pace line from the bite
-  activity) → Colour (top 3 from `getColourAdvice()`, depth-based light
-  loss) → Your water temperature (only when readings are entered; fixed
-  3 °C rule) → Today (up to 3 condition tips, species rules first)
+  the plan. One line at the top of the game plan says which Bite tab
+  conditions it used. Wind / waves only count on open water
+- The game plan is a teal panel of white tiles (`.coach-plan`,
+  `.coach-tile`), like the old coach's cards. Top to bottom: "Using
+  today's Bite tab conditions" line → status tile (e.g. catch-and-release
+  only, with "Refer to the Anglers' Guide if unsure") → **Target depth**
+  (big; uses the rulebook's time-of-day figure when there is one, e.g.
+  walleye early ice at dusk 10–16 ft, midwinter midday 25–35+ ft; else the
+  shallow or deep half of the season range from today's conditions; a
+  reading at depth makes it "At X °C at Y ft: fish …", with the fixed
+  3 °C layering rule and the surface rule underneath; summer with no
+  reading adds the 10–40 ft thermocline note; over 30 ft shows the
+  catch-and-release warning, over 40 ft the deep-lakes note) → Where →
+  How to fish (cast / troll with lures on rig, mph + km/h and running
+  depth / jig with the jig weight for the target depth, 🔍 photo links,
+  and a Pace line from the bite activity) → **Rod and line** (ice setup on
+  ice; open water: the cast / jig rod, plus the trolling rod whenever
+  trolling is suggested) → Colour (top 3 from `getColourAdvice()`,
+  depth-based light loss) → Today (up to 3 condition tips, species rules
+  first)
+- No confidence levels on screen (Kirk, Dec 2026): `coachText()` strips
+  "(High)", "(angler consensus, Low)", "(inferred)" and the like. Advice
+  from Kirk's owner notes carries the **AI Assist** tag (Kirk's wording)
 - Collapsed sections: species, regulations and biology (with the Anglers'
-  Guide reminder) → water temperature rules → rod and line → how today's
-  conditions were used → ice safety (ice only, Lifesaving Society
-  figures) → sources
+  Guide reminder) → ice safety (ice only, Lifesaving Society figures) →
+  sources
 - A skipped season shows its reason instead of a plan. With no signal a
   line says it's the season's base plan
 
@@ -467,12 +481,14 @@ block 2115–4867._
 - Species Targeting Coach (Tackle, Dec 2026; lines as of the rebuild,
   5,310-line file): markup in `panel-tackle` (~1333–1405): hero
   `#todayTackle` (`#coachHeroSub`), inputs `#coachSpecies`,
-  `#coachWaterToggle`, `#coachSeason`, `#coachClarity`, `#coachTempBox`
+  `#coachWaterToggle`, `#coachSeason`, `#coachClarity`, `#coachWaveBox`
+  (`#coachWaveToggle`), `#coachTempBox`
   (`#coachUnitToggle`, `#coachSurf`, `#coachDeepT`, `#coachDeepFt`),
   `#coachIceNote` (season and temperature inside the collapsed
   `#coachMore-options`); output `#coachOutput`. JS
   (~2750–3150): state `coachCond`, `coachWater`, `coachUnit`,
-  `coachOpen` (which collapsed sections are open), `coachLastData`; `updateTodayTackle(data)` (called
+  `coachOpen` (which collapsed sections are open), `coachWave` (Auto /
+  calm / chop), `coachLastData`; `updateTodayTackle(data)` (called
   by `loadWeather()`, with `null` from its offline fallback, and by
   `switchTab('tackle')`) → `readBiteConditions(data)` (pressure trend,
   light, sky, wind, activity) → `renderCoach()` (builds every card; also
@@ -480,14 +496,15 @@ block 2115–4867._
   `COACH_SEASON_NAMES`, `COACH_LABELS`, `coachShared` (the rulebook's
   "gen" condition rules), `coachData(species)` (Sauger → Walleye seasons
   via `baseOn`), `coachAutoWater()`, `coachAutoSeason()`,
-  `setCoachWater()`, `setCoachUnit()`, `toggleCoachMore(key)` /
+  `setCoachWater()`, `setCoachUnit()`, `setCoachWave()`, `toggleCoachMore(key)` /
   `coachMore(key, title, html)` (collapsed sections), `coachAdjFor()`
   (species rule for a condition, else shared), `coachHasInfo()`,
   `coachText()` / `coachEsc()` (all data text goes through `escHtml`),
-  `coachConfTag()`, `coachMph()`, `coachRange()`, `coachRow()`. CSS
+  `coachConfTag(src)` (AI Assist tag only), `coachRodPower()` (UL / ML /
+  M-MH … in words), `coachMph()`, `coachRow()`. CSS
   `.coach-*` at the end of the `<style>` block (game plan:
-  `.coach-plan`, `.coach-sec`, `.coach-depth`, `.coach-how`, `.coach-colour`,
-  `.coach-tip`).
+  `.coach-plan`, `.coach-from`, `.coach-tile`, `.coach-depth`,
+  `.coach-how`, `.coach-colour`, `.coach-tip`).
 - Coach rulebook data (~3145–3343): `coachRules` (one line per species:
   `status`, `regs`, `target`, `spawn`, `where`, `forage`, `iceNote`,
   optional `intro` / `winterNote` / `handling` / `baseOn` + `baseNote`,

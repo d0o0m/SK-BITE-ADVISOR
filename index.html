@@ -1202,20 +1202,14 @@
     display: block; width: 100%; margin-top: 4px; padding: 11px 8px; font-size: 16px;
     border: 1.5px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); background: var(--surface);
   }
-  .coach-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
-  .coach-chip { background: var(--water-pale); border-radius: var(--radius-sm); padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
-  .coach-chip span { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); }
   .coach-p { font-size: 14px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 8px; }
-  .coach-line, .coach-adj { font-size: 14px; color: var(--text-secondary); line-height: 1.5; padding: 7px 0; border-top: 1px solid var(--border); }
+  .coach-line { font-size: 14px; color: var(--text-secondary); line-height: 1.5; padding: 7px 0; border-top: 1px solid var(--border); }
   .coach-line-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 2px; }
   .coach-status { font-size: 15px; font-weight: 700; color: var(--accent-orange); line-height: 1.45; margin-bottom: 8px; }
   .coach-warn { font-size: 13px; color: var(--accent-orange); background: #fdf1e8; border-radius: var(--radius-sm); padding: 8px 10px; margin: 6px 0 8px; line-height: 1.45; }
   .coach-guide { font-size: 13px; color: var(--text-secondary); background: var(--water-pale); border-radius: var(--radius-sm); padding: 8px 10px; margin: 4px 0 8px; line-height: 1.45; }
   .coach-note { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin: 6px 0 4px; }
   .coach-conf { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 1px 6px; border-radius: 10px; vertical-align: middle; margin-left: 4px; }
-  .coach-conf-high { background: #e3f2e5; color: var(--accent-green); }
-  .coach-conf-medium { background: #fdf3df; color: #a46b00; }
-  .coach-conf-low { background: #eef1f3; color: var(--text-muted); }
   .coach-conf-owner { background: #e6f0fa; color: var(--water-mid); }
   .coach-photo { font-family: 'Barlow', sans-serif; font-size: 12px; font-weight: 600; color: var(--water-mid); text-decoration: none; padding: 4px 0 4px 10px; }
   .coach-ice { display: grid; gap: 4px; margin: 4px 0 10px; }
@@ -1225,13 +1219,17 @@
   .coach-src a { color: var(--water-mid); }
   .coach-src-id { display: inline-block; min-width: 64px; font-weight: 700; color: var(--text-muted); }
   .coach-options { margin-top: 4px; }
-  .coach-plan { padding: 14px 16px 6px; border-top: 4px solid var(--accent-gold); }
+  .coach-plan { background: linear-gradient(135deg, var(--water-deep) 0%, var(--water-mid) 100%); border-radius: var(--radius); padding: 14px 12px 4px; margin-bottom: 14px; }
+  .coach-plan .coach-plan-season { color: rgba(255,255,255,0.7); }
+  .coach-from { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.4; margin: -2px 2px 10px; }
+  .coach-tile { background: var(--surface); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; }
+  .coach-tile-status .coach-status { margin-bottom: 0; }
+  .coach-depth-temp { font-size: 22px; }
   .coach-plan-head {
-    font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: var(--water-deep);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: white;
     display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;
   }
   .coach-plan-season { font-size: 15px; font-weight: 600; color: var(--text-muted); margin: 0 4px; }
-  .coach-sec { padding: 10px 0; border-top: 1px solid var(--border); }
   .coach-sec-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--water-mid); margin-bottom: 4px; }
   .coach-depth { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
   .coach-main { font-size: 16px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
@@ -1381,6 +1379,14 @@
           <option value="stained" selected>Stained</option>
           <option value="murky">Murky</option>
         </select>
+      </div>
+      <div id="coachWaveBox">
+        <div class="coach-input-label">Water surface</div>
+        <div class="coach-toggle" id="coachWaveToggle">
+          <button type="button" data-v="auto" onclick="setCoachWave('auto')">Auto</button>
+          <button type="button" data-v="calm" onclick="setCoachWave('calm')">Calm</button>
+          <button type="button" data-v="chop" onclick="setCoachWave('chop')">Chop</button>
+        </div>
       </div>
       <div class="coach-options">
         <button type="button" onclick="toggleCoachMore('options')" style="width:100%;background:var(--water-deep);border:none;border-radius:var(--radius-sm);padding:12px 14px;cursor:pointer;display:flex;align-items:center;text-align:left;">
@@ -2764,6 +2770,7 @@ let coachCond = null;           // last conditions from readBiteConditions()
 let coachWater = null;          // 'ice' | 'open' (null = auto from the month)
 let coachUnit = 'C';            // temperature input unit
 let coachOpen = {};             // which collapsed coach sections are open
+let coachWave = 'auto';         // water surface: 'auto' (Bite tab wind) | 'calm' | 'chop'
 
 let coachLastData = null;       // last weather response (null = offline / not loaded)
 
@@ -2880,6 +2887,10 @@ function setCoachUnit(u) {
   coachUnit = u;
   renderCoach();
 }
+function setCoachWave(w) {
+  coachWave = w;
+  renderCoach();
+}
 function toggleCoachMore(key) {
   coachOpen[key] = !coachOpen[key];
   const body = document.getElementById('coachMore-' + key);
@@ -2903,15 +2914,14 @@ function coachText(t) {
   t = String(t).trim();
   if (/^UNVERIFIED\.?$/i.test(t)) return 'No sourced figure yet';
   t = t.replace(/UNVERIFIED/g, 'unverified');
+  // Confidence labels stay in the rulebook, not on screen (Kirk, Dec 2026)
+  t = t.replace(/\s*\((?:[^()]*,\s*)?(?:High|Medium|Low)\)/g, '').replace(/\s*\((?:inferred[^()]*|general advice, unsourced)\)/gi, '');
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 function coachEsc(t) { return escHtml(coachText(t)); }
 function coachHasInfo(t) { return !!t && !/^(unverified|n\/a|not typical|same|—|-)\b/i.test(String(t).trim()); }
-function coachConfTag(conf, src) {
-  let h = '';
-  if (conf) h += `<span class="coach-conf coach-conf-${escHtml(String(conf).split(/[–-]/)[0].toLowerCase())}">${escHtml(conf)}</span>`;
-  if (src && src.includes('OWNER')) h += '<span class="coach-conf coach-conf-owner">AI Assist</span>';
-  return h;
+function coachConfTag(src) {
+  return src && src.includes('OWNER') ? '<span class="coach-conf coach-conf-owner">AI Assist</span>' : '';
 }
 function coachMph(t) {
   return coachEsc(t).replace(/(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?(\+?) mph/g, (m, a, b, plus) => {
@@ -2919,13 +2929,13 @@ function coachMph(t) {
     return `${m} (${k(a)}${b ? '–' + k(b) : ''}${plus} km/h)`;
   });
 }
-function coachDepthNums(t) { return (String(t || '').match(/\d+(?:\.\d+)?/g) || []).map(Number); }
-function coachRange(r) {
-  const f = c => Math.round(c * 9 / 5 + 32);
-  if (r.min != null && r.max != null) return `${r.min}–${r.max} °C (${f(r.min)}–${f(r.max)} °F)`;
-  if (r.min != null) return `above ${r.min} °C (${f(r.min)} °F)`;
-  return `below ${r.max} °C (${f(r.max)} °F)`;
+// Rod power shorthand (UL, ML, M-MH …) written out in words
+function coachRodPower(t) {
+  if (!coachHasInfo(t)) return '';
+  const W = { UL: 'Ultralight', L: 'Light', ML: 'Medium-light', M: 'Medium', MH: 'Medium-heavy', H: 'Heavy', XH: 'Extra-heavy' };
+  return coachText(String(t).replace(/\b(UL|ML|MH|XH|M|L|H)\b(?:-(UL|ML|MH|XH|M|L|H)\b)?/g, (m, a, b) => W[a] + (b ? ' to ' + W[b].toLowerCase() : '')));
 }
+function coachDepthNums(t) { return (String(t || '').match(/\d+(?:\.\d+)?/g) || []).map(Number); }
 function coachRow(label, value) {
   if (!value) return '';
   return `<div class="coach-line"><span class="coach-line-label">${escHtml(label)}</span>${value}</div>`;
@@ -2975,6 +2985,7 @@ function renderCoach() {
   document.querySelectorAll('#coachUnitToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === coachUnit));
   document.getElementById('coachTempBox').style.display = water === 'open' ? 'block' : 'none';
   document.getElementById('coachIceNote').style.display = water === 'ice' ? 'block' : 'none';
+  document.getElementById('coachWaveBox').style.display = water === 'open' ? 'block' : 'none';
   const toC = v => v == null ? null : (coachUnit === 'F' ? (v - 32) * 5 / 9 : v);
   const surfC = water === 'open' ? toC(coachReadNum('coachSurf')) : null;
   const deepC = water === 'open' ? toC(coachReadNum('coachDeepT')) : null;
@@ -2985,13 +2996,19 @@ function renderCoach() {
 
   // Today's condition keys (from the Bite tab weather)
   const keysNow = [];
+  // Water surface: the angler's Calm / Chop pick wins over the Bite tab's wind
+  const autoWave = cond ? cond.wind : null;
+  const waveKey = coachWave === 'calm' ? 'calm' : coachWave === 'chop' ? (autoWave === 'strong' ? 'strong' : 'moderate') : autoWave;
+  document.querySelectorAll('#coachWaveToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === coachWave));
   if (cond) {
     if (cond.light && cond.light !== 'day') keysNow.push(cond.light);
     if (cond.sky === 'bright' || cond.sky === 'overcast') keysNow.push(cond.sky);
-    if (cond.wind) keysNow.push(cond.wind);
-    if (cond.wind === 'moderate' || cond.wind === 'strong') keysNow.push('windward');
-    if (cond.trend) keysNow.push(cond.trend);
   }
+  if (water === 'open' && waveKey) {   // no waves under the ice
+    keysNow.push(waveKey);
+    if (waveKey === 'moderate' || waveKey === 'strong') keysNow.push('windward');
+  }
+  if (cond && cond.trend) keysNow.push(cond.trend);
   keysNow.push(clarity);
   const label = k => k === 'windward' ? 'Windward shore' : COACH_LABELS[k];
 
@@ -2999,21 +3016,30 @@ function renderCoach() {
   addSrc(d.src);
   let plan = '';
   const statusFirst = d.status ? coachFirstClause(d.status).replace(/\.$/, '') : '';
+  const tile = (lab, inner) => `<div class="coach-tile"><div class="coach-sec-label">${lab}</div>${inner}</div>`;
+  const fmtC = c => `${Math.round(c * 10) / 10} °C (${Math.round(c * 9 / 5 + 32)} °F)`;
 
   // ---------- GAME PLAN ----------
-  if (statusFirst) plan += `<div class="coach-status">${coachEsc(statusFirst)}. <span class="coach-status-guide">Refer to the Anglers' Guide if unsure.</span></div>`;
-  if (water === 'ice' && d.winterNote) plan += `<div class="coach-warn">${coachEsc(d.winterNote)}</div>`;
+  // Where today's conditions came from (the Bite tab's weather)
+  if (cond && !cond.offline) {
+    const bits = [COACH_LABELS[cond.light], cond.sky && COACH_LABELS[cond.sky], water === 'open' && waveKey && (waveKey === 'calm' ? 'Calm water' : waveKey === 'strong' ? 'Strong wind' : 'Chop'), cond.trend && `${COACH_LABELS[cond.trend]} pressure`, cond.activity && `Bite: ${COACH_LABELS[cond.activity]}`].filter(Boolean);
+    plan += `<div class="coach-from">Using today's Bite tab conditions: ${escHtml(bits.join(' · '))}</div>`;
+  }
+  if (statusFirst) plan += `<div class="coach-tile coach-tile-status"><div class="coach-status">${coachEsc(statusFirst)}. <span class="coach-status-guide">Refer to the Anglers' Guide if unsure.</span></div>${water === 'ice' && d.winterNote ? `<div class="coach-warn">${coachEsc(d.winterNote)}</div>` : ''}</div>`;
+  else if (water === 'ice' && d.winterNote) plan += `<div class="coach-tile"><div class="coach-warn">${coachEsc(d.winterNote)}</div></div>`;
 
   if (s.skipped) {
     addSrc(s.src);
-    plan += `<div class="coach-p">${coachEsc(s.skipped)}</div>`;
+    plan += tile('This season', `<div class="coach-main">${coachEsc(s.skipped)}</div>`);
   } else {
     addSrc(s.src);
-    // Target depth: the season's depth, leaning shallow or deep with today's conditions
-    const firstDepth = coachFirstClause(s.depth);
-    const restDepth = String(s.depth || '').slice(firstDepth.length).replace(/^[;.]\s*/, '');
-    const nums = coachDepthNums(s.depth);
-    const maxFt = nums.length ? Math.max(...nums) : 0;
+    // ----- Depth: time of day, today's conditions and any water temperature reading -----
+    const lowLight = !!(cond && ['dawn', 'dusk', 'night'].includes(cond.light));
+    const brightNow = !!(cond && (cond.light === 'midday' || (cond.light === 'day' && cond.sky === 'bright')));
+    const clauses = String(s.depth || '').split(/\.\s+|;\s+/).map(x => x.trim()).filter(Boolean);
+    const lowRe = /low light|sunset|sunrise|twilight|night|dusk|dawn/i, dayRe = /midday|by day/i;
+    const lightClause = clauses.find(c => (lowLight && lowRe.test(c)) || (brightNow && dayRe.test(c)));
+    const rangeOf = t => { const m = String(t || '').match(/(\d+)\s*[–-]\s*(\d+)(\+?)/); return m ? [Number(m[1]), Number(m[2]), m[3]] : null; };
     let sh = [], dp = [];
     for (const k of keysNow) {
       const a = coachAdjFor(d, k);
@@ -3021,82 +3047,151 @@ function renderCoach() {
       if (/\bshallow/i.test(a.text)) sh.push(label(k).toLowerCase());
       else if (/\bdeep(er)?\b/i.test(a.text)) dp.push(label(k).toLowerCase());
     }
-    let lean = '';
-    if (sh.length > dp.length) lean = `Lean to the shallow end today (${sh.join(', ')})`;
-    else if (dp.length > sh.length) lean = `Lean to the deep end today (${dp.join(', ')})`;
-    let depthHtml = `<div class="coach-depth">${coachEsc(firstDepth)}${/\d$/.test(firstDepth) ? ' ft' : ''}</div>`;
-    if (restDepth) depthHtml += `<div class="coach-sub">${coachEsc(restDepth)}</div>`;
-    if (lean) depthHtml += `<div class="coach-lean">${escHtml(lean)}</div>`;
-    if (water === 'open' && season === 'summer' && surfC == null && deepC == null) { depthHtml += '<div class="coach-sub">Thermocline is typically 10–40 ft (shallower in stained or small lakes).</div>'; addSrc(['OWNER']); }
+    let depthBig = '', depthWhy = '', startFt = null;
+    const lightRange = lightClause && rangeOf(lightClause);
+    if (lightRange) {
+      depthBig = `${lightRange[0]}–${lightRange[1]}${lightRange[2]} ft`;
+      const why = lightClause.replace(/:\s*\d+\s*[–-]\s*\d+\+?\s*ft.*$/, '');
+      depthWhy = new RegExp(COACH_LABELS[cond.light], 'i').test(why) ? coachText(why) : `${COACH_LABELS[cond.light]}: ${coachText(why)}`;
+      startFt = lightRange[0];
+    } else {
+      const base = clauses.find(c => rangeOf(c)) || '';
+      const r = rangeOf(base);
+      const lt = cond && COACH_LABELS[cond.light].toLowerCase();
+      if (lightClause && lowRe.test(lightClause) && !sh.includes(lt)) sh.unshift(lt);
+      if (lightClause && dayRe.test(lightClause) && !dp.includes(lt)) dp.unshift(lt);
+      if (r) {
+        const mid = Math.round(r[0] + (r[1] - r[0]) / 2);
+        if (sh.length > dp.length) { depthBig = `${r[0]}–${mid} ft`; depthWhy = `Shallow half of ${r[0]}–${r[1]}${r[2]} ft today: ${sh.join(', ')}`; startFt = r[0]; }
+        else if (dp.length > sh.length) { depthBig = `${mid}–${r[1]}${r[2]} ft`; depthWhy = `Deep half of ${r[0]}–${r[1]}${r[2]} ft today: ${dp.join(', ')}`; startFt = mid; }
+        else { depthBig = `${r[0]}–${r[1]}${r[2]} ft`; startFt = r[0]; }
+      } else {
+        depthBig = coachText(clauses[0] || s.depth);
+        if (sh.length > dp.length) depthWhy = `Lean shallower today: ${sh.join(', ')}`;
+        else if (dp.length > sh.length) depthWhy = `Lean deeper today: ${dp.join(', ')}`;
+      }
+    }
+    // Water temperature readings (open water) take over the depth call
+    const tempLines = [];
+    if (water === 'open' && (surfC != null || deepC != null)) {
+      const rules = (d.rules || []).filter(r => r.s.includes(season));
+      const match = (r, v) => (r.min == null || v >= r.min) && (r.max == null || v <= r.max);
+      if (deepC != null && deepFt != null) {
+        const m = rules.find(r => r.r === 'depth' && match(r, deepC));
+        if (m) {
+          const t = coachText(m.t).replace(/this (depth|reading)/gi, `${deepFt} ft`).replace(/\.$/, '');
+          depthWhy = depthBig ? `Season range ${depthBig}${depthWhy ? ' (' + depthWhy.charAt(0).toLowerCase() + depthWhy.slice(1) + ')' : ''}` : '';
+          depthBig = `At ${fmtC(deepC)} at ${deepFt} ft: ${t.charAt(0).toLowerCase() + t.slice(1)}`;
+          addSrc(m.src);
+        }
+      }
+      if (surfC != null && deepC != null) {
+        const D = surfC - deepC, at = deepFt != null ? `${deepFt} ft` : 'your reading depth';
+        tempLines.push(D < 0 ? 'Inverse layering: near ice-out or freeze-up.' : D < 1 ? `Mixed down to at least ${at}.` : D < 3 ? 'Weak layering: take a deeper reading.' : `Layered: the thermocline is at or above ${at}.`);
+        addSrc(['S23', 'S24']);
+      }
+      if (surfC != null) {
+        const m = rules.find(r => r.r === 'surface' && match(r, surfC));
+        if (m) { tempLines.push(`At ${fmtC(surfC)} on the surface: ${coachText(m.t)}`); addSrc(m.src); }
+      }
+    }
+    const tempBig = depthBig.startsWith('At ');
+    let depthHtml = `<div class="${tempBig ? 'coach-depth coach-depth-temp' : 'coach-depth'}">${escHtml(depthBig)}</div>`;
+    if (depthWhy) depthHtml += `<div class="coach-lean">${escHtml(depthWhy)}</div>`;
+    depthHtml += tempLines.map(l => `<div class="coach-sub coach-sub-dark">${escHtml(l)}</div>`).join('');
+    const extraDepth = (lightClause ? String(s.depth).replace(lightClause, '') : String(s.depth || '')).replace(/^\s*[.;]\s*|\s*[.;]\s*$/g, '').replace(/[.;]\s*[.;]/g, '.').trim();
+    if (extraDepth && extraDepth !== depthBig) depthHtml += `<div class="coach-sub">${coachEsc(extraDepth)}</div>`;
+    if (water === 'open' && season === 'summer' && surfC == null && deepC == null) { depthHtml += '<div class="coach-sub">Thermocline is typically 10–40 ft (shallower in stained or small lakes). Add a water temperature under More options to pin the depth down.</div>'; addSrc(['OWNER']); }
+    const maxFt = Math.max(0, ...coachDepthNums(s.depth), ...(tempBig ? [deepFt] : []));
     if (maxFt > 40) depthHtml += '<div class="coach-sub">Depths past 40 ft are for deep lakes; in a shallower lake, fish the deepest basin.</div>';
     if (maxFt > 30) { depthHtml += '<div class="coach-warn-line">Over 30 ft: avoid catch-and-release (Anglers\' Guide). Keep legal fish.</div>'; addSrc(['SK-AG26']); }
-    plan += `<div class="coach-sec"><div class="coach-sec-label">Target depth</div>${depthHtml}</div>`;
+    plan += tile('Target depth', depthHtml);
 
-    // Where
+    // ----- Where -----
     let where = coachHasInfo(s.structure) ? `<div class="coach-main">${coachEsc(s.structure)}</div>` : '';
     const extra = [s.bathy, s.bottom].filter(coachHasInfo).map(coachText).join(' · ');
     if (extra) where += `<div class="coach-sub">${escHtml(extra)}</div>`;
     if (coachHasInfo(s.behaviour)) where += `<div class="coach-sub">${coachEsc(s.behaviour)}</div>`;
-    if (where) plan += `<div class="coach-sec"><div class="coach-sec-label">Where</div>${where}</div>`;
+    if (where) plan += tile('Where', where);
 
-    // How to fish
+    // ----- How to fish -----
+    const photo = q => q ? ` <a class="coach-photo" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(species + ' ' + coachText(q).slice(0, 80))}" target="_blank" rel="noopener">🔍</a>` : '';
     const how = [];
+    let jig = s.jig;
+    if (coachHasInfo(jig) && /as at first ice/i.test(jig) && d.seasons.earlyice && /Jig weight:/.test(d.seasons.earlyice.jig || '')) {
+      jig = jig.replace(/Jig weight by depth as at first ice\.?/i, 'Jig weight: ' + d.seasons.earlyice.jig.split('Jig weight:')[1].split(/\.\s/)[0]);
+    }
+    // Pick the jig weight for the target depth when the rulebook lists weights by depth
+    if (coachHasInfo(jig) && /Jig weight:/.test(jig) && startFt != null) {
+      const [pre, rest] = jig.split('Jig weight:');
+      const dot = rest.search(/\.\s/);
+      const list = dot >= 0 ? rest.slice(0, dot) : rest, post = dot >= 0 ? rest.slice(dot + 1) : '';
+      const segs = list.split(';').map(x => x.trim());
+      const pick = segs.find(sg => { let m;
+        if ((m = sg.match(/under (?:about )?(\d+) ft/))) return startFt < +m[1];
+        if ((m = sg.match(/^(\d+)\s*[–-]\s*(\d+) ft/))) return startFt >= +m[1] && startFt < +m[2];
+        if ((m = sg.match(/^(\d+)\+ ft/))) return startFt >= +m[1];
+        return false; });
+      const w = pick && (pick.match(/(\d+\/\d+(?:\s*[–-]\s*\d+\/\d+)? oz.*)$/) || [])[1];
+      if (w) jig = `${pre.trim()} Jig weight at ${startFt} ft: ${w}.${post}`;
+    }
     if (water === 'ice') {
-      if (coachHasInfo(s.jig)) how.push(['Jig', coachEsc(s.jig), s.jig]);
+      if (coachHasInfo(jig)) how.push(['Jig', coachEsc(jig), s.jig]);
     } else {
       if (coachHasInfo(s.casting)) how.push(['Cast', coachEsc(s.casting), s.casting]);
       if (s.trolling && typeof s.trolling === 'object') {
         const t = s.trolling;
-        const bits = [];
-        if (coachHasInfo(t.speed)) bits.push(`<b>${coachEsc(t.speed)}</b>`);
-        if (coachHasInfo(t.lures)) bits.push(coachEsc(t.lures));
-        if (coachHasInfo(t.rig)) bits.push(coachEsc(t.rig));
-        if (bits.length) how.push(['Troll', bits.join(' · '), t.lures || '']);
+        let tr = '';
+        const lures = [t.lures, t.rig].filter(coachHasInfo).map(x => String(x).trim());
+        if (lures.length) tr += coachEsc(lures.join(' on a ').replace(/ on a rod holders$/i, ', in rod holders')) + photo(t.lures);
+        if (coachHasInfo(t.speed)) tr += `<div class="coach-sub coach-sub-dark"><b>Speed:</b> ${coachMph(t.speed)}</div>`;
+        if (coachHasInfo(t.depth)) tr += `<div class="coach-sub"><b>Run it:</b> ${coachEsc(t.depth)}</div>`;
+        if (tr) how.push(['Troll', tr, '']);
       } else if (coachHasInfo(s.trolling)) how.push(['Troll', coachEsc(s.trolling), s.trolling]);
-      if (coachHasInfo(s.jig)) how.push(['Jig', coachEsc(s.jig), s.jig]);
+      if (coachHasInfo(jig)) how.push(['Jig', coachEsc(jig), s.jig]);
     }
-    let howHtml = how.map(([lab, html, q]) => `<div class="coach-how"><span class="coach-how-label">${lab}</span><span>${html}${q ? ` <a class="coach-photo" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(species + ' ' + coachText(q).slice(0, 80))}" target="_blank" rel="noopener">🔍</a>` : ''}</span></div>`).join('');
+    let howHtml = how.map(([lab, html, q]) => `<div class="coach-how"><span class="coach-how-label">${lab}</span><span>${html}${photo(q)}</span></div>`).join('');
     if (cond && cond.activity && cond.activity !== 'standard') {
       const a = coachAdjFor(d, cond.activity);
       if (a) { addSrc(a.src); howHtml += `<div class="coach-lean">Pace: ${coachEsc(a.text)}</div>`; }
     }
     if (!howHtml) howHtml = '<div class="coach-sub">No sourced presentation for this season.</div>';
-    plan += `<div class="coach-sec"><div class="coach-sec-label">How to fish</div>${howHtml}</div>`;
+    plan += tile('How to fish', howHtml);
 
-    // Colour
-    const light = cond && ['dawn', 'dusk', 'night'].includes(cond.light) ? 'low' : (cond && cond.sky === 'bright' ? 'bright' : 'overcast');
-    const depthForColour = nums.length ? nums[0] : 15;
-    const tempForColour = water === 'ice' ? 2 : (surfC != null ? surfC : 10);
+    // ----- Rod and line (matches the presentations above) -----
+    const r = d.rod;
+    if (r) {
+      addSrc(r.src);
+      let rr = '';
+      if (water === 'ice') rr += `<div class="coach-how"><span class="coach-how-label">Ice</span><span>${coachHasInfo(r.ice) ? coachEsc(r.ice) : 'No sourced ice setup yet (being researched)'}</span></div>`;
+      else {
+        const main = [coachRodPower(r.power) && coachRodPower(r.power) + ' power', coachHasInfo(r.action) && coachText(r.action) + ' action', coachHasInfo(r.length) && coachText(r.length), coachHasInfo(r.line) && coachText(r.line)].filter(Boolean).join(' · ');
+        const lab = how.some(x => x[0] === 'Cast') ? (how.some(x => x[0] === 'Jig') ? 'Cast / jig' : 'Cast') : 'Rod';
+        if (main) rr += `<div class="coach-how"><span class="coach-how-label">${lab}</span><span>${escHtml(main)}${coachHasInfo(r.setup) ? `<div class="coach-sub">${coachEsc(r.setup)}</div>` : ''}</span></div>`;
+        if (how.some(x => x[0] === 'Troll') && coachHasInfo(r.trolling)) rr += `<div class="coach-how"><span class="coach-how-label">Troll</span><span>${coachEsc(r.trolling)}</span></div>`;
+      }
+      if (rr) plan += tile('Rod and line', rr);
+    }
+
+    // ----- Colour -----
+    const light = lowLight ? 'low' : (cond && cond.sky === 'bright' ? 'bright' : 'overcast');
+    const depthForColour = tempBig && deepFt != null ? deepFt : (startFt != null ? startFt : 15);
+    const tempForColour = water === 'ice' ? 2 : (deepC != null ? deepC : surfC != null ? surfC : 10);
     const ca = getColourAdvice(clarity, light, tempForColour, species, depthForColour);
     addSrc(['BED']);
     let col = `<div class="coach-colours">${ca.colours.slice(0, 3).map(c => `<span class="coach-colour">${escHtml(c)}</span>`).join('')}</div>`;
-    col += `<div class="coach-sub">${escHtml({ clear: 'Clear', stained: 'Stained', murky: 'Murky' }[clarity])} water, ${light === 'low' ? 'low' : light} light, about ${depthForColour} ft${water === 'ice' ? ', cold water' : ''}</div>`;
+    col += `<div class="coach-sub">${escHtml({ clear: 'Clear', stained: 'Stained', murky: 'Murky' }[clarity])} water, ${light} light, about ${depthForColour} ft${water === 'ice' ? ', cold water' : ''}</div>`;
     if (coachHasInfo(s.colour)) col += `<div class="coach-sub">${escHtml(species)}: ${coachEsc(s.colour)}</div>`;
-    plan += `<div class="coach-sec"><div class="coach-sec-label">Colour</div>${col}</div>`;
+    plan += tile('Colour', col);
 
-    // Your water temperature (only when readings were entered)
-    if (water === 'open' && (surfC != null || deepC != null)) {
-      const rules = (d.rules || []).filter(r => r.s.includes(season));
-      const match = (r, v) => (r.min == null || v >= r.min) && (r.max == null || v <= r.max);
-      const lines = [];
-      if (surfC != null && deepC != null) {
-        const D = surfC - deepC, at = deepFt != null ? `${deepFt} ft` : 'your reading depth';
-        lines.push(D < 0 ? 'Inverse layering: near ice-out or freeze-up.' : D < 1 ? `Mixed down to at least ${at}.` : D < 3 ? 'Weak layering: take a deeper reading.' : `Layered: thermocline at or above ${at}.`);
-        addSrc(['S23', 'S24']);
-      }
-      if (deepC != null) { const m = rules.find(r => r.r === 'depth' && match(r, deepC)); if (m) { lines.push(coachText(m.t)); addSrc(m.src); } }
-      if (surfC != null) { const m = rules.find(r => r.r === 'surface' && match(r, surfC)); if (m) { lines.push(coachText(m.t)); addSrc(m.src); } }
-      if (lines.length) plan += `<div class="coach-sec"><div class="coach-sec-label">Your water temperature</div>${lines.map(l => `<div class="coach-sub coach-sub-dark">${escHtml(l)}</div>`).join('')}</div>`;
-    }
-
-    // Today: up to 3 tips that change what you do (species rules first)
+    // ----- Today: up to 3 tips that change what you do (species rules first) -----
     const tips = [];
     const cands = keysNow.map(k => [k, coachAdjFor(d, k)]).filter(([k, a]) => a && !['stable', 'sheltered'].includes(k) && a.text !== COACH_PRESSURE[0]);
     cands.sort((x, y) => (y[1].own ? 1 : 0) - (x[1].own ? 1 : 0));
     for (const [k, a] of cands) { if (tips.length >= 3) break; if (tips.some(t => t[1] === a.text)) continue; tips.push([label(k), a.text]); addSrc(a.src); }
-    if (tips.length) plan += `<div class="coach-sec"><div class="coach-sec-label">Today</div>${tips.map(([l, t]) => `<div class="coach-tip"><b>${escHtml(l)}:</b> ${coachEsc(t)}</div>`).join('')}</div>`;
+    if (tips.length) plan += tile('Today', tips.map(([l, t]) => `<div class="coach-tip"><b>${escHtml(l)}:</b> ${coachEsc(t)}</div>`).join(''));
   }
-  let h = `<div class="card coach-plan"><div class="coach-plan-head">Game plan <span class="coach-plan-season">${escHtml(COACH_SEASON_NAMES[season])}</span>${coachConfTag(s.conf, s.src)}</div>${plan}</div>`;
+  let h = `<div class="coach-plan"><div class="coach-plan-head">Game plan <span class="coach-plan-season">${escHtml(COACH_SEASON_NAMES[season])}</span>${coachConfTag(s.src)}</div>${plan}</div>`;
   if (cond && cond.offline) h += '<div class="coach-offline">No weather data right now: this is the season\'s base plan.</div>';
 
   // ---------- MORE (collapsed) ----------
@@ -3113,51 +3208,6 @@ function renderCoach() {
   sp += coachRow('Spawning', coachEsc(d.spawn));
   if (!s.skipped) { sp += coachRow('Stage', coachEsc(s.stage)); sp += coachRow('Water', coachEsc(s.water) + (/\d$/.test(s.water || '') ? ' °C' : '')); }
   h += coachMore('species', `${species}, regulations and biology`, sp);
-
-  if (!s.skipped) {
-    let t = '';
-    if (water === 'ice') {
-      t += `<div class="coach-p">Under the ice the coach assumes about 0 °C just under the ice and about 4 °C near the bottom. Large, shallow, wind-exposed lakes can run colder (under 2 °C; unverified for Saskatchewan lakes), and rivers stay near 0 °C top to bottom.</div>`;
-      if (d.iceNote) t += coachRow('Under the ice', coachEsc(d.iceNote));
-      addSrc(['PNAS26', 'S57']);
-    } else {
-      const rules = (d.rules || []).filter(r => r.s.includes(season) && r.r !== 'pair');
-      t += '<div class="coach-p">Add readings under More options to have them shape the game plan. Surface + depth: a drop of 3 °C or more means the thermocline is at or above your reading depth (Low confidence on the exact value).</div>';
-      t += rules.map(r => coachRow(`${r.r === 'surface' ? 'Surface' : 'At depth'} ${coachRange(r)}`, `${coachEsc(r.t)} ${coachConfTag(r.conf, r.src)}`)).join('');
-      addSrc(['S23', 'S24']);
-    }
-    h += coachMore('temp', 'Water temperature rules', t);
-  }
-
-  const r = d.rod;
-  if (r) {
-    addSrc(r.src);
-    let rr = '';
-    if (water === 'ice') rr += coachRow('Ice', coachEsc(r.ice || 'UNVERIFIED'));
-    else {
-      rr += coachRow('Power', coachEsc(r.power)) + coachRow('Action', coachEsc(r.action)) + coachRow('Length', coachEsc(r.length)) + coachRow('Line', coachEsc(r.line)) + coachRow('Setup', coachEsc(r.setup));
-      if (s && s.trolling && typeof s.trolling === 'object') rr += coachRow('Trolling', coachEsc(r.trolling));
-    }
-    rr += `<div class="coach-note">Confidence ${coachConfTag(r.conf, r.src)}</div>`;
-    h += coachMore('rod', 'Rod and line', rr);
-  }
-
-  if (!s.skipped) {
-    let a = '';
-    if (cond) {
-      const chip = (lab, v) => `<div class="coach-chip"><span>${lab}</span>${v ? escHtml(COACH_LABELS[v] || v) : '—'}</div>`;
-      a += '<div class="coach-chips">' + chip('Pressure', cond.trend) + chip('Light', cond.light) + chip('Sky', cond.sky) + chip('Wind', cond.wind) + chip('Activity', cond.activity) + '</div>';
-    }
-    const all = cond && cond.activity ? [cond.activity, ...keysNow] : keysNow;
-    for (const k of all) {
-      const x = coachAdjFor(d, k);
-      if (!x) continue;
-      addSrc(x.src);
-      a += `<div class="coach-adj"><span class="coach-line-label">${escHtml(label(k))}</span>${coachEsc(x.text)} ${coachConfTag(x.conf, x.src)}</div>`;
-    }
-    if (s.trolling && typeof s.trolling === 'object' && coachHasInfo(s.trolling.speed)) a += coachRow('Trolling speed in km/h', coachMph(s.trolling.speed));
-    h += coachMore('today', 'How today\'s conditions were used', a);
-  }
 
   if (water === 'ice') {
     addSrc(['LSS', 'SASKLAKES-ICE']);
