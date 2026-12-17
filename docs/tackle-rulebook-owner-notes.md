@@ -1,4 +1,4 @@
-# Tackle rulebook: owner notes and review (batch 1)
+# Tackle rulebook: owner notes and review
 
 Kirk's answers to the questions at the end of `tackle-rulebook-batch1.md`, plus Claude's review of that report. When the coach is built, rules taken from here carry the tag **"Owner knowledge"** (Kirk's experience), with the links he gave as supporting sources. Where those links are Facebook posts, YouTube videos or general fishing sites, they count as **Low** confidence.
 
@@ -65,9 +65,38 @@ The app should use these same figures everywhere (Library Ice Safety card and th
 
 ## 8. Claude's review of batch 1 (to fix when building)
 1. **The JSON is condensed:** one season per species and only some rules. The Markdown tables are complete; build the data from them. The batch 2–4 follow-up messages ask for the full JSON.
-2. **The thermocline two-reading rule is flawed.** Its threshold (0.15 °C per ft of reading depth) grows with depth, so a deep reading can miss a real thermocline (e.g. surface 22 °C, 17 °C at 40 ft: a 5 °C drop against a 6 °C threshold says "no thermocline"). Use a fixed drop instead (about 1.5–2 °C between surface and depth means you're at or below the top of the thermocline).
+2. **The thermocline two-reading rule is flawed.** Its threshold (0.15 °C per ft of reading depth) grows with depth, so a deep reading can miss a real thermocline (e.g. surface 22 °C, 17 °C at 40 ft: a 5 °C drop against a 6 °C threshold says "no thermocline"). Use a fixed drop instead (about 1.5–2 °C between surface and depth means you're at or below the top of the thermocline). **Replaced in batch 2:** batch 2 section 2 gives a fixed-difference rule (3 °C) for all species; use that.
 3. **Gaps and overlaps between rules:** walleye has no summer rule for a 22–23 °C surface reading, and its "surface ≤ 22 °C" rule also catches cold readings. Perch's target is 21–24 °C but its rules use 20–24 °C.
 4. **Depth gaps:** walleye ice depths are now filled (section 4) and so is open-water perch (section 3). Still thin: pike ice depths and walleye fall depths.
 5. **Weak citations to check when building:** the Shaw 2021 walleye study is linked through fishing.info in one place (the PLOS ONE link is also given); Kuparinen 2010 points to an author page, not the paper; part of the perch range leans on JungleDragon and TackleShare (the DFO synopsis also supports it); "Lakehead thesis" and "In-Fisherman SK ice story" have no link.
-6. **Regulations to check against the printed 2026-27 Anglers' Guide:** openers May 5 / 15 / 25, the April closures, the barbless-waters list, and the bait wording ("No live fish. Dead or preserved bait, artificial lures, Saskatchewan leeches and worms").
+6. **Regulations:** not checked line by line (Kirk's decision). The coach shows what the report found and tells the angler to refer to the Anglers' Guide if unsure (rule in section 10).
 7. **App text the report flags:** walleye "13–21 °C" and the "29.90–30.05 inHg peak" appear only in Library card summaries of outside articles. "No live bait" appears only in code comments. None of them drives the current coach. The Bite tab's pressure scoring (>1020 hPa = best) also has no support in this research; that's a Bite-tab decision for later.
+
+---
+
+# Batch 2 (Sauger, Lake Trout, Lake Whitefish, Burbot, Splake)
+
+Report: `tackle-rulebook-batch2.md`. Its JSON is complete (all six seasons per species, 23 condition adjustments each) and its fixed-difference thermocline rule replaces batch 1's.
+
+## 9. Kirk's answers (batch 2)
+1. **Sauger = walleye.** Kirk has caught sauger in Lake Diefenbaker and the North and South Saskatchewan rivers, usually with walleye tactics. Coach sauger with the walleye rules, adding the report's sauger notes where they apply (a little deeper and more light-shy than walleye, likes turbid water and river current).
+2. **Lake depths.** Most Saskatchewan lakes have a basin of about 30 ft; some reach 40–60 ft; Lake Diefenbaker and Tobin are deeper. The report's deep-water depths (summer whitefish 59–121 ft, lake trout 118+ ft, Lake Simcoe 70–80 ft) only apply to deep lakes. The coach must say "in deep lakes", or point to the deepest basin when the lake is shallower. Drop the Lake Simcoe (Ontario) figure.
+3. **Lake trout trolling speed** (owner knowledge; replaces the report's 3–4 mph US figure). Start around 1.5–2.2 mph:
+   - Ice-out / cold water (low 30s to ~40 °F): **1.0–1.5 mph**. Fish are sluggish and won't chase far; let spoons or tubes keep a tight wobble without blowing out.
+   - Mid-spring / warming (upper 40s to low 50s °F): **about 1.8–2.2 mph**. A good all-round pace for flatlined crankbaits (e.g. Shad Raps), leadcore, or downriggers near shorelines, points and current seams.
+   - Late spring / active fish chasing fast baitfish: **2.5–3+ mph**, though the middle range is usually more consistent.
+4. **Burbot spawning shoals:** mention them (legal, no closure found), but don't send anglers there as the main advice.
+5. **Whitefish rods:** separate ice and open-water setups.
+6. **Thermocline on sonar:** sometimes fuzzy, sometimes distinct. Keep the 3 °C rule at Low confidence for the exact value.
+
+## 10. Coach-wide rule from Kirk
+**Whenever the coach quotes a regulation** (limits, closures, openers, slot sizes, barbless waters, bait rules), it adds a reminder to refer to the current Saskatchewan Anglers' Guide if unsure.
+
+## 11. Claude's review of batch 2 (to fix when building)
+1. **Lake trout midwinter is rated High** on a single 2026 study (PNAS). Use Medium until another source agrees.
+2. **Burbot timing:** "moving to the shoals from February" sits in the `midwinter` (January) row; move it to `lateice`.
+3. **Source conflicts:** burbot preferred temperature 7–18 °C vs avoids >14 °C; sauger spawning 6–12 °C vs 3.9–6.1 °C; sauger target 20–24 °C vs 18.6–19.2 °C (Tennessee). With sauger coached as walleye, only the burbot conflict still matters.
+4. **Sources:** several S-IDs have no link (the report says so), and many sources are Ontario or US. Saskatchewan-specific sauger and splake sources are thin.
+5. **Adjustment names differ between batches** (batch 1: `dawn_dusk`, `windward_shore`, `clarity_murky`; batch 2: 23 separate keys). Line them up when building.
+6. **Bait:** where sources use minnows (sauger, whitefish minnow heads, splake tip-ups), they must be dead, commercially frozen or preserved bait in Saskatchewan.
+7. **Regulations:** not checked line by line (Kirk's decision). The coach shows what the report found and tells the angler to refer to the Anglers' Guide if unsure (rule in section 10).
