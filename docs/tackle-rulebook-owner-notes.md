@@ -69,7 +69,7 @@ The app should use these same figures everywhere (Library Ice Safety card and th
 3. **Gaps and overlaps between rules:** walleye has no summer rule for a 22–23 °C surface reading, and its "surface ≤ 22 °C" rule also catches cold readings. Perch's target is 21–24 °C but its rules use 20–24 °C.
 4. **Depth gaps:** walleye ice depths are now filled (section 4) and so is open-water perch (section 3). Still thin: pike ice depths and walleye fall depths.
 5. **Weak citations to check when building:** the Shaw 2021 walleye study is linked through fishing.info in one place (the PLOS ONE link is also given); Kuparinen 2010 points to an author page, not the paper; part of the perch range leans on JungleDragon and TackleShare (the DFO synopsis also supports it); "Lakehead thesis" and "In-Fisherman SK ice story" have no link.
-6. **Regulations to check against the printed 2026-27 Anglers' Guide:** openers May 5 / 15 / 25, the April closures, the barbless-waters list, and the bait wording ("No live fish. Dead or preserved bait, artificial lures, Saskatchewan leeches and worms").
+6. **Regulations:** not checked line by line (Kirk's decision). The coach shows what the report found and tells the angler to refer to the Anglers' Guide if unsure (rule in section 10).
 7. **App text the report flags:** walleye "13–21 °C" and the "29.90–30.05 inHg peak" appear only in Library card summaries of outside articles. "No live bait" appears only in code comments. None of them drives the current coach. The Bite tab's pressure scoring (>1020 hPa = best) also has no support in this research; that's a Bite-tab decision for later.
 
 ---
@@ -90,7 +90,7 @@ Report: `tackle-rulebook-batch2.md`. Its JSON is complete (all six seasons per s
 6. **Thermocline on sonar:** sometimes fuzzy, sometimes distinct. Keep the 3 °C rule at Low confidence for the exact value.
 
 ## 10. Coach-wide rule from Kirk
-**Whenever the coach quotes a regulation** (limits, closures, openers, slot sizes, barbless waters, bait rules), it adds a reminder to check the current Saskatchewan Anglers' Guide.
+**Whenever the coach quotes a regulation** (limits, closures, openers, slot sizes, barbless waters, bait rules), it adds a reminder to refer to the current Saskatchewan Anglers' Guide if unsure.
 
 ## 11. Claude's review of batch 2 (to fix when building)
 1. **Lake trout midwinter is rated High** on a single 2026 study (PNAS). Use Medium until another source agrees.
@@ -99,4 +99,4 @@ Report: `tackle-rulebook-batch2.md`. Its JSON is complete (all six seasons per s
 4. **Sources:** several S-IDs have no link (the report says so), and many sources are Ontario or US. Saskatchewan-specific sauger and splake sources are thin.
 5. **Adjustment names differ between batches** (batch 1: `dawn_dusk`, `windward_shore`, `clarity_murky`; batch 2: 23 separate keys). Line them up when building.
 6. **Bait:** where sources use minnows (sauger, whitefish minnow heads, splake tip-ups), they must be dead, commercially frozen or preserved bait in Saskatchewan.
-7. **Regulations to check against the printed 2026-27 guide:** lake trout fall closures (East Trout and Little Bear limit 0 and Whelan Bay closed Sept 10–Nov 10; Cold Lake limit 0 Sept 15–Nov 15); Cold Lake lake trout 1 fish, 25.6–27.6 in; Lake of the Prairies opening May 9; splake waters open all year (Diamond, Jade, Sapphire, Beatty, Mullock); proposed provincial burbot limit of 4 for 2027-28.
+7. **Regulations:** not checked line by line (Kirk's decision). The coach shows what the report found and tells the angler to refer to the Anglers' Guide if unsure (rule in section 10).
