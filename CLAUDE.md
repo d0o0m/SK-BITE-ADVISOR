@@ -666,3 +666,16 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    "<year> Season" contests (Jan 1 – Dec 31, all 18 species) and ended
    contests keep their #1 per species, so champions can be worked out from
    finished contests without a schema change.
+2. **Tackle tab rebuilt as a species Targeting Coach.** The tab becomes just
+   the coach with a species picker, ice / open water switch, water clarity
+   and an optional water temperature (°C or °F, with optional depth; none
+   on ice, where ~0 °C under the ice / ~4 °C near the bottom is assumed).
+   For the chosen species it shows target temperature and stage, depth,
+   structure, bathymetry, bottom, colour, rod setup and lures for casting,
+   trolling (speed in mph) and jigging / ice, each with sources. The rules
+   come from a sourced, Kirk-reviewed "rulebook" (data in `index.html`),
+   researched with `docs/tackle-rulebook-research-prompt.md`: SK Big 3
+   first, then the other 15 species in batches. Replaces today's generic
+   coach rules, Lure Selector and Rod & Setup Guide (keeps the light-loss
+   colour rule, condition inputs, lure list and rod data as inputs). Lure
+   Reference: keep or drop not decided. Raised by Kirk on 2026-12-16.
