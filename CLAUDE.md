@@ -510,10 +510,10 @@ block 2115–4867._
   `#coachWaterToggle`, `#coachSeason`, `#coachClarity`, `#coachWaveBox`
   (`#coachWaveToggle`), `#coachTempBox`
   (`#coachUnitToggle`, `#coachSurf`, `#coachDeepT`, `#coachDeepFt`),
-  `#coachIceNote`, ice safety pop-up `#coachIceModal` (next to
-  `#scienceModal`; `openCoachIce()` / `closeCoachIce(e)`, button
-  `.coach-icebtn`, CSS `.coach-icepop*`) (season and temperature inside the collapsed
-  `#coachMore-options`); output `#coachOutput`. JS
+  `#coachIceNote` (season and temperature inside the collapsed
+  `#coachMore-options`); output `#coachOutput`; ice safety pop-up
+  `#coachIceModal` (next to `#scienceModal`; `openCoachIce()` /
+  `closeCoachIce(e)`, button `.coach-icebtn`, CSS `.coach-icepop*`). JS
   (~2750–3150): state `coachCond`, `coachWater`, `coachUnit`,
   `coachOpen` (which collapsed sections are open), `coachWave` (Auto /
   calm / chop), `coachLastData`; `updateTodayTackle(data)` (called
