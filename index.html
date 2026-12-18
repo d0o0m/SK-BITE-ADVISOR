@@ -1225,6 +1225,12 @@
   .coach-tile { background: var(--surface); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; }
   .coach-tile-status .coach-status { margin-bottom: 0; }
   .coach-depth-temp { font-size: 22px; }
+  .coach-lure { padding: 8px 0; border-top: 1px solid var(--border); }
+  .coach-sec-label + .coach-lure { border-top: none; padding-top: 2px; }
+  .coach-lure-head { display: flex; gap: 8px; font-size: 15px; color: var(--text-primary); line-height: 1.4; }
+  .coach-lure-n { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--water-deep); color: white; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .coach-lure-m { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--water-mid); background: var(--water-pale); border-radius: 10px; padding: 1px 7px; vertical-align: middle; }
+  .coach-lure .coach-sub { margin-left: 30px; }
   .coach-win { font-size: 14px; color: var(--text-primary); line-height: 1.45; padding: 4px 0; }
   .coach-win-now { color: var(--accent-green); }
   .coach-win-in { color: var(--text-muted); font-size: 13px; }
@@ -3053,6 +3059,9 @@ function renderCoach() {
   if (statusFirst) plan += `<div class="coach-tile coach-tile-status"><div class="coach-status">${coachEsc(statusFirst)}. <span class="coach-status-guide">Refer to the Anglers' Guide if unsure.</span></div>${water === 'ice' && d.winterNote ? `<div class="coach-warn">${coachEsc(d.winterNote)}</div>` : ''}</div>`;
   else if (water === 'ice' && d.winterNote) plan += `<div class="coach-tile"><div class="coach-warn">${coachEsc(d.winterNote)}</div></div>`;
 
+  // Rulebook depths by time of day (e.g. walleye midwinter: about 20 ft at dawn and dusk)
+  const dbl = !s.skipped && d.depthByLight ? (d.depthByLight[season] || d.depthByLight.all) : null;
+  const dblNum = k => dbl && dbl[k] && /\d/.test(dbl[k]) ? dbl[k] : null;
   // ----- Bite windows: now and coming up (same windows as the Bite tab) -----
   {
     const nowT = new Date();
@@ -3076,12 +3085,15 @@ function renderCoach() {
     // The rulebook's low-light depth for this season, if it has one (e.g. walleye early ice 10–16 ft)
     const lowDepthFor = w => {
       if (s.skipped || !w.low) return null;
-      const c = String(s.depth || '').split(/\.\s+|;\s+/).find(x => coachLightMatch(x, /Dawn/.test(w.name) ? 'dawn' : 'dusk'));
-      return c ? (c.match(/(\d+\s*[–-]\s*\d+\+?)\s*ft/) || [])[1] || null : null;
+      const lt = /Dawn/.test(w.name) ? 'dawn' : 'dusk';
+      if (dblNum(lt)) return dblNum(lt);
+      const c = String(s.depth || '').split(/\.\s+|;\s+/).find(x => coachLightMatch(x, lt));
+      const r = c ? (c.match(/(\d+\s*[–-]\s*\d+\+?)\s*ft/) || [])[1] : null;
+      return r ? r + ' ft' : null;
     };
     const active = wins.filter(w => w.start <= nowT), next = wins.filter(w => w.start > nowT).slice(0, 2);
-    let bw = active.map(w => `<div class="coach-win coach-win-now"><b>● Now: ${escHtml(w.name)}</b> until ${formatTime(w.end)}${lowDepthFor(w) ? ` · ${escHtml(species)} ${escHtml(lowDepthFor(w))} ft` : ''}</div>`).join('');
-    bw += next.map(w => `<div class="coach-win"><b>${escHtml(w.name)}</b> ${formatTime(w.start)}–${formatTime(w.end)} <span class="coach-win-in">(${until(w.start)})</span>${lowDepthFor(w) ? `<div class="coach-sub">Move up to ${escHtml(lowDepthFor(w))} ft for it</div>` : ''}</div>`).join('');
+    let bw = active.map(w => `<div class="coach-win coach-win-now"><b>● Now: ${escHtml(w.name)}</b> until ${formatTime(w.end)}${lowDepthFor(w) ? ` · ${escHtml(species)} ${escHtml(lowDepthFor(w))}` : ''}</div>`).join('');
+    bw += next.map(w => `<div class="coach-win"><b>${escHtml(w.name)}</b> ${formatTime(w.start)}–${formatTime(w.end)} <span class="coach-win-in">(${until(w.start)})</span>${lowDepthFor(w) ? `<div class="coach-sub">Fish ${escHtml(lowDepthFor(w))} for it</div>` : ''}</div>`).join('');
     if (!active.length) bw = '<div class="coach-sub coach-sub-dark">No bite window right now.</div>' + bw;
     plan += tile('Bite windows', bw);
   }
@@ -3105,9 +3117,16 @@ function renderCoach() {
       if (/\bshallow/i.test(a.text)) sh.push(label(k).toLowerCase());
       else if (/\bdeep(er)?\b/i.test(a.text)) dp.push(label(k).toLowerCase());
     }
-    let depthBig = '', depthWhy = '', startFt = null;
+    let depthBig = '', depthWhy = '', startFt = null, dblNote = '';
     const lightRange = lightClause && rangeOf(lightClause);
-    if (lightRange) {
+    const dblHere = cond && dbl ? dbl[cond.light] : null;
+    if (dblHere && !/\d/.test(dblHere)) dblNote = `${COACH_LABELS[cond.light]}: ${dblHere}`;
+    if (dblHere && /\d/.test(dblHere)) {
+      depthBig = coachText(dblHere);
+      depthWhy = `${COACH_LABELS[cond.light]} depth for ${COACH_SEASON_NAMES[season].toLowerCase()}`;
+      startFt = Number(dblHere.match(/\d+/)[0]);
+      addSrc(dbl.src);
+    } else if (lightRange) {
       depthBig = `${lightRange[0]}–${lightRange[1]}${lightRange[2]} ft`;
       const why = lightClause.replace(/:\s*\d+\s*[–-]\s*\d+\+?\s*ft.*$/, '');
       depthWhy = new RegExp(COACH_LABELS[cond.light], 'i').test(why) ? coachText(why) : `${COACH_LABELS[cond.light]}: ${coachText(why)}`;
@@ -3123,6 +3142,8 @@ function renderCoach() {
         if (sh.length > dp.length) { depthBig = `${r[0]}–${mid} ft`; depthWhy = `Shallow half of ${r[0]}–${r[1]}${r[2]} ft today: ${sh.join(', ')}`; startFt = r[0]; }
         else if (dp.length > sh.length) { depthBig = `${mid}–${r[1]}${r[2]} ft`; depthWhy = `Deep half of ${r[0]}–${r[1]}${r[2]} ft today: ${dp.join(', ')}`; startFt = mid; }
         else { depthBig = `${r[0]}–${r[1]}${r[2]} ft`; startFt = r[0]; }
+      } else if (dblNote) {
+        depthBig = coachText(dblHere); dblNote = '';   // e.g. walleye fall at dusk: a few ft deep on points and rock
       } else {
         depthBig = coachText(clauses[0] || s.depth);
         if (sh.length > dp.length) depthWhy = `Lean shallower today: ${sh.join(', ')}`;
@@ -3156,6 +3177,8 @@ function renderCoach() {
     const tempBig = depthBig.startsWith('At ');
     let depthHtml = `<div class="${tempBig ? 'coach-depth coach-depth-temp' : 'coach-depth'}">${escHtml(depthBig)}</div>`;
     if (depthWhy) depthHtml += `<div class="coach-lean">${escHtml(depthWhy)}</div>`;
+    if (dblNote) depthHtml += `<div class="coach-sub coach-sub-dark">${coachEsc(dblNote)}</div>`;
+    if (dblHere) addSrc(dbl.src);
     depthHtml += tempLines.map(l => `<div class="coach-sub coach-sub-dark">${escHtml(l)}</div>`).join('');
     const extraDepth = (lightClause ? String(s.depth).replace(lightClause, '') : String(s.depth || '')).replace(/^\s*[.;]\s*|\s*[.;]\s*$/g, '').replace(/[.;]\s*[.;]/g, '.').trim();
     if (extraDepth && extraDepth !== depthBig) depthHtml += `<div class="coach-sub">${coachEsc(extraDepth)}</div>`;
@@ -3175,7 +3198,7 @@ function renderCoach() {
     // ----- How to fish -----
     const photo = q => q ? ` <a class="coach-photo" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(species + ' ' + coachText(q).slice(0, 80))}" target="_blank" rel="noopener">🔍</a>` : '';
     const how = [];
-    let jig = s.jig;
+    let jig = s.jig, jigWeight = '';
     if (coachHasInfo(jig) && /as at first ice/i.test(jig) && d.seasons.earlyice && /Jig weight:/.test(d.seasons.earlyice.jig || '')) {
       jig = jig.replace(/Jig weight by depth as at first ice\.?/i, 'Jig weight: ' + d.seasons.earlyice.jig.split('Jig weight:')[1].split(/\.\s/)[0]);
     }
@@ -3191,7 +3214,7 @@ function renderCoach() {
         if ((m = sg.match(/^(\d+)\+ ft/))) return startFt >= +m[1];
         return false; });
       const w = pick && (pick.match(/(\d+\/\d+(?:\s*[–-]\s*\d+\/\d+)? oz.*)$/) || [])[1];
-      if (w) jig = `${pre.trim()} Jig weight at ${startFt} ft: ${w}.${post}`;
+      if (w) { jig = `${pre.trim()} Jig weight at ${startFt} ft: ${w}.${post}`; jigWeight = `Jig weight at ${startFt} ft: ${w}`; }
     }
     if (water === 'ice') {
       if (coachHasInfo(jig)) how.push(['Jig', coachEsc(jig), s.jig]);
@@ -3214,7 +3237,28 @@ function renderCoach() {
       if (a) { addSrc(a.src); howHtml += `<div class="coach-lean">Pace: ${coachEsc(a.text)}</div>`; }
     }
     if (!howHtml) howHtml = '<div class="coach-sub">No sourced presentation for this season.</div>';
-    plan += tile('How to fish', howHtml);
+    const lureList = d.lures && d.lures[season];
+    if (lureList && lureList.length) {
+      // Top 3 lures (batch 5A onwards): cadence follows today's bite activity
+      const act = cond && cond.activity;
+      const mode = act === 'aggressive' ? 'fast' : (act === 'finesse' || act === 'deadstick') ? 'slow' : '';
+      const ML = { ice: 'Ice', jig: 'Jig', cast: 'Cast', troll: 'Troll' };
+      how.length = 0;
+      let lh = lureList.slice(0, 3).map((l, i) => {
+        addSrc(l.src);
+        if (ML[l.method] && !how.some(x => x[0] === ML[l.method])) how.push([ML[l.method], '', '']);
+        const cad = (mode && l[mode]) || l.cadence;
+        let x = `<div class="coach-lure"><div class="coach-lure-head"><span class="coach-lure-n">${i + 1}</span><span><b>${coachEsc(l.lure)}</b> <span class="coach-lure-m">${ML[l.method] || escHtml(l.method)}</span>${photo(l.lure)}</span></div>`;
+        if (cad) x += `<div class="coach-sub coach-sub-dark"><b>Cadence:</b> ${coachMph(cad)}</div>`;
+        if (l.sonar && water === 'ice') x += `<div class="coach-sub"><b>On sonar:</b> ${coachEsc(l.sonar)}</div>`;
+        if (l.where) x += `<div class="coach-sub"><b>Where:</b> ${coachEsc(l.where)}</div>`;
+        if (l.why) x += `<div class="coach-sub"><b>Why:</b> ${coachEsc(l.why)}</div>`;
+        return x + '</div>';
+      }).join('');
+      if (jigWeight) lh += `<div class="coach-sub coach-sub-dark">${escHtml(jigWeight)}</div>`;
+      if (mode) lh += `<div class="coach-lean">Cadence set for ${act === 'aggressive' ? 'an aggressive' : 'a ' + act} bite (${mode === 'fast' ? 'faster' : 'slower'} versions shown)</div>`;
+      plan += tile('Top 3 lures', lh);
+    } else plan += tile('How to fish', howHtml);
 
     // ----- Rod and line (matches the presentations above) -----
     const r = d.rod;
@@ -3239,7 +3283,13 @@ function renderCoach() {
     addSrc(['BED']);
     let col = `<div class="coach-colours">${ca.colours.slice(0, 3).map(c => `<span class="coach-colour">${escHtml(c)}</span>`).join('')}</div>`;
     col += `<div class="coach-sub">${escHtml({ clear: 'Clear', stained: 'Stained', murky: 'Murky' }[clarity])} water, ${light} light, about ${depthForColour} ft${water === 'ice' ? ', cold water' : ''}</div>`;
-    if (coachHasInfo(s.colour)) col += `<div class="coach-sub">${escHtml(species)}: ${coachEsc(s.colour)}</div>`;
+    if (d.colourScheme) {
+      // The species' colours by clarity and light (Kirk: colour follows light and depth, not season)
+      const k = light === 'low' ? 'low' : clarity;
+      if (d.colourScheme[k]) col += `<div class="coach-sub coach-sub-dark">${escHtml(species)} in ${k === 'low' ? 'low light' : escHtml(clarity) + ' water'}: ${coachEsc(d.colourScheme[k])}</div>`;
+      if (d.colourScheme.note) col += `<div class="coach-sub">${coachEsc(d.colourScheme.note)}</div>`;
+      addSrc(d.colourScheme.src);
+    } else if (coachHasInfo(s.colour)) col += `<div class="coach-sub">${escHtml(species)}: ${coachEsc(s.colour)}</div>`;
     plan += tile('Colour', col);
 
     // ----- Today: up to 3 tips that change what you do (species rules first) -----
