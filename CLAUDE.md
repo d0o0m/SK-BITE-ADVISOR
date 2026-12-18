@@ -56,7 +56,7 @@ rename or reorder tabs unless Kirk asks for it explicitly.
 | # | Tab | Purpose |
 |---|-----|---------|
 | 1 | **Bite** | Live conditions from GPS + weather API, overall bite rating, Conditions Breakdown "stoplight" (red/yellow/green per factor) with science popups |
-| 2 | **Tackle** | Targeting Coach hero card (conditions-driven), Lure Selector (all 18 species, fishing location parameter, ice vs open water), Rod & Setup Guide, Lure Reference |
+| 2 | **Tackle** | Species Targeting Coach: pick one of the 18 species, ice / open water, season, clarity and an optional water temperature; sourced advice from the rulebook (`coachRules`) adjusted by today's Bite tab conditions |
 | 3 | **Refs** | Official Saskatchewan resources and links, social media resources, knot & rig resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101) |
 | 4 | **Maps** | Embedded Google My Maps (SK Anglers Map), bathymetry resources (C-Map Genesis, GPS Nautical) |
 | 5 | **Library** | Reference science: solunar theory, barometric pressure, lure colour / light spectrum by depth, walleye biology, SK resources, ice safety |
@@ -79,6 +79,11 @@ After ANY change, confirm none of these broke:
   readings match consumer weather apps
 - Pressure trend compares the **current hour against 3 hours earlier**, never
   a fixed clock window such as midnight vs 3am
+- Solunar windows (`getSolunarPeriods()`) come from the moon's position:
+  majors centred on moon overhead and underfoot (2 h), minors on moonrise
+  and moonset (1 h). The same day always gives the same windows (an
+  earlier formula drifted about 50 min every hour). Checked against the
+  suncalc library: within about 5 min
 - Stoplight rows show red / yellow / green per factor. There are 8 rows:
   barometric pressure, pressure trend, moon phase, solunar, time of day, cloud
   cover, wind, season
@@ -88,17 +93,67 @@ After ANY change, confirm none of these broke:
   (CSS: `.science-overlay` and related classes; these were lost once before,
   so don't delete them)
 
-**Tackle tab**
-- Targeting Coach hero card: target depth, structure type, bathymetric
-  feature, bottom composition, colour rationale, all driven by live conditions
-- Lure Selector covers all 18 SCPO species
-- Retrieve advice is species-specific and adjusted by Bite tab activity level
-  (aggressive / standard / finesse / deadstick)
-- Ice lures never appear in open-water results and the reverse; species and
-  lure matching is exact, never partial string matching
-- Colour advice follows depth-based light loss (red fades by ~15 ft, orange by
-  ~25 ft, etc.)
-- Rod recommendation shows inside the lure selector results
+**Tackle tab** (the species Targeting Coach, Dec 2026; Kirk: "get my hook
+in the water with the highest probability of success as fast as I can")
+- Order: hero (`today-tackle`, "Species · Season") → inputs card →
+  **Game plan** card → collapsed "more" sections. Keep the game plan short
+  and digestible; detail goes in the collapsed sections, never on top
+- Inputs: species (all 18 SCPO species, no emoji), Ice / Open water
+  (preset from the month, Nov–Mar = ice, two-button override), water
+  clarity, Water surface (open water only: Auto from the Bite tab's
+  wind / Calm / Chop; the angler's pick wins), then a collapsed "More
+  options" with Season ("Auto (…)" plus
+  that water type's three seasons) and, on open water only, water
+  temperature (°C or °F; surface, at depth, depth in ft). Nothing is saved
+  between visits (Kirk's choice)
+- The Bite tab's conditions (pressure trend, light, sky, wind, activity
+  from `currentBiteScore`) are **not shown as their own strip**: they shape
+  the plan. One line at the top of the game plan says which Bite tab
+  conditions it used. Wind / waves only count on open water
+- The game plan is a teal panel of white tiles (`.coach-plan`,
+  `.coach-tile`), like the old coach's cards. Top to bottom: "Using
+  today's Bite tab conditions" line → status tile (e.g. catch-and-release
+  only, with "Refer to the Anglers' Guide if unsure") → **Bite windows**
+  (the Bite tab's dawn, dusk and solunar windows: "● Now" ones and the
+  next two with time until; a dawn or dusk window adds the rulebook's
+  low-light depth when it has one; keep its offsets in step with
+  `renderBiteWindows()`) → **Target depth**
+  (big; uses the species' `depthByLight` figure for today's light
+  first (batch 5A: walleye, pike, perch), then the rulebook's
+  time-of-day figure when there is one, matched
+  by `coachLightMatch()` so a "sunset" rule is never used at dawn or night, e.g.
+  walleye early ice at dusk 10–16 ft, midwinter midday 25–35+ ft; else the
+  shallow or deep half of the season range from today's conditions; a
+  reading at depth makes it "At X °C at Y ft: fish …", with the fixed
+  3 °C layering rule and the surface rule underneath; summer with no
+  reading adds the 10–40 ft thermocline note; over 30 ft shows the
+  catch-and-release warning, over 40 ft the deep-lakes note) → Where →
+  **Top 3 lures** when the species has `lures` for the season (batch 5A:
+  numbered, method chip, 🔍, Cadence such as "lift 6–12 in, pause 2–3 s",
+  On sonar (ice), Where, Why; aggressive bite shows the `fast` cadence,
+  finesse / deadstick the `slow` one, with a note saying which), else
+  How to fish (cast / troll with lures on rig, mph + km/h and running
+  depth / jig with the jig weight for the target depth, 🔍 photo links,
+  and a Pace line from the bite activity) → **Rod and line** (ice setup on
+  ice; open water: the cast / jig rod, plus the trolling rod whenever
+  trolling is suggested) → Colour (top 3 from `getColourAdvice()`,
+  depth-based light loss; plus the species' `colourScheme` line for the
+  chosen clarity and low light, never by season (Kirk, Dec 2026)) → Today (up to 3 condition tips, species rules
+  first)
+- No confidence levels on screen (Kirk, Dec 2026): `coachText()` strips
+  "(High)", "(angler consensus, Low)", "(inferred)" and the like. Advice
+  from Kirk's owner notes carries the **AI Assist** tag (Kirk's wording)
+- **Ice safety pop-up** (ice only; Kirk, Dec 2026): a yellow ⚠ ICE button
+  at the right of the "Game plan" header opens `#coachIceModal`, a bottom
+  sheet with the Lifesaving Society thickness chart (in and cm, red to
+  green, 4 in marked "TO FISH"), "No ice is ever 100% safe", the Boundary
+  Dam warm-discharge warning and the Lifesaving Society / SaskLakes links.
+  Closes with ✕ or a tap outside. It replaced the collapsed Ice safety
+  section. Only sourced figures (owner notes section 6) go in it
+- Collapsed sections: species, regulations and biology (with the Anglers'
+  Guide reminder) → sources
+- A skipped season shows its reason instead of a plan. With no signal a
+  line says it's the season's base plan
 
 **Trophies tab**
 - Catch log with photo upload; Personal Best is decided by **length in
@@ -296,6 +351,12 @@ Everything shares one file, one CSS scope and one global JS scope.
 - Once a shared database exists, all data written by the app must be
   protected so a user can only change their own catches, and nobody can
   delete or edit other people's entries.
+- **Targeting Coach advice comes only from `coachRules`** (data in
+  `index.html`, built from `docs/tackle-rulebook-batch1.md` to `batch4.md` and
+  `batch5a.md`).
+  Where `docs/tackle-rulebook-owner-notes.md` differs from a report, the
+  owner notes win. Don't add fishing advice that isn't in the rulebook;
+  new advice goes into the docs first, then into `coachRules`.
 - Supabase anonymous sign-ins get the `authenticated` role. A security rule
   must **never** grant access just for being `authenticated`: always require
   the session to be linked to an active angler (`my_member_id()` /
@@ -411,7 +472,7 @@ block 2115–4867._
   `DOMContentLoaded` handler (~2124–2135) hides every panel except Bite.
 - Tab panel container IDs (all six), all `.panel`:
   - Bite: `panel-dashboard` (~1280–1345)
-  - Tackle: `panel-tackle` (~1348–1490)
+  - Tackle: `panel-tackle` (~1333–1405)
   - Refs: `panel-reference` (~1493–1594)
   - Library: `panel-regs` (~1597–1747)
   - Maps: `panel-maps` (~1750–1809)
@@ -428,7 +489,9 @@ block 2115–4867._
 - Bite rating calculation function: `updateBiteRating(data)` (~2441–2614);
   `updateBiteRatingOffline(sun, moon)` (~2645–2721). Sets globals
   `currentBiteScore` / `currentBiteLabel` (~2120). Helpers:
-  `getSolunarPeriods()` (~2389), `isWithinWindow()`, `minutesUntil()`,
+  `getSolunarPeriods()` (~2424, low-precision moon position; scans the
+  day ±12 h for transit, underfoot, rise and set), `isWithinWindow()`
+  (handles windows past midnight), `minutesUntil()`,
   `renderBiteWindows()` (~2616), `updateMoonDisplay()` (~2723),
   `getMoonPhase()` (~3941), `getSunTimes()` (~3965), `formatTime()` (~4008).
 - Stoplight rendering function: `setStoplight(id, color, val, reason)`
@@ -441,26 +504,53 @@ block 2115–4867._
   in `scienceData` (~2244–2344, same 8 keys). Markup `#scienceModal`
   (~2091–2101). CSS `.science-overlay`, `.science-sheet` … `.science-close`
   (~1171–1260).
-- Lure database object(s): `lureDatabase` (~3124–3221, species → `open`/`ice`
-  → structure → `clear`/`murky`); `lureDatabaseExtended` (~4669–4863) merged
-  into it with `Object.assign` (~4865); `lureDetails` (~3235–3361, colours +
-  tip per lure); `lureRefData` (~3589–3608, Lure Reference list).
-- Lure Selector / Targeting Coach functions: Targeting Coach:
-  `updateTodayTackle(data)` (~2733) → `updateTargetCoach(data)`
-  (~2737–2958), fills `tcDepth`, `tcStructure`, `tcBathy`, `tcBottom`,
-  `tcColour` (+ `…Reason`). Lure Selector: `getLureRec()` (~3383–3587, run
-  by the "Get Recommendations" button, output in `#lureRecOutput`),
-  `getColourAdvice()` (~2960), `getJigWeight()` (~3017), `getRetrieve()`
-  (~3031, takes `biteModifier`), `getLureSpecificAdvice()` (~3363),
-  `setupSpeciesChips()` (~3223), `toggleLureSelector()` (~4512). Lure
-  Reference: `renderLureRefList()` (~3610), `openLureModal()` /
-  `closeLureModal()` (~3627 / ~3638, `#lureModal`), `toggleLureRef()`
-  (~4531).
-- Rod & Setup Guide data: `rodPowerData` (~4541), `rodActionData` (~4551),
-  `skSpeciesRodData` (~4558, 18 species), `fishingEnvData` (~4579),
-  `envIconMap` (~4590); `renderRodGuide()` (~4593), `toggleRodGuide()`
-  (~4521); `getRodRecommendation(species, waterType, depth, fishingLocation)`
-  (~4651) is called from `getLureRec()`.
+- Species Targeting Coach (Tackle, Dec 2026; lines as of the rebuild,
+  5,310-line file): markup in `panel-tackle` (~1333–1405): hero
+  `#todayTackle` (`#coachHeroSub`), inputs `#coachSpecies`,
+  `#coachWaterToggle`, `#coachSeason`, `#coachClarity`, `#coachWaveBox`
+  (`#coachWaveToggle`), `#coachTempBox`
+  (`#coachUnitToggle`, `#coachSurf`, `#coachDeepT`, `#coachDeepFt`),
+  `#coachIceNote` (season and temperature inside the collapsed
+  `#coachMore-options`); output `#coachOutput`; ice safety pop-up
+  `#coachIceModal` (next to `#scienceModal`; `openCoachIce()` /
+  `closeCoachIce(e)`, button `.coach-icebtn`, CSS `.coach-icepop*`). JS
+  (~2750–3150): state `coachCond`, `coachWater`, `coachUnit`,
+  `coachOpen` (which collapsed sections are open), `coachWave` (Auto /
+  calm / chop), `coachLastData`; `updateTodayTackle(data)` (called
+  by `loadWeather()`, with `null` from its offline fallback, and by
+  `switchTab('tackle')`) → `readBiteConditions(data)` (pressure trend,
+  light, sky, wind, activity) → `renderCoach()` (builds every card; also
+  run from `DOMContentLoaded` and on every input change). Helpers:
+  `COACH_SEASON_NAMES`, `COACH_LABELS`, `coachShared` (the rulebook's
+  "gen" condition rules), `coachData(species)` (Sauger → Walleye seasons
+  via `baseOn`), `coachAutoWater()`, `coachAutoSeason()`,
+  `setCoachWater()`, `setCoachUnit()`, `setCoachWave()`, `toggleCoachMore(key)` /
+  `coachMore(key, title, html)` (collapsed sections), `coachAdjFor()`
+  (species rule for a condition, else shared), `coachHasInfo()`,
+  `coachText()` / `coachEsc()` (all data text goes through `escHtml`),
+  `coachConfTag(src)` (AI Assist tag only), `coachLightMatch(clause, light)`, `coachRodPower()` (UL / ML /
+  M-MH … in words), `coachMph()`, `coachRow()`. CSS
+  `.coach-*` at the end of the `<style>` block (game plan:
+  `.coach-plan`, `.coach-from`, `.coach-tile`, `.coach-win`, `.coach-depth`,
+  `.coach-how`, `.coach-lure*`, `.coach-colour`, `.coach-tip`).
+- Coach rulebook data (~3145–3343): `coachRules` (one line per species:
+  `status`, `regs`, `target`, `spawn`, `where`, `forage`, `iceNote`,
+  optional `intro` / `winterNote` / `handling` / `baseOn` + `baseNote`,
+  `rod {power, action, length, line, setup, ice, trolling}`, `rules`
+  (temperature rules `{s: seasons, r: surface | depth | pair, min, max,
+  t}`), `seasons` (earlyice, midwinter, lateice, spring, summer, fall:
+  `stage`, `water`, `depth`, `structure`, `bathy`, `bottom`, `behaviour`,
+  `casting`, `trolling` (text or `{speed, lures, depth, rig}`), `jig`,
+  `colour`, or `skipped`), `adj` (condition key → [text, sources]);
+  batch 5A adds `lures` (season → up to 3 `{lure, method: ice | jig |
+  cast | troll, where, cadence, slow, fast, sonar, why}`),
+  `depthByLight` (season or `all` → `{dawn, day, midday, dusk, night}`)
+  and `colourScheme` (`{stained, clear, murky, low, note}`);
+  every part has `conf` and `src`) and `coachSources` (id → [title,
+  url]). Source `OWNER` = Kirk's owner notes; batch 5A source ids start
+  with `5A-` (batch 3 already uses S-numbers).
+- `getColourAdvice(clarity, light, waterTemp, species, depth)` (~3348):
+  the depth light-loss colour rule, used by the coach's Colour card.
 - Catch log save / render functions: `initCatchLog()` (~4017, fills
   `#logSpecies` from `skRecords`), `toggleLogForm()` (~4031),
   `collapseLogForm()` / `expandLogForm()` (~3890 / ~3900), `setLogCta(open)`
@@ -511,8 +601,8 @@ block 2115–4867._
   shared class or shared toggle function**. Each section copies the same
   inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
   with a `Click to view` / `Click to hide` label span, and a body div with
-  `style="display:none"`. Toggles: `toggleLureSelector`, `toggleRodGuide`,
-  `toggleLureRef`, `toggleMA`, `toggleRecords`, `toggleLogForm`. Section
+  `style="display:none"`. Toggles: `toggleCoachMore`, `toggleMA`,
+  `toggleRecords`, `toggleLogForm`. Section
   titles above the cards use `.catches-section-header` (CSS ~1077).
 - `tab-hero` CSS: `.tab-hero`, `.tab-hero-label`, `.tab-hero-title`,
   `.tab-hero-sub` (~831–870), plus legacy `.lib-hero*` aliases (~871–874).
@@ -584,9 +674,9 @@ block 2115–4867._
   `#newContestName`, `#newContestStart`, `#newContestEnd`,
   `#newContestSpecies`, `#contestAdminList`) after `#anglerAdminSection`;
   `#contestCard` (`#contestBody`, `#contestPanel`) after `pbWrapper`;
-  modal `#contestCatchModal` next to `#lureModal`. CSS `.contest-*` after
+  modal `#contestCatchModal` after `#anglerModal`. CSS `.contest-*` after
   the `.angler-*` block. Contest species chips use `.contest-chip`, never
-  `.chip` (Tackle's `setupSpeciesChips()` grabs every `.chip`). No schema
+  `.chip` (a removed Tackle function once grabbed every `.chip`). No schema
   change: phase 1 already had `contests`, `contest_leaderboard` and
   `admin_set_catch_hidden`.
 - Move older phone catches (phase 4), after `shrinkPhoto()`: state
@@ -630,11 +720,9 @@ don't change.
    anchored to the current hour, as the rule says. But the weather request
    only gets today's hours, so before 3 AM there's no reading from 3 hours
    earlier. The row then shows "→ Steady" in green, which is the best rating.
-3. **Some lure matching is partial.** The ice and open-water lure lists use
-   exact matching. The colour and tip lookup for each lure falls back to
-   "contains" and first-word matching, which the rule forbids. Five lures are
-   also listed twice in that data, for example Jigging Rapala #5, and the
-   second copy wins.
+3. **FIXED: Some lure matching was partial.** The old per-lure colour and
+   tip lookup (`lureDetails`) was removed with the Lure Selector in the
+   Tackle rebuild; the coach has no lure matching.
 4. **FIXED: The record message is different when you save.** The pop-up
    after saving now says "🌎 POTENTIAL PROVINCIAL RECORD! Catch saved!" and
    checks length and weight independently, like the live alert.
@@ -666,25 +754,3 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    "<year> Season" contests (Jan 1 – Dec 31, all 18 species) and ended
    contests keep their #1 per species, so champions can be worked out from
    finished contests without a schema change.
-2. **Tackle tab rebuilt as a species Targeting Coach.** The tab becomes just
-   the coach with a species picker, ice / open water switch, water clarity
-   and an optional water temperature (°C or °F, with optional depth; none
-   on ice, where ~0 °C under the ice / ~4 °C near the bottom is assumed).
-   For the chosen species it shows target temperature and stage, depth,
-   structure, bathymetry, bottom, colour, rod setup and lures for casting,
-   trolling (speed in mph) and jigging / ice, each with sources. The rules
-   come from a sourced, Kirk-reviewed "rulebook" (data in `index.html`),
-   researched with `docs/tackle-rulebook-research-prompt.md`: SK Big 3
-   first, then the other 15 species in batches. Batch 1 (Big 3) is in
-   `docs/tackle-rulebook-batch1.md`, batch 2 (Sauger, Lake Trout, Lake
-   Whitefish, Burbot, Splake) in `docs/tackle-rulebook-batch2.md`, batch 3
-   (Rainbow, Brown, Brook, Tiger, Cutthroat Trout, Arctic Grayling) in
-   `docs/tackle-rulebook-batch3.md`, batch 4 (Lake Sturgeon, Channel
-   Catfish, Largemouth Bass, Common Carp) in
-   `docs/tackle-rulebook-batch4.md`; Kirk's
-   answers and the review notes are in `docs/tackle-rulebook-owner-notes.md`.
-   Any regulation the coach quotes adds a reminder to check the current
-   Anglers' Guide (Kirk's rule). Replaces today's generic
-   coach rules, Lure Selector and Rod & Setup Guide (keeps the light-loss
-   colour rule, condition inputs, lure list and rod data as inputs). Lure
-   Reference: keep or drop not decided. Raised by Kirk on 2026-12-16.

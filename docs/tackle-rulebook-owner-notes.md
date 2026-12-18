@@ -1,6 +1,6 @@
 # Tackle rulebook: owner notes and review
 
-Kirk's answers to the questions at the end of `tackle-rulebook-batch1.md`, plus Claude's review of that report. When the coach is built, rules taken from here carry the tag **"Owner knowledge"** (Kirk's experience), with the links he gave as supporting sources. Where those links are Facebook posts, YouTube videos or general fishing sites, they count as **Low** confidence.
+Kirk's answers to the questions at the end of `tackle-rulebook-batch1.md`, plus Claude's review of that report. When the coach is built, rules taken from here carry the tag **"AI Assist"** (the label Kirk chose; the rules come from his experience), with the links he gave as supporting sources. Where those links are Facebook posts, YouTube videos or general fishing sites, they count as **Low** confidence.
 
 ---
 
@@ -154,3 +154,38 @@ Report: `tackle-rulebook-batch4.md` (normal chat with web search). Its JSON is c
 4. **Bait:** sources using live minnows or frogs become nightcrawlers, legal dead bait, stink bait or artificials.
 5. **Records:** the report's catfish record (14 lb 2 oz, Qu'Appelle River, 1998) matches the app's SCPO table; the coach doesn't need record figures anyway.
 6. **Regulations:** shown as the report found them, with "refer to the Anglers' Guide if unsure" (section 10).
+
+---
+
+# Batch 5A (Walleye and Sauger, Northern Pike, Yellow Perch: gaps, top 3 lures with cadence, depth by time of day)
+
+Report: `tackle-rulebook-batch5a.md` (prompt: `tackle-rulebook-batch5-prompt.md`). Its sources are numbered S1–S60, which clash with batch 3's S-numbers, so in the app they become `5A-S1` … `5A-S60`.
+
+## 16. Kirk's answers (batch 5A)
+1. **Colour is about light and depth, not season.** Don't use season-specific colours or the report's per-lure colour lists. The coach's Colour card stays driven by clarity, light and depth; the report's clarity and light colour scheme for each species (not season-based) can be shown under it.
+2. **Perch rod lengths:**
+   - Ice: 23–28 in for tight shelters, shallow sight fishing and tiny tungsten micro-jigs (least tip bounce); 28–36 in is the best all-round range (hole-hopping, deeper basins, light spoons and glide baits; more sweep on the hookset and more cushion for big jumbos); 36 in+ outdoors to keep the tip above the snow or handle heavier lures and fish.
+   - Open water: 6–7 ft ultralight or light spinning rod with a fast tip (light jigs, slip bobbers, light leaders and small hooks); 7 ft+ for longer casts on open flats, more line pickup on slack or deep presentations, or more leverage from a boat or the bank.
+3. **Walleye spring depths:**
+   - Right after the spawn / at the opener: 3–10 ft. The warmest water you can find: creek and river mouths, flooded bays, dark-bottom flats, and wind-blown sand or gravel shorelines a degree or two warmer than the main basin.
+   - Recovery and staging, once the water climbs past the low 50s °F (about 10–11 °C): 4–15 ft, on nearby points, submerged humps, early weed lines and the first sharp drop-off off the spawning flats.
+   - Big river systems and reservoirs (such as Tobin Lake): 15–28+ ft along steep edges, ridges and slack water near dams, especially when bright sun pushes light-sensitive fish off the flats.
+4. **Pike depths and bottom:** late ice, 3–12 ft near shallow spawning bays, on dark, soft bottom (mud, silt and decaying vegetation). Fall, 8–20 ft along main-lake drop-offs and the last green weed edges. This settles the report's fall conflict.
+5. **Trolling rods:**
+   - Walleye: 7 ft–8 ft 6 in (shorter is easier for one angler running boards; longer separates lines); medium to medium-heavy, moderate or moderate-fast. Line-counter reels with about 10–14 lb mono for crankbaits, snap weights and boards, or braid (FireLine) on dedicated diver setups.
+   - Northern pike: 7–8 ft+; medium-heavy to heavy, moderate-fast to fast for solid hooksets on big baits; heavy-duty guides and reel seats; 30 lb+ braid is common for larger baits and leaders, with deep divers or in-line divers where needed.
+   - Lake trout: 7 ft 6 in–9 ft, often downrigger- or dipsey-specific; medium to medium-heavy, moderate to moderate-fast to cushion runs without tearing hooks; light-to-moderate mono (about 10 lb) on downrigger stacks, or heavier setups for big spoons and hardware in deep basins.
+   - Every other species: show the average, 7–9 ft, medium to medium-heavy.
+6. **Open-water perch:**
+   - Depth: spring (post-spawn) 4–10 ft in warming bays, flooded timber and new pencil reeds; summer 10–18 ft along weedlines and mid-lake humps (on big windswept prairie lakes such as Last Mountain and Diefenbaker, active schools roam open mud basins chasing insect hatches); fall 15–25+ ft, following baitfish toward main-lake basins, steep shoreline breaks and the bases of sunken islands as weeds die.
+   - Structure: the outside deep edge or open pockets of healthy cabbage, coontail or milfoil; bottom transitions where hard bottom (gravel, sand, scattered rock) meets soft basin mud (mud holds bloodworms and larvae; the hard edge is the ambush spot); broad, gently sloping points, sunken flats and soft-bottomed saddles between humps (unlike walleye on sharp drop-offs).
+
+## 17. Claude's review of batch 5A (to fix when building)
+1. **Kirk's answers above win** wherever they differ from the report (spring walleye depth, pike late-ice and fall depth and bottom, perch rods and open-water depths, trolling rods). They carry the AI Assist tag.
+2. **Cadence is the main new content:** every lure has a standard cadence; most have slow and fast versions, and ice lures have a sonar tip. The coach picks slow for a finesse or deadstick bite and fast for an aggressive one.
+3. **Midwinter walleye 25–35 ft by day, about 20 ft at twilight** (In-Fisherman, Medium) becomes the time-of-day depth. Anything past 30 ft keeps the catch-and-release warning (the report's question 6: the warning stays).
+4. **Fall walleye 15–10 °C pattern** replaces the old "no sourced feeding pattern yet" rule.
+5. **Bait:** the report already turned live-minnow advice into frozen or preserved minnows, salted minnows or fish parts (a perch eye or belly strip from a fish in your limit). Waxworms and spikes for perch: the report couldn't confirm insect larvae in the guide, so the coach says to check the Anglers' Guide.
+6. **Weak sources:** 5A-S49, S50, S52, S58 and S59 are secondary sites; rules resting on them are Low. Colour-research findings (no proven colour effect for walleye or pike) are kept as a note.
+7. **Sauger:** the walleye plan, one depth band deeper, with the daytime bite lasting longer in murky water. Walleye–sauger hybrids (saugeye) are documented in Lake Diefenbaker and Tobin Lake (Graham et al. 2021).
+8. **Lac la Ronge barbless** (report question 7): left as the regulations line has it, with "refer to the Anglers' Guide if unsure" (section 10).
