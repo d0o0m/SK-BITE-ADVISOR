@@ -118,7 +118,9 @@ in the water with the highest probability of success as fast as I can")
   next two with time until; a dawn or dusk window adds the rulebook's
   low-light depth when it has one; keep its offsets in step with
   `renderBiteWindows()`) → **Target depth**
-  (big; uses the rulebook's time-of-day figure when there is one, matched
+  (big; uses the species' `depthByLight` figure for today's light
+  first (batch 5A: walleye, pike, perch), then the rulebook's
+  time-of-day figure when there is one, matched
   by `coachLightMatch()` so a "sunset" rule is never used at dawn or night, e.g.
   walleye early ice at dusk 10–16 ft, midwinter midday 25–35+ ft; else the
   shallow or deep half of the season range from today's conditions; a
@@ -126,12 +128,17 @@ in the water with the highest probability of success as fast as I can")
   3 °C layering rule and the surface rule underneath; summer with no
   reading adds the 10–40 ft thermocline note; over 30 ft shows the
   catch-and-release warning, over 40 ft the deep-lakes note) → Where →
+  **Top 3 lures** when the species has `lures` for the season (batch 5A:
+  numbered, method chip, 🔍, Cadence such as "lift 6–12 in, pause 2–3 s",
+  On sonar (ice), Where, Why; aggressive bite shows the `fast` cadence,
+  finesse / deadstick the `slow` one, with a note saying which), else
   How to fish (cast / troll with lures on rig, mph + km/h and running
   depth / jig with the jig weight for the target depth, 🔍 photo links,
   and a Pace line from the bite activity) → **Rod and line** (ice setup on
   ice; open water: the cast / jig rod, plus the trolling rod whenever
   trolling is suggested) → Colour (top 3 from `getColourAdvice()`,
-  depth-based light loss) → Today (up to 3 condition tips, species rules
+  depth-based light loss; plus the species' `colourScheme` line for the
+  chosen clarity and low light, never by season (Kirk, Dec 2026)) → Today (up to 3 condition tips, species rules
   first)
 - No confidence levels on screen (Kirk, Dec 2026): `coachText()` strips
   "(High)", "(angler consensus, Low)", "(inferred)" and the like. Advice
@@ -339,7 +346,8 @@ Everything shares one file, one CSS scope and one global JS scope.
   protected so a user can only change their own catches, and nobody can
   delete or edit other people's entries.
 - **Targeting Coach advice comes only from `coachRules`** (data in
-  `index.html`, built from `docs/tackle-rulebook-batch1.md` to `batch4.md`).
+  `index.html`, built from `docs/tackle-rulebook-batch1.md` to `batch4.md` and
+  `batch5a.md`).
   Where `docs/tackle-rulebook-owner-notes.md` differs from a report, the
   owner notes win. Don't add fishing advice that isn't in the rulebook;
   new advice goes into the docs first, then into `coachRules`.
@@ -516,7 +524,7 @@ block 2115–4867._
   M-MH … in words), `coachMph()`, `coachRow()`. CSS
   `.coach-*` at the end of the `<style>` block (game plan:
   `.coach-plan`, `.coach-from`, `.coach-tile`, `.coach-win`, `.coach-depth`,
-  `.coach-how`, `.coach-colour`, `.coach-tip`).
+  `.coach-how`, `.coach-lure*`, `.coach-colour`, `.coach-tip`).
 - Coach rulebook data (~3145–3343): `coachRules` (one line per species:
   `status`, `regs`, `target`, `spawn`, `where`, `forage`, `iceNote`,
   optional `intro` / `winterNote` / `handling` / `baseOn` + `baseNote`,
@@ -526,8 +534,13 @@ block 2115–4867._
   `stage`, `water`, `depth`, `structure`, `bathy`, `bottom`, `behaviour`,
   `casting`, `trolling` (text or `{speed, lures, depth, rig}`), `jig`,
   `colour`, or `skipped`), `adj` (condition key → [text, sources]);
+  batch 5A adds `lures` (season → up to 3 `{lure, method: ice | jig |
+  cast | troll, where, cadence, slow, fast, sonar, why}`),
+  `depthByLight` (season or `all` → `{dawn, day, midday, dusk, night}`)
+  and `colourScheme` (`{stained, clear, murky, low, note}`);
   every part has `conf` and `src`) and `coachSources` (id → [title,
-  url]). Source `OWNER` = Kirk's owner notes.
+  url]). Source `OWNER` = Kirk's owner notes; batch 5A source ids start
+  with `5A-` (batch 3 already uses S-numbers).
 - `getColourAdvice(clarity, light, waterTemp, species, depth)` (~3348):
   the depth light-loss colour rule, used by the coach's Colour card.
 - Catch log save / render functions: `initCatchLog()` (~4017, fills
