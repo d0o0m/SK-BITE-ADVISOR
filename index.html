@@ -1212,9 +1212,30 @@
   .coach-conf { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 1px 6px; border-radius: 10px; vertical-align: middle; margin-left: 4px; }
   .coach-conf-owner { background: #e6f0fa; color: var(--water-mid); }
   .coach-photo { font-family: 'Barlow', sans-serif; font-size: 12px; font-weight: 600; color: var(--water-mid); text-decoration: none; padding: 4px 0 4px 10px; }
-  .coach-ice { display: grid; gap: 4px; margin: 4px 0 10px; }
-  .coach-ice div { font-size: 13px; color: var(--text-secondary); background: var(--surface-2); border-radius: 6px; padding: 6px 10px; }
-  .coach-ice b { display: inline-block; min-width: 92px; color: var(--text-primary); }
+  /* Ice safety pop-up (Tackle game plan, ice only) */
+  .coach-icebtn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; background: #f5b400; color: #1d1d1d; border: 0; border-radius: 999px; padding: 6px 10px 6px 8px; min-height: 34px; font: 800 12px/1 'Barlow', sans-serif; letter-spacing: .3px; box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; }
+  .coach-icebtn svg { width: 18px; height: 18px; }
+  .coach-icepop-ov { position: fixed; inset: 0; background: rgba(5,25,35,.6); z-index: 2000; display: none; align-items: flex-end; justify-content: center; }
+  .coach-icepop { background: #fff; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; color: #123; -webkit-overflow-scrolling: touch; }
+  .coach-icepop-top { background: linear-gradient(135deg, var(--water-deep), #1b7a8c); color: #fff; padding: 18px 18px 16px; border-radius: 20px 20px 0 0; position: relative; }
+  .coach-icepop-tag { display: inline-block; background: #f5b400; color: #1d1d1d; font-weight: 800; font-size: 11px; letter-spacing: .8px; padding: 4px 10px; border-radius: 999px; }
+  .coach-icepop-title { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; margin: 8px 0 2px; }
+  .coach-icepop-sub { font-size: 13px; opacity: .85; }
+  .coach-icepop-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 20px; cursor: pointer; }
+  .coach-icepop-body { padding: 16px 16px 28px; }
+  .coach-icepop-row { display: grid; grid-template-columns: 70px 1fr; border-radius: 12px; overflow: hidden; border: 1px solid #d8e3e8; margin-bottom: 6px; }
+  .coach-icepop-slab { display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.15; background-image: linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,0) 40%); }
+  .coach-icepop-slab small { font-size: 10px; font-weight: 600; opacity: .9; }
+  .coach-icepop-load { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+  .coach-icepop-ic { font-size: 24px; width: 30px; text-align: center; }
+  .coach-icepop-load span.s { display: block; font-size: 12px; font-weight: 400; color: #557; }
+  .coach-icepop-you { outline: 3px solid #f5b400; outline-offset: -1px; }
+  .coach-icepop-fish { margin-left: auto; background: #f5b400; color: #1d1d1d; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+  .coach-icepop-warn { margin: 14px 0; background: #fdecea; border-left: 5px solid #c62828; border-radius: 10px; padding: 12px; font-size: 14px; color: #7a1414; font-weight: 700; }
+  .coach-icepop-warn span { display: block; font-weight: 400; font-size: 12.5px; color: #7a3030; margin-top: 3px; }
+  .coach-icepop-local { background: #fff6dd; border-left: 5px solid #f5b400; border-radius: 10px; padding: 12px; font-size: 13px; color: #4a3a00; }
+  .coach-icepop-links a { display: block; text-align: center; background: var(--water-deep); color: #fff; text-decoration: none; padding: 13px; border-radius: 10px; font-weight: 700; font-size: 14px; margin-top: 8px; }
+  .coach-icepop-links { margin-top: 14px; }
   .coach-src { font-size: 12px; color: var(--text-secondary); line-height: 1.45; padding: 5px 0; border-top: 1px solid var(--border); word-break: break-word; }
   .coach-src a { color: var(--water-mid); }
   .coach-src-id { display: inline-block; min-width: 64px; font-weight: 700; color: var(--text-muted); }
@@ -2128,6 +2149,31 @@
   </div>
 </div>
 
+<!-- ICE SAFETY POP-UP (Tackle game plan, ice only; Lifesaving Society figures, owner notes section 6) -->
+<div class="coach-icepop-ov" id="coachIceModal" onclick="closeCoachIce(event)">
+  <div class="coach-icepop" role="dialog" aria-label="Ice safety">
+    <div class="coach-icepop-top">
+      <button type="button" class="coach-icepop-x" onclick="closeCoachIce()" aria-label="Close">✕</button>
+      <span class="coach-icepop-tag">CAUTION</span>
+      <div class="coach-icepop-title">Ice safety</div>
+      <div class="coach-icepop-sub">Minimum thickness for new, clear, hard ice (Lifesaving Society)</div>
+    </div>
+    <div class="coach-icepop-body">
+      <div class="coach-icepop-row"><div class="coach-icepop-slab" style="background-color:#c62828;padding:8px 0">≤ 3 in<small>7 cm</small></div><div class="coach-icepop-load"><span class="coach-icepop-ic">🚫</span><div>Stay off</div></div></div>
+      <div class="coach-icepop-row coach-icepop-you"><div class="coach-icepop-slab" style="background-color:#ef6c00;padding:11px 0">4 in<small>10 cm</small></div><div class="coach-icepop-load"><span class="coach-icepop-ic">🚶</span><div>One person<span class="s">walking or ice fishing</span></div><span class="coach-icepop-fish">TO FISH</span></div></div>
+      <div class="coach-icepop-row"><div class="coach-icepop-slab" style="background-color:#c99700;padding:14px 0">5–7 in<small>12–18 cm</small></div><div class="coach-icepop-load"><span class="coach-icepop-ic">🛷</span><div>One snowmobile or ATV</div></div></div>
+      <div class="coach-icepop-row"><div class="coach-icepop-slab" style="background-color:#2e7d32;padding:17px 0">8–12 in<small>20–30 cm</small></div><div class="coach-icepop-load"><span class="coach-icepop-ic">🚗</span><div>One car<span class="s">or a group of people</span></div></div></div>
+      <div class="coach-icepop-row"><div class="coach-icepop-slab" style="background-color:#1b5e20;padding:21px 0">12–15 in<small>30–38 cm</small></div><div class="coach-icepop-load"><span class="coach-icepop-ic">🛻</span><div>One medium truck<span class="s">pickup or van</span></div></div></div>
+      <div class="coach-icepop-warn">No ice is ever 100% safe.<span>These are minimums for new, clear, hard ice. Always test the ice where you are.</span></div>
+      <div class="coach-icepop-local"><b>Boundary Dam:</b> the warm discharge keeps nearby ice slushy and shifting. Treat any ice near it as unsafe.</div>
+      <div class="coach-icepop-links">
+        <a href="https://www.lifesavingsociety.sk.ca/education/watersmart/check-the-ice" target="_blank" rel="noopener">Lifesaving Society: Check the ice ↗</a>
+        <a href="https://sasklakes.ca/lake-ice-dates/" target="_blank" rel="noopener">SaskLakes: lake ice dates ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- CONTEST CATCH DETAILS (tap a leaderboard row) -->
 <div class="modal-overlay" id="anglerModal" onclick="closeAnglerModal(event)">
@@ -2414,6 +2460,11 @@ function closeScienceModal() {
   document.getElementById('scienceModal').classList.remove('open');
 }
 
+function openCoachIce() { document.getElementById('coachIceModal').style.display = 'flex'; }
+function closeCoachIce(e) {
+  if (e && e.target !== document.getElementById('coachIceModal')) return;
+  document.getElementById('coachIceModal').style.display = 'none';
+}
 function closeScienceOnOverlay(e) {
   if (e.target === document.getElementById('scienceModal')) closeScienceModal();
 }
@@ -3299,7 +3350,7 @@ function renderCoach() {
     for (const [k, a] of cands) { if (tips.length >= 3) break; if (tips.some(t => t[1] === a.text)) continue; tips.push([label(k), a.text]); addSrc(a.src); }
     if (tips.length) plan += tile('Today', tips.map(([l, t]) => `<div class="coach-tip"><b>${escHtml(l)}:</b> ${coachEsc(t)}</div>`).join(''));
   }
-  let h = `<div class="coach-plan"><div class="coach-plan-head">Game plan <span class="coach-plan-season">${escHtml(COACH_SEASON_NAMES[season])}</span>${coachConfTag(s.src)}</div>${plan}</div>`;
+  let h = `<div class="coach-plan"><div class="coach-plan-head">Game plan <span class="coach-plan-season">${escHtml(COACH_SEASON_NAMES[season])}</span>${coachConfTag(s.src)}${water === 'ice' ? `<button type="button" class="coach-icebtn" onclick="openCoachIce()" aria-label="Caution: ice safety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2z" fill="#1d1d1d"/><path d="M12 9v5" stroke="#f5b400" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="#f5b400"/></svg>ICE</button>` : ''}</div>${plan}</div>`;
   if (cond && cond.offline) h += '<div class="coach-offline">No weather data right now: this is the season\'s base plan.</div>';
 
   // ---------- MORE (collapsed) ----------
@@ -3319,9 +3370,6 @@ function renderCoach() {
 
   if (water === 'ice') {
     addSrc(['LSS', 'SASKLAKES-ICE']);
-    h += coachMore('ice', 'Ice safety', `<div class="coach-p">Minimum thickness for new, clear, hard ice (Lifesaving Society). No ice is ever 100% safe.</div>
-      <div class="coach-ice"><div><b>3 in or less</b>Stay off</div><div><b>4 in</b>One person walking or ice fishing</div><div><b>5–7 in</b>One snowmobile or ATV</div><div><b>8–12 in</b>One car or a group of people</div><div><b>12–15 in</b>One medium truck</div></div>
-      <div class="coach-p"><a href="https://www.lifesavingsociety.sk.ca/education/watersmart/check-the-ice" target="_blank" rel="noopener">Lifesaving Society: Check the ice</a> · <a href="https://sasklakes.ca/lake-ice-dates/" target="_blank" rel="noopener">SaskLakes lake ice dates</a></div>`);
   }
 
   const list = [...used].filter(id => coachSources[id]).sort();

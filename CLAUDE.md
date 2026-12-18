@@ -143,9 +143,15 @@ in the water with the highest probability of success as fast as I can")
 - No confidence levels on screen (Kirk, Dec 2026): `coachText()` strips
   "(High)", "(angler consensus, Low)", "(inferred)" and the like. Advice
   from Kirk's owner notes carries the **AI Assist** tag (Kirk's wording)
+- **Ice safety pop-up** (ice only; Kirk, Dec 2026): a yellow ⚠ ICE button
+  at the right of the "Game plan" header opens `#coachIceModal`, a bottom
+  sheet with the Lifesaving Society thickness chart (in and cm, red to
+  green, 4 in marked "TO FISH"), "No ice is ever 100% safe", the Boundary
+  Dam warm-discharge warning and the Lifesaving Society / SaskLakes links.
+  Closes with ✕ or a tap outside. It replaced the collapsed Ice safety
+  section. Only sourced figures (owner notes section 6) go in it
 - Collapsed sections: species, regulations and biology (with the Anglers'
-  Guide reminder) → ice safety (ice only, Lifesaving Society figures) →
-  sources
+  Guide reminder) → sources
 - A skipped season shows its reason instead of a plan. With no signal a
   line says it's the season's base plan
 
@@ -504,7 +510,9 @@ block 2115–4867._
   `#coachWaterToggle`, `#coachSeason`, `#coachClarity`, `#coachWaveBox`
   (`#coachWaveToggle`), `#coachTempBox`
   (`#coachUnitToggle`, `#coachSurf`, `#coachDeepT`, `#coachDeepFt`),
-  `#coachIceNote` (season and temperature inside the collapsed
+  `#coachIceNote`, ice safety pop-up `#coachIceModal` (next to
+  `#scienceModal`; `openCoachIce()` / `closeCoachIce(e)`, button
+  `.coach-icebtn`, CSS `.coach-icepop*`) (season and temperature inside the collapsed
   `#coachMore-options`); output `#coachOutput`. JS
   (~2750–3150): state `coachCond`, `coachWater`, `coachUnit`,
   `coachOpen` (which collapsed sections are open), `coachWave` (Auto /
