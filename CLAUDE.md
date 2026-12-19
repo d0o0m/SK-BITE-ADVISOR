@@ -225,12 +225,17 @@ in the water with the highest probability of success as fast as I can")
 - The save pop-up and the SK RECORD / NEAR RECORD badges on catch cards use
   the same checks as the live alert: length and weight independently, and
   "close" means within 1" of the length record or 2 lb of the weight record.
-  11 of the 18 records are weight-only, so weight checks matter
+  10 of the 18 records are weight-only, so weight checks matter
 - Master Angler qualifying species table and tier display
 - CSV export works
-- SCPO records table covers all 18 species, using hardcoded values. There is
-  no live-fetch button or function yet: `renderRecordsTable(liveData, diffs)`
-  can highlight differences, but it is only ever called with `(null, null)`
+- SCPO records table covers all 18 species, using hardcoded values that
+  match scpo.ca (checked Dec 19, 2026). When the length record is a
+  different fish from the weight record (brown trout, channel catfish,
+  yellow perch), the Water and Year cells show both. The app has no
+  live-fetch button or function (scpo.ca doesn't allow other websites to
+  read it): `renderRecordsTable(liveData, diffs)` can highlight
+  differences, but it is only ever called with `(null, null)`. The weekly
+  SCPO records check (below) catches changes instead
 - The catch form starts **collapsed** behind the full-width gold
   **+ Log a Catch** button (`.log-cta-btn`); open, the button reads
   "Close the catch form"
@@ -267,6 +272,16 @@ in the water with the highest probability of success as fast as I can")
   disables it after 60 days without commits, re-enable it on the Actions tab.
   A second, daily pinger runs on Kirk's cron-job.org account (outside the
   repo; setup steps in `supabase/SETUP.md`, Free plan notes)
+- **SCPO records check** (`.github/workflows/scpo-records-check.yml`, script
+  `.github/scripts/check-scpo-records.mjs`): every Monday (and on demand
+  from the Actions tab) it reads https://scpo.ca/tip/angling-records/ and
+  compares each species' weight and length records and their years with
+  `skRecords`. It never changes the app. A difference, or a page it can't
+  read, fails the job, so GitHub emails Kirk; the job summary lists each
+  difference. SCPO's table puts a second record (usually the length one) on
+  a row with a blank species, and the bass length in the weight column; the
+  script handles both. Re-enable it on the Actions tab if GitHub disables
+  it after 60 days without commits
 - Every tab shows ONLY its own content (see section 4)
 
 ---
@@ -581,7 +596,8 @@ block 2115–4867._
   a catch in app shape, with `#contestCatchActions` for Remove) serves both
   contests and the podium.
 - SCPO records data + live fetch function: `skRecords` (~3751–3770, 18
-  species: weight, weightStr, length, lengthStr, water, year);
+  species: weight, weightStr, length, lengthStr, water, year; plus
+  `lengthWater` / `lengthYear` when the length record is a different fish);
   `renderRecordsTable(liveData, diffs)` (~3782,
   into `#recordsTableWrap`, `#recordsDiffBanner`); `toggleRecords()`
   (~3841). **No live-fetch function exists yet**: `renderRecordsTable` is

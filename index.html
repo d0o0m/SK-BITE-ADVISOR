@@ -3798,18 +3798,18 @@ function filterRegs(query) {
 const skRecords = {
   'Walleye':          { weight: 18.3,  weightStr: '18 lb 4.8 oz', length: 36.5, lengthStr: '36.5"',   water: 'Tobin Lake',           year: 2005 },
   'Northern Pike':    { weight: 47.3,  weightStr: '47 lb 5 oz',   length: 55.5, lengthStr: '55.5"',   water: 'Mirond Lake',          year: 2008 },
-  'Yellow Perch':     { weight: 2.46,  weightStr: '2 lb 7.4 oz',  length: 15.4, lengthStr: '15 3/8"', water: 'Pagan Lake',           year: 1991 },
+  'Yellow Perch':     { weight: 2.46,  weightStr: '2 lb 7.4 oz',  length: 15.4, lengthStr: '15 3/8"', water: 'Pagan Lake',           year: 1991, lengthYear: 2019 },
   'Lake Trout':       { weight: null,  weightStr: '—',             length: 51,   lengthStr: '51"',     water: 'Lake Athabasca',       year: 1995 },
   'Lake Whitefish':   { weight: 11.5,  weightStr: '11 lb 8 oz',   length: null, lengthStr: '—',       water: 'Sturgeon Lake',        year: 1973 },
   'Burbot':           { weight: 25.1,  weightStr: '25 lb 2 oz',   length: null, lengthStr: '—',       water: 'Lake Diefenbaker',     year: 2010 },
   'Arctic Grayling':  { weight: 4.31,  weightStr: '4 lb 5 oz',    length: null, lengthStr: '—',       water: 'Fond du Lac River',    year: 1966 },
   'Brook Trout':      { weight: 7.31,  weightStr: '7 lb 5 oz',    length: null, lengthStr: '—',       water: 'Loch Leven',           year: 2004 },
-  'Brown Trout':      { weight: null,  weightStr: '—',             length: 38,   lengthStr: '38"',     water: 'Lake Diefenbaker',     year: 2018 },
+  'Brown Trout':      { weight: 17.75, weightStr: '17 lb 12 oz',  length: 38,   lengthStr: '38"',     water: 'Piprell Lake',         year: 1987, lengthWater: 'Lake Diefenbaker', lengthYear: 2018 },
   'Rainbow Trout':    { weight: 48,    weightStr: '48 lb (🌎 World Record!)', length: null, lengthStr: '—', water: 'Lake Diefenbaker', year: 2009 },
   'Sauger':           { weight: 7.81,  weightStr: '7 lb 13 oz',   length: null, lengthStr: '—',       water: 'S. Saskatchewan River',year: 1990 },
   'Splake':           { weight: 13.25, weightStr: '13 lb 4 oz',   length: null, lengthStr: '—',       water: 'Fern Lake',            year: 1988 },
   'Lake Sturgeon':    { weight: 270,   weightStr: '270 lb',        length: null, lengthStr: '—',       water: 'S. Saskatchewan River',year: 1962 },
-  'Channel Catfish':  { weight: 14.13, weightStr: '14 lb 2 oz',   length: null, lengthStr: '—',       water: "Qu'Appelle River",     year: 1998 },
+  'Channel Catfish':  { weight: 14.13, weightStr: '14 lb 2 oz',   length: 35,   lengthStr: '35"',     water: "Qu'Appelle River",     year: 1998, lengthWater: 'Crooked Lake', lengthYear: 2016 },
   'Cutthroat Trout':  { weight: 6.63,  weightStr: '6 lb 10 oz',   length: null, lengthStr: '—',       water: 'Little Raspberry Lake',year: 1996 },
   'Tiger Trout':      { weight: 5.94,  weightStr: '5 lb 15 oz',   length: null, lengthStr: '—',       water: 'Little Jackfish Lake', year: 1998 },
   'Largemouth Bass':  { weight: null,  weightStr: '—',             length: 24,   lengthStr: '24"',     water: 'Boundary Reservoir',   year: null },
@@ -3839,8 +3839,9 @@ function renderRecordsTable(liveData, diffs) {
 
     const wStr  = (live && live.weightStr) ? live.weightStr : rec.weightStr;
     const lStr  = (live && live.lengthStr) ? live.lengthStr : rec.lengthStr;
-    const water = (live && live.water)     ? live.water     : rec.water;
-    const year  = (live && live.year)      ? live.year      : (rec.year || '—');
+    // Length record from a different fish (lengthWater / lengthYear): show both
+    const water = (live && live.water)     ? live.water     : rec.water + (rec.lengthYear ? ` (weight) · ${rec.lengthWater || 'not listed'} (length)` : '');
+    const year  = (live && live.year)      ? live.year      : (rec.year || '—') + (rec.lengthYear ? ` · ${rec.lengthYear}` : '');
 
     const wChanged = live && live.weightStr && live.weightStr !== rec.weightStr;
     const lChanged = live && live.lengthStr && live.lengthStr !== rec.lengthStr;
