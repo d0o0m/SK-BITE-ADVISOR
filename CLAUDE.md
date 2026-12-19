@@ -157,7 +157,12 @@ in the water with the highest probability of success as fast as I can")
 
 **Trophies tab**
 - Catch log with photo upload; Personal Best is decided by **length in
-  inches only**; a **length is required** to save, weight is optional
+  inches only**; a **length and a photo are required** to save, weight is
+  optional. The photo can come from the camera or the photo library (no
+  tape or bump board needed); the button reads "Tap to add photo
+  (required)". This is an app-only check (Kirk, Dec 2026): older catches
+  with no photo stay and still count, and "Move my catches to the cloud"
+  still moves older phone catches without one
 - Logging a catch needs sign-in. Each catch is saved to the phone's upload
   queue first, then uploaded to Supabase (photo shrunk to ≤1600 px JPEG).
   With no signal it waits ("⏳ Waiting for signal to upload") and uploads
