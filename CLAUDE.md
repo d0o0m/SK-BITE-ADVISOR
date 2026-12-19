@@ -281,8 +281,7 @@ in the water with the highest probability of success as fast as I can")
   difference. SCPO's table puts a second record (usually the length one) on
   a row with a blank species, and the bass length in the weight column; the
   script handles both. Re-enable it on the Actions tab if GitHub disables
-  it after 60 days without commits. Kirk's next step (parked): have it
-  update the records automatically
+  it after 60 days without commits
 - Every tab shows ONLY its own content (see section 4)
 
 ---
