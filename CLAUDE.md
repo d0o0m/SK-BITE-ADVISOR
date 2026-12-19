@@ -43,8 +43,8 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping + contest CSV export. Phases 1–5 have shipped; phase 6
-  is in review.
+  6 keep-awake ping + contest CSV export. All six phases have shipped
+  (phase 6 in PR #14).
 
 ---
 
