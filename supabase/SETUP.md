@@ -75,6 +75,18 @@ organizer name. Then add your family and friends from the Anglers box.
   **Delete** removes a contest and its leaderboard; nobody's catches are
   deleted.
 
+## Adding tallies (Log a Tally), Dec 2026
+"Log a Tally" needs a new table (`tallies`) in your Supabase project. Do this
+**before** merging the app change, or saving a tally will fail:
+
+1. Supabase dashboard → your project → **SQL Editor** → **New query**.
+2. Paste the **entire, current** `supabase/schema.sql` (from the Log a Tally
+   pull request) and click **Run**. Accept the "destructive operations"
+   warning as in step 2 above: it only recreates its own security rules.
+3. You should see "Success. No rows returned". Catches, contests, anglers
+   and PINs are untouched.
+4. Check: **Table Editor** now lists `tallies` (empty).
+
 ## Starting fresh: clearing test catches before you share the app
 This deletes **every catch and photo for everyone** and can't be undone.
 Angler names, PINs and the group are kept, so nobody has to sign in again.
@@ -92,6 +104,10 @@ Angler names, PINs and the group are kept, so nobody has to sign in again.
    ```sql
    delete from public.contests;
    ```
+   To also clear test tallies (Log a Tally day counts):
+   ```sql
+   delete from public.tallies;
+   ```
 3. **Delete the photos:** **Storage** → **catch-photos** → tick the folder
    (one per group) → **Delete**. Use the Storage screen, not SQL: deleting
    photo records with SQL leaves the actual photo files behind.
@@ -101,8 +117,8 @@ Angler names, PINs and the group are kept, so nobody has to sign in again.
 ## How the protection works (plain language)
 - Before signing in, the app can only see the list of names.
 - After signing in with name + PIN, people can see the group's catches,
-  photos, GPS and contests, but can only add, edit or delete their **own**
-  catches and photos. The database itself enforces this, not just the app.
+  photos, GPS, contests and tallies, but can only add, edit or delete their
+  **own** catches, photos and tallies. The database itself enforces this, not just the app.
 - Only the organizer can add/remove people, reset PINs, run contests, and
   hide (never edit or delete) a catch.
 - PINs are stored scrambled (bcrypt hash) and can't be read back by anyone,
