@@ -1,0 +1,29 @@
+# Weekly check of the provincial records in the app against SCPO.
+# Reads https://scpo.ca/tip/angling-records/ and compares it with skRecords in
+# index.html (weight, length and the year of each record). It never changes
+# the app. If anything differs, or the SCPO table can't be read (for example
+# the page layout changed), the job fails and GitHub emails the repo owner;
+# the job's summary lists each difference.
+# Like every scheduled job, GitHub disables it after 60 days without commits:
+# re-enable it on the Actions tab.
+name: SCPO records check
+
+on:
+  schedule:
+    - cron: '41 16 * * 1'   # Mondays, 16:41 UTC (10:41 a.m. Saskatchewan)
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare app records with SCPO
+        run: node .github/scripts/check-scpo-records.mjs
