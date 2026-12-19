@@ -1801,7 +1801,7 @@
         <!-- PHOTO UPLOAD -->
         <div class="photo-upload-zone" id="photoUploadZone" onclick="document.getElementById('photoInput').click()">
           <span style="font-size:32px;">📷</span>
-          <div class="photo-upload-label">Tap to add photo</div>
+          <div class="photo-upload-label">Tap to add photo (required)</div>
           <div class="photo-upload-sub">📐 Landscape orientation looks best</div>
         </div>
         <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
@@ -4954,6 +4954,7 @@ function saveCatch() {
   if (!hasLength) { showToast('⚠️ Please enter a length: podiums and contests rank by length'); return; }
   if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Trophy Room'); return; }
   if (photoProcessing) { showToast('⏳ Still preparing the photo. Tap Save again in a second.'); return; }
+  if (!selectedPhotoBase64) { showToast('📷 Add a photo of your catch to save it'); return; }
 
   const conditions = importConditions ? getCurrentConditionsString() : null;
   const lat = currentLat, lon = currentLon;
@@ -5014,7 +5015,7 @@ function resetLogForm() {
   selectedPhotoBase64 = null;
   const zone = document.getElementById('photoUploadZone');
   zone.innerHTML = `<span style="font-size:32px;">📷</span>
-    <div class="photo-upload-label">Tap to add photo</div>
+    <div class="photo-upload-label">Tap to add photo (required)</div>
     <div class="photo-upload-sub">📐 Landscape orientation looks best</div>`;
   zone.onclick = () => document.getElementById('photoInput').click();
   document.getElementById('photoInput').value = '';
