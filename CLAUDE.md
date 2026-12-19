@@ -43,8 +43,8 @@ Saskatchewan year-round, both open water and ice.
   length (inches) is the ranking metric. Built in phases, one branch and pull
   request each: 1 database (`supabase/`), 2 sign-in & anglers, 3 catches to
   the cloud, 4 migration of `sk_catch_log_v1`, 5 contests & leaderboard,
-  6 keep-awake ping + contest CSV export. Phases 1–5 have shipped; phase 6
-  is in review.
+  6 keep-awake ping + contest CSV export. All six phases have shipped
+  (phase 6 in PR #14).
 
 ---
 
@@ -759,3 +759,16 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    "<year> Season" contests (Jan 1 – Dec 31, all 18 species) and ended
    contests keep their #1 per species, so champions can be worked out from
    finished contests without a schema change.
+2. **"What worked for you" (personal patterns).** A Tackle game plan tile
+   built from the angler's own logged catches, which already save the
+   species, conditions, depth, lure, water type, GPS and date, e.g. "Your
+   walleye: 9 of 14 came at dusk on falling pressure, 12–18 ft, Jigging
+   Rap." Gets better the more you fish. Showing the whole group's catches
+   ("the crew's walleye this winter") is possible too, but is a privacy
+   decision for Kirk first. Raised 2026-12-19.
+3. **Weekend bite forecast (Bite tab).** "Should I go Saturday or Sunday,
+   morning or evening?" Open-Meteo already gives several days of hourly
+   pressure (MSL), wind and cloud; each day would get a bite rating and its
+   best windows (dawn, dusk and solunar from `getSolunarPeriods()`).
+   Fetching the earlier hours too would also fix known bug #2. Raised
+   2026-12-19.
