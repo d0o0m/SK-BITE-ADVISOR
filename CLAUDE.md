@@ -234,6 +234,10 @@ Log = input; the items below still apply, wherever they now sit)
     earned (reuses `#contestCatchModal`). Season Standings rows show that
     year's hook beside the name. The feed adds "🏅 Name earned …" items
     on the day earned. Badge pictures are inline SVG in `badgeSvg()`
+  - **How to earn badges** (Dec 2026): a collapsed teal section at the
+    bottom of Crew Badges (shown even when nobody has a badge yet), one
+    row per badge with its picture and rule (`crewBadgeLegend()`).
+    Keep it in step when a badge or its rule changes
 - Crew data loads after sign-in, after your own catches or tallies
   reload (uploads, deletes) and when you open Crew more than 2 minutes
   after the last load. With no signal it shows the last copy with "📵 No
@@ -869,6 +873,8 @@ block 2115–4867._
   functions `computeBadges()` (member id → badges `{type: hook | champ |
   ma | big3 | skunk, …}`), `badgeTitle()`, `badgeCaption()`, `badgeSvg(bd)`,
   `crewHookMini(mid, year)`, `toggleCrewBadges()`, `renderCrewBadges()`,
+  `crewBadgeLegend()` / `toggleCrewLegend()` (state `crewLegendOpen`; CSS
+  `.badge-legend*`),
   `openBadge(mid, i)`. `loadCrewData()` also reads `contests` and each
   member's `active` flag. Markup in `panel-crew` before Contests:
   `#crewFeedCard` (`#crewFeedPanel`), `#crewStandCard`
