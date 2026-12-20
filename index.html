@@ -1245,6 +1245,18 @@
     background: var(--surface); color: var(--text-secondary); font-size: 15px; font-weight: 600; cursor: pointer; }
   .crew-updated { font-size: 12px; color: var(--text-muted); padding-top: 8px; }
   .crew-stand-detail { padding: 2px 0 8px 44px; }
+  /* ── Crew badges ── */
+  .badge-angler { padding: 10px 0 6px; border-top: 1px solid var(--border); }
+  .badge-angler:first-child { border-top: none; padding-top: 0; }
+  .badge-angler-name { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .badge-shelf { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge-btn { width: 76px; background: none; border: none; padding: 4px 0; cursor: pointer; text-align: center; }
+  .badge-btn svg { width: 56px; height: 56px; display: block; margin: 0 auto; }
+  .badge-cap { display: block; font-size: 11px; line-height: 1.25; color: var(--text-secondary); margin-top: 3px; }
+  .badge-mini { display: inline-block; vertical-align: -4px; margin-left: 6px; }
+  .badge-mini svg { width: 20px; height: 20px; display: block; }
+  .badge-pop-icon svg { width: 96px; height: 96px; display: block; margin: 4px auto 10px; }
+  .badge-key { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 10px; }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -1970,7 +1982,7 @@
     <div class="tab-hero">
       <div class="tab-hero-label">SK Bite Advisor</div>
       <div class="tab-hero-title">The Crew</div>
-      <div class="tab-hero-sub">This week · Season standings · Contests · Personal bests</div>
+      <div class="tab-hero-sub">This week · Season standings · Badges · Contests · Personal bests</div>
     </div>
 
     <!-- THIS WEEK: the crew's tallies and catches from the last 14 days (always open) -->
@@ -1989,6 +2001,19 @@
       </button>
       <div id="crewStandBody" style="display:none;padding:14px 16px;">
         <div id="crewStandPanel"><div class="angler-msg">Sign in to see the standings.</div></div>
+      </div>
+    </div>
+
+    <!-- BADGES: worked out in the app from the crew's tallies, catches and contests -->
+    <div class="catches-section-header">Badges</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="crewBadgeCard">
+      <button onclick="toggleCrewBadges()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Crew Badges: <span id="crewBadgeLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="crewBadgeBody" style="display:none;padding:14px 16px;">
+        <div id="crewBadgePanel"><div class="angler-msg">Sign in to see the crew's badges.</div></div>
       </div>
     </div>
 
@@ -5482,17 +5507,20 @@ async function loadCrewData() {
   if (crewLoading) { queueCrewLoad(); return; }
   crewLoading = true;
   try {
-    const [t, c, m] = await Promise.all([
+    const [t, c, m, k] = await Promise.all([
       sbClient.from('tallies').select('member_id,client_id,fished_on,counts,created_at').eq('group_id', currentAngler.group_id),
       sbClient.from('catches').select('id,member_id,species,length_in,caught_at,hidden').eq('group_id', currentAngler.group_id),
-      sbClient.from('members').select('id,display_name').eq('group_id', currentAngler.group_id)
+      sbClient.from('members').select('id,display_name,active').eq('group_id', currentAngler.group_id),
+      sbClient.from('contests').select('id,name,starts_on,ends_on,species').eq('group_id', currentAngler.group_id)
     ]);
     if (t.error || c.error) throw (t.error || c.error);
     const names = {};
     (anglerList || []).forEach(a => { names[a.id] = a.display_name; });
     ((m && m.data) || []).forEach(a => { names[a.id] = a.display_name; });   // removed anglers keep their name
+    const active = m && m.data ? m.data.filter(a => a.active).map(a => a.id) : (anglerList || []).map(a => a.id);
     crewData = {
-      group_id: currentAngler.group_id, at: new Date().toISOString(), names,
+      group_id: currentAngler.group_id, at: new Date().toISOString(), names, active,
+      contests: (k && !k.error && k.data) || [],
       tallies: t.data || [],
       catches: (c.data || []).filter(x => !x.hidden)
     };
@@ -5523,7 +5551,7 @@ function crewDayLabel(iso) {
   return iso === today ? 'Today' : iso === y ? 'Yesterday' : fmtTallyDate(iso);
 }
 
-function renderCrew() { renderCrewFeed(); renderCrewStandings(); }
+function renderCrew() { crewBadgeCache = null; renderCrewFeed(); renderCrewStandings(); renderCrewBadges(); }
 
 function crewNoData(panelId, what) {
   const panel = document.getElementById(panelId);
@@ -5573,6 +5601,13 @@ function renderCrewFeed() {
        <div class="crew-item-head">${escHtml(crewName(c.member_id))} · ${len != null ? escHtml(fmtLen(len)) + ' ' : ''}${escHtml(c.species)}${gold}</div>
        <div class="crew-item-sub">Trophy catch · tap for details</div></div>` });
   });
+  Object.entries(computeBadges()).forEach(([mid, list]) => list.forEach((bd, i) => {
+    if (!bd.date || bd.date < since || bd.date > reginaDate(Date.now())) return;
+    items.push({ day: bd.date, ts: bd.date + 'T23:59:59', html:
+      `<div class="crew-item crew-tap" onclick="openBadge('${escHtml(mid)}', ${i})">
+       <div class="crew-item-head">🏅 ${escHtml(crewName(mid))} earned ${escHtml(badgeTitle(bd))}</div>
+       <div class="crew-item-sub">Badge · tap for details</div></div>` });
+  }));
   items.sort((a, b) => (b.day > a.day ? 1 : b.day < a.day ? -1 : (b.ts > a.ts ? 1 : b.ts < a.ts ? -1 : 0)));
   if (!items.length) {
     panel.innerHTML = `<div class="angler-msg" style="margin-top:8px;">Nothing logged by the crew in the last ${CREW_FEED_DAYS} days.</div>` + crewUpdatedLine();
@@ -5636,12 +5671,180 @@ function renderCrewStandings() {
       .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('')}</div>` : '';
     return `<div class="contest-row" onclick="toggleCrewMember('${escHtml(s.member_id)}')">
         <div class="contest-rank">${medal(s.rank)}</div>
-        <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}</div>
+        <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}${crewHookMini(s.member_id, crewYear)}</div>
           <div class="contest-sub">${s.days.size} day${s.days.size === 1 ? '' : 's'} fished · tap for species</div></div>
         <div class="contest-len">${s.total}</div>
       </div>${detail}`;
   }).join('');
   panel.innerHTML = h + crewUpdatedLine();
+}
+
+// ── BADGES ── worked out in the app from crewData (nothing stored), so they always
+// match the tallies and catches. Kirk's set (Dec 2026):
+//   Hooks: Bronze 50 / Silver 100 / Gold 150 tally fish in a season (best tier per year)
+//   Contest Champion: #1 of a species in an ended contest (same rule as contest_leaderboard)
+//   Master Angler: first catch of a species at or over masterAnglerSizes
+//   Big 3 Day: Walleye, Northern Pike and Yellow Perch on the same day (tallies + catches)
+const HOOK_TIERS = [[150, 'Gold'], [100, 'Silver'], [50, 'Bronze']];
+const BIG3 = ['Walleye', 'Northern Pike', 'Yellow Perch'];
+let crewBadgeCache = null;
+
+function computeBadges() {
+  if (crewBadgeCache) return crewBadgeCache;
+  const out = {};
+  if (!crewData) return out;
+  const add = (mid, bd) => { (out[mid] = out[mid] || []).push(bd); };
+  const catchDay = c => reginaDate(new Date(c.caught_at).getTime());
+  const today = reginaDate(Date.now());
+  // Contest champions: longest fish per species, ties to the earlier catch, active anglers only
+  const active = new Set(crewData.active || []);
+  (crewData.contests || []).filter(k => contestState(k) === 'ended').forEach(k => {
+    (k.species || []).forEach(sp => {
+      const win = crewData.catches
+        .filter(c => c.species === sp && c.length_in != null && active.has(c.member_id))
+        .filter(c => { const d = catchDay(c); return d >= k.starts_on && d <= k.ends_on; })
+        .sort((a, b) => Number(b.length_in) - Number(a.length_in) || (a.caught_at < b.caught_at ? -1 : 1))[0];
+      if (win) add(win.member_id, { type: 'champ', species: sp, year: k.ends_on.slice(0, 4), contest: k.name, date: k.ends_on, length: Number(win.length_in) });
+    });
+  });
+  // Hooks: per angler per season, the day the running total crossed the best tier reached
+  const seasons = {};
+  crewData.tallies.forEach(t => {
+    const key = t.member_id + '|' + t.fished_on.slice(0, 4);
+    (seasons[key] = seasons[key] || []).push(t);
+  });
+  Object.entries(seasons).forEach(([key, list]) => {
+    const [mid, year] = key.split('|');
+    list.sort((a, b) => (a.fished_on < b.fished_on ? -1 : a.fished_on > b.fished_on ? 1 : ((a.created_at || '') < (b.created_at || '') ? -1 : 1)));
+    const total = list.reduce((n, t) => n + crewFishTotal(t.counts), 0);
+    const tier = HOOK_TIERS.find(([n]) => total >= n);
+    if (!tier) return;
+    let run = 0, date = null;
+    for (const t of list) { run += crewFishTotal(t.counts); if (run >= tier[0]) { date = t.fished_on; break; } }
+    add(mid, { type: 'hook', tier: tier[1], need: tier[0], year, total, date });
+  });
+  // Master Angler: first qualifying catch of each species
+  const ma = {};
+  crewData.catches.filter(c => c.length_in != null && isMasterAngler(c.species, Number(c.length_in)))
+    .sort((a, b) => (a.caught_at < b.caught_at ? -1 : 1))
+    .forEach(c => { const k = c.member_id + '|' + c.species; if (!ma[k]) ma[k] = c; });
+  Object.values(ma).forEach(c => add(c.member_id, { type: 'ma', species: c.species, date: catchDay(c), length: Number(c.length_in) }));
+  // Big 3 Day: the three species on one day, from tallies and catches together
+  const days = {};
+  const mark = (mid, day, sp) => { if (!BIG3.includes(sp)) return; const k = mid + '|' + day; (days[k] = days[k] || new Set()).add(sp); };
+  crewData.tallies.forEach(t => Object.keys(t.counts || {}).forEach(sp => mark(t.member_id, t.fished_on, sp)));
+  crewData.catches.forEach(c => mark(c.member_id, catchDay(c), c.species));
+  const big3 = {};
+  Object.entries(days).forEach(([k, set]) => {
+    if (set.size < 3) return;
+    const [mid, day] = k.split('|');
+    big3[mid] = big3[mid] || { type: 'big3', count: 0, date: '' };
+    big3[mid].count++;
+    if (day > big3[mid].date) big3[mid].date = day;
+  });
+  Object.entries(big3).forEach(([mid, bd]) => add(mid, bd));
+  // Shelf order: champions, hooks (newest first), Master Angler (A–Z), Big 3 Day
+  const order = { champ: 0, hook: 1, ma: 2, big3: 3 };
+  Object.values(out).forEach(list => list.sort((a, b) => order[a.type] - order[b.type]
+    || (a.type === 'ma' ? a.species.localeCompare(b.species) : (b.date || '').localeCompare(a.date || ''))));
+  crewBadgeCache = out;
+  return out;
+}
+
+function badgeTitle(bd) {
+  if (bd.type === 'hook') return `${bd.tier} Hook ${bd.year}`;
+  if (bd.type === 'champ') return `${bd.year} ${bd.species} Champion`;
+  if (bd.type === 'ma') return `Master Angler: ${bd.species}`;
+  return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
+}
+function badgeCaption(bd) {
+  if (bd.type === 'hook') return `${bd.tier} Hook`;
+  if (bd.type === 'champ') return `${bd.species} Champion`;
+  if (bd.type === 'ma') return bd.species;
+  return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
+}
+
+// Badge pictures, drawn here (no image files). viewBox 64 × 64.
+function badgeSvg(bd) {
+  const f = `font-family="'Barlow Condensed',sans-serif" font-weight="800" text-anchor="middle"`;
+  if (bd.type === 'hook') {
+    const c = { Gold: ['#d4a017', '#8a6400'], Silver: ['#aab4bd', '#5f6b75'], Bronze: ['#b87333', '#6e3f14'] }[bd.tier];
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+      <circle cx="35" cy="11.5" r="2.6" fill="none" stroke="#fff" stroke-width="2.6"/>
+      <path d="M35 14v17a7.5 7.5 0 0 1-15 0v-3l4 3" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="32" y="54" ${f} font-size="11" fill="#fff">${escHtml(bd.year)}</text></svg>`;
+  }
+  if (bd.type === 'champ') {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M17 18h-5a7 7 0 0 0 8 10M47 18h5a7 7 0 0 1-8 10" fill="none" stroke="#b8860b" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M16 8h32v14a16 16 0 0 1-32 0z" fill="#d4a017" stroke="#8a6400" stroke-width="2"/>
+      <rect x="28.5" y="37" width="7" height="9" fill="#d4a017" stroke="#8a6400" stroke-width="2"/>
+      <rect x="18" y="46" width="28" height="9" rx="2" fill="#8a6400"/>
+      <text x="32" y="27" ${f} font-size="12" fill="#5a3d00">${escHtml(bd.year)}</text></svg>`;
+  }
+  if (bd.type === 'ma') {
+    // Simplified Saskatchewan flag: green over gold with a western red lily (no coat of arms)
+    const petals = [0, 60, 120, 180, 240, 300].map(a =>
+      `<ellipse cx="46" cy="25" rx="2.6" ry="6.5" fill="#e2401c" transform="rotate(${a} 46 31)"/>`).join('');
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="12" width="56" height="40" rx="3" fill="#fcd116" stroke="#5c4a00" stroke-width="1.5"/>
+      <path d="M4 15a3 3 0 0 1 3-3h50a3 3 0 0 1 3 3v17H4z" fill="#006b3f"/>${petals}
+      <circle cx="46" cy="31" r="2.4" fill="#7a2a0a"/></svg>`;
+  }
+  const fish = x => `<path d="M${x - 7} 16c3-4 9-4 12 0c-3 4-9 4-12 0zM${x + 5} 16l4-3v6z" fill="#fff"/>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0b4f6c" stroke="#06364a" stroke-width="3"/>
+    ${fish(17)}${fish(32)}${fish(47)}<text x="32" y="50" ${f} font-size="28" fill="#fff">3</text></svg>`;
+}
+
+function crewHookMini(mid, year) {
+  const bd = (computeBadges()[mid] || []).find(b => b.type === 'hook' && b.year === year);
+  return bd ? `<span class="badge-mini" title="${escHtml(badgeTitle(bd))}">${badgeSvg(bd)}</span>` : '';
+}
+
+function toggleCrewBadges() {
+  const body = document.getElementById('crewBadgeBody');
+  const label = document.getElementById('crewBadgeLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+  if (!isOpen) renderCrewBadges();
+}
+
+function renderCrewBadges() {
+  if (crewNoData('crewBadgePanel', "the crew's badges")) return;
+  const panel = document.getElementById('crewBadgePanel');
+  const all = computeBadges();
+  const mids = Object.keys(all).sort((a, b) => (a === currentAngler.member_id ? -1 : b === currentAngler.member_id ? 1 : 0)
+    || all[b].length - all[a].length || crewName(a).localeCompare(crewName(b)));
+  const key = `<div class="badge-key">Hooks: Bronze 50 · Silver 100 · Gold 150 fish from tallies in a season.
+    Champion: longest fish of a species in an ended contest. Master Angler: a catch at or over the
+    program size (Refs → Records &amp; Programs). Big 3 Day: walleye, pike and perch on the same day.</div>`;
+  if (!mids.length) {
+    panel.innerHTML = `<div class="angler-msg">No badges yet. Log tallies and catches to earn them.</div>${key}${crewUpdatedLine()}`;
+    return;
+  }
+  panel.innerHTML = mids.map(mid => `<div class="badge-angler">
+      <div class="badge-angler-name">${escHtml(crewName(mid))}${mid === currentAngler.member_id ? ' (you)' : ''}</div>
+      <div class="badge-shelf">${all[mid].map((bd, i) =>
+        `<button class="badge-btn" onclick="openBadge('${escHtml(mid)}', ${i})">${badgeSvg(bd)}<span class="badge-cap">${escHtml(badgeCaption(bd))}</span></button>`).join('')}</div>
+    </div>`).join('') + key + crewUpdatedLine();
+}
+
+// Badge details in the catch details pop-up (its own Close button and tap-outside)
+function openBadge(mid, i) {
+  const bd = (computeBadges()[mid] || [])[i];
+  if (!bd) return;
+  const when = bd.date ? fmtContestDate(bd.date) : '';
+  let text;
+  if (bd.type === 'hook') text = `Reached ${bd.need} fish from tallies in the ${escHtml(bd.year)} season on ${escHtml(when)} (season total so far: ${bd.total}).`;
+  else if (bd.type === 'champ') text = `Longest ${escHtml(bd.species)} in ${escHtml(bd.contest)}: ${escHtml(fmtLen(bd.length))}. The contest ended ${escHtml(when)}.`;
+  else if (bd.type === 'ma') text = `First ${escHtml(bd.species)} at or over the Master Angler size (${masterAnglerSizes[bd.species]}"): ${escHtml(fmtLen(bd.length))} on ${escHtml(when)}.`;
+  else text = `Walleye, Northern Pike and Yellow Perch on the same day${bd.count > 1 ? `, ${bd.count} times` : ''}. Latest: ${escHtml(when)}.`;
+  document.getElementById('contestCatchTitle').textContent = badgeTitle(bd);
+  document.getElementById('contestCatchSub').textContent = crewName(mid);
+  document.getElementById('contestCatchBody').innerHTML = `<div class="badge-pop-icon">${badgeSvg(bd)}</div><div class="contest-detail">${text}</div>`;
+  document.getElementById('contestCatchActions').innerHTML = '';
+  document.getElementById('contestCatchModal').classList.add('open');
 }
 
 // ── MEDALS ──
