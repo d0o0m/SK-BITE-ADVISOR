@@ -204,19 +204,23 @@ Log = input; the items below still apply, wherever they now sit)
 - **Badges** (Crew, collapsed "Crew Badges"; Kirk's set, Dec 2026),
   worked out in the app from the crew data, never stored (`computeBadges()`):
   - **Bronze / Silver / Gold Hook**: 50 / 100 / 150 fish from tallies in a
-    season; one per angler per year showing only the best tier, with the
-    year on a bronze / silver / gold medallion. Dated the day the total
+    season; one per angler per year showing only the best tier: a bronze /
+    silver / gold medal on a ribbon with the fish count (50 / 100 / 150)
+    over a hook and the year on a banner. Dated the day the total
     crossed that tier
   - **Contest Champion**: #1 of each species in an **ended** contest, by the
     same rule as `contest_leaderboard()` (longest, ties to the earlier
     catch, hidden catches and removed anglers don't count). Gold trophy
-    with the contest's end year on the cup, species below. Worked out from
+    in a laurel wreath with the contest's end year on the cup and a
+    CHAMPION plate, species below. Worked out from
     the crew's catches, so it also shows with no signal
   - **Master Angler**: an angler's first catch of a species at or over
     `masterAnglerSizes`; a simplified Saskatchewan flag (green over gold,
-    western red lily, **no provincial coat of arms**) with the species below
+    western red lily, **no provincial coat of arms**) on a pole with a
+    MASTER ANGLER banner, species below
   - **Big 3 Day**: Walleye, Northern Pike and Yellow Perch on one
-    Saskatchewan day, from tallies and catches together; one badge "×N"
+    Saskatchewan day, from tallies and catches together; one badge "×N":
+    a big gold 3 on a teal crest with a BIG 3 DAY banner
   - Shelf per angler (you first), tap a badge for a pop-up with how it was
     earned (reuses `#contestCatchModal`). Season Standings rows show that
     year's hook beside the name. The feed adds "🏅 Name earned …" items

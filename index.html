@@ -1250,12 +1250,12 @@
   .badge-angler:first-child { border-top: none; padding-top: 0; }
   .badge-angler-name { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
   .badge-shelf { display: flex; flex-wrap: wrap; gap: 8px; }
-  .badge-btn { width: 76px; background: none; border: none; padding: 4px 0; cursor: pointer; text-align: center; }
-  .badge-btn svg { width: 56px; height: 56px; display: block; margin: 0 auto; }
+  .badge-btn { width: 84px; background: none; border: none; padding: 4px 0; cursor: pointer; text-align: center; }
+  .badge-btn svg { width: 72px; height: 72px; display: block; margin: 0 auto; }
   .badge-cap { display: block; font-size: 11px; line-height: 1.25; color: var(--text-secondary); margin-top: 3px; }
   .badge-mini { display: inline-block; vertical-align: -4px; margin-left: 6px; }
-  .badge-mini svg { width: 20px; height: 20px; display: block; }
-  .badge-pop-icon svg { width: 96px; height: 96px; display: block; margin: 4px auto 10px; }
+  .badge-mini svg { width: 24px; height: 24px; display: block; }
+  .badge-pop-icon svg { width: 150px; height: 150px; display: block; margin: 4px auto 10px; }
   .badge-key { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 10px; }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
@@ -5764,35 +5764,113 @@ function badgeCaption(bd) {
   return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
 }
 
-// Badge pictures, drawn here (no image files). viewBox 64 × 64.
+// Badge pictures, drawn here (no image files). viewBox 100 × 100. Each picture gets
+// its own gradient ids (badgeSeq), because many badges share one page.
+let badgeSeq = 0;
 function badgeSvg(bd) {
-  const f = `font-family="'Barlow Condensed',sans-serif" font-weight="800" text-anchor="middle"`;
+  const u = 'bg' + (++badgeSeq);
+  const font = `font-family="'Barlow Condensed',sans-serif" font-weight="800" text-anchor="middle"`;
+  // Scroll banner across the bottom (used by every badge)
+  const banner = (y, txt, fill, ink, size, fit) => `
+    <path d="M20 ${y + 2}l-9 4.5 4 4.5-4 4.5 9 3z" fill="${fill}" filter="brightness(0.7)"/>
+    <path d="M80 ${y + 2}l9 4.5-4 4.5 4 4.5-9 3z" fill="${fill}" filter="brightness(0.7)"/>
+    <path d="M16 ${y}Q50 ${y - 6} 84 ${y}v13Q50 ${y + 7} 16 ${y + 13}z" fill="${fill}" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/>
+    <text x="50" y="${y + 9.6}" ${font} font-size="${size}" letter-spacing="0.6" fill="${ink}"${fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : ''}>${txt}</text>`;
+
   if (bd.type === 'hook') {
-    const c = { Gold: ['#d4a017', '#8a6400'], Silver: ['#aab4bd', '#5f6b75'], Bronze: ['#b87333', '#6e3f14'] }[bd.tier];
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
-      <circle cx="35" cy="11.5" r="2.6" fill="none" stroke="#fff" stroke-width="2.6"/>
-      <path d="M35 14v17a7.5 7.5 0 0 1-15 0v-3l4 3" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="32" y="54" ${f} font-size="11" fill="#fff">${escHtml(bd.year)}</text></svg>`;
+    const m = { Gold: ['#fff4b0', '#e8b923', '#9a6b00', '#6e4b00'], Silver: ['#ffffff', '#cdd5dc', '#7f8b96', '#55606a'],
+                Bronze: ['#ffd8b0', '#c27a3c', '#7a4316', '#552b0b'] }[bd.tier];
+    const n = String((HOOK_TIERS.find(t => t[1] === bd.tier) || [''])[0]);
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset="0.45" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient>
+      <radialGradient id="${u}f" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="${m[0]}"/><stop offset="0.55" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></radialGradient>
+      <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b4f6c"/><stop offset="0.5" stop-color="#1786ad"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient>
+      <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs>
+      <path d="M30 2h16l12 40H42z" fill="url(#${u}r)"/><path d="M70 2H54L42 42h16z" fill="url(#${u}r)"/>
+      <path d="M36 2h4l11 38h-4zM60 2h4L53 40h-4z" fill="${m[1]}" opacity="0.9"/>
+      <circle cx="50" cy="58" r="31" fill="url(#${u}m)" stroke="${m[3]}" stroke-width="1.5"/>
+      <circle cx="50" cy="58" r="27.5" fill="none" stroke="${m[0]}" stroke-width="1.6" stroke-dasharray="1.4 2.3" opacity="0.9"/>
+      <circle cx="50" cy="58" r="24" fill="url(#${u}f)" stroke="${m[3]}" stroke-width="1" stroke-opacity="0.6"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
+        <g stroke="${m[3]}" opacity="0.55" transform="translate(1.1 1.3)"><circle cx="55" cy="38.5" r="2.8" stroke-width="2.2"/><path d="M55 41.3V63.5a8 8 0 0 1-16 0V57"/></g>
+        <g stroke="url(#${u}h)" opacity="0.75"><circle cx="55" cy="38.5" r="2.8" stroke-width="2.2"/><path d="M55 41.3V63.5a8 8 0 0 1-16 0V57"/></g></g>
+      <path d="M37.2 58.5L39 50.5l1.8 8z" fill="${m[0]}" stroke="${m[3]}" stroke-width="0.6"/>
+      <path d="M40.6 57.6l4.2 3.4-4.4-0.4z" fill="${m[0]}" stroke="${m[3]}" stroke-width="0.6"/>
+      <ellipse cx="40" cy="44" rx="13" ry="6" fill="#fff" opacity="0.28" transform="rotate(-30 40 44)"/>
+      <text x="51" y="66.2" ${font} font-size="${n.length > 2 ? 21 : 25}" fill="${m[3]}" opacity="0.6"${n.length > 2 ? ' textLength="33" lengthAdjust="spacingAndGlyphs"' : ''}>${n}</text>
+      <text x="50" y="65" ${font} font-size="${n.length > 2 ? 21 : 25}" fill="#ffffff" stroke="${m[3]}" stroke-width="1.3" paint-order="stroke"${n.length > 2 ? ' textLength="33" lengthAdjust="spacingAndGlyphs"' : ''}>${n}</text>
+      ${banner(80, escHtml(bd.year), '#0b4f6c', '#ffffff', 11)}</svg>`;
   }
+
   if (bd.type === 'champ') {
-    return `<svg viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M17 18h-5a7 7 0 0 0 8 10M47 18h5a7 7 0 0 1-8 10" fill="none" stroke="#b8860b" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M16 8h32v14a16 16 0 0 1-32 0z" fill="#d4a017" stroke="#8a6400" stroke-width="2"/>
-      <rect x="28.5" y="37" width="7" height="9" fill="#d4a017" stroke="#8a6400" stroke-width="2"/>
-      <rect x="18" y="46" width="28" height="9" rx="2" fill="#8a6400"/>
-      <text x="32" y="27" ${f} font-size="12" fill="#5a3d00">${escHtml(bd.year)}</text></svg>`;
+    // Laurel: pointed leaves in pairs splaying off each branch, smaller toward the top
+    const leaf = (x, y, r, k) => `<path d="M0 0C${2.6 * k} ${-3 * k} ${2.6 * k} ${-8.5 * k} 0 ${-12 * k}C${-2.6 * k} ${-8.5 * k} ${-2.6 * k} ${-3 * k} 0 0z" fill="url(#${u}l)" stroke="#7a5a00" stroke-width="0.5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})"/>`;
+    const leaves = side => [0, 1, 2, 3, 4, 5].map(i => {
+      const th = (238 - i * 19) * Math.PI / 180;               // left branch, bottom to top
+      const y = 52 - Math.sin(th) * 34;
+      const bx = side < 0 ? 50 + Math.cos(th) * 37 : 50 - Math.cos(th) * 37;
+      const rb = Math.atan2(Math.sin(th), -Math.cos(th)) * 180 / Math.PI;   // along the branch (left side)
+      const k = 1 - i * 0.07;
+      const outer = side < 0 ? rb - 42 : -(rb - 42), inner = side < 0 ? rb + 38 : -(rb + 38);
+      return leaf(bx, y, outer, k) + leaf(bx, y, inner, k * 0.85);
+    }).join('') + leaf(50 + side * 22, 22, side * 20, 0.8);
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5f00"/><stop offset="0.3" stop-color="#ffe680"/><stop offset="0.55" stop-color="#e8b923"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
+      <linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d35e"/><stop offset="1" stop-color="#b08a1e"/></linearGradient>
+      <linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f1d"/><stop offset="1" stop-color="#2e1a0b"/></linearGradient></defs>
+      <path d="M34 83C14 76 9 50 22 24" fill="none" stroke="#9c7a1a" stroke-width="1.8"/><path d="M66 83C86 76 91 50 78 24" fill="none" stroke="#9c7a1a" stroke-width="1.8"/>
+      ${leaves(-1)}${leaves(1)}
+      <path d="M32 24C19 23 18 42 34 45" fill="none" stroke="url(#${u}g)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M68 24C81 23 82 42 66 45" fill="none" stroke="url(#${u}g)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M30 17h40v15c0 15-9 24-20 24s-20-9-20-24z" fill="url(#${u}g)" stroke="#6e4b00" stroke-width="1"/>
+      <ellipse cx="50" cy="17" rx="20" ry="3.4" fill="#fff1a8" stroke="#6e4b00" stroke-width="1"/>
+      <path d="M36 22c0 14 3 23 9 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>
+      <text x="50.8" y="41.8" ${font} font-size="14" fill="#fff6c8" opacity="0.8" textLength="24" lengthAdjust="spacingAndGlyphs">${escHtml(bd.year)}</text>
+      <text x="50" y="41" ${font} font-size="14" fill="#6e4b00" textLength="24" lengthAdjust="spacingAndGlyphs">${escHtml(bd.year)}</text>
+      <path d="M45 56h10l2 9H43z" fill="url(#${u}g)" stroke="#6e4b00" stroke-width="0.8"/>
+      <rect x="37" y="65" width="26" height="5" rx="1.5" fill="url(#${u}g)" stroke="#6e4b00" stroke-width="0.8"/>
+      <rect x="31" y="70" width="38" height="15" rx="2.5" fill="url(#${u}w)"/>
+      <rect x="37" y="73.5" width="26" height="8" rx="1" fill="url(#${u}g)"/>
+      <text x="50" y="79.6" ${font} font-size="5.6" fill="#4a3000" textLength="21" lengthAdjust="spacingAndGlyphs">CHAMPION</text>
+      <path d="M84 10l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM15 8l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#ffe680"/></svg>`;
   }
+
   if (bd.type === 'ma') {
-    // Simplified Saskatchewan flag: green over gold with a western red lily (no coat of arms)
+    // Simplified Saskatchewan flag (green over gold, western red lily), waving on a pole.
+    // The provincial shield of arms is left off on purpose (protected symbol; unreadable this small).
     const petals = [0, 60, 120, 180, 240, 300].map(a =>
-      `<ellipse cx="46" cy="25" rx="2.6" ry="6.5" fill="#e2401c" transform="rotate(${a} 46 31)"/>`).join('');
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="12" width="56" height="40" rx="3" fill="#fcd116" stroke="#5c4a00" stroke-width="1.5"/>
-      <path d="M4 15a3 3 0 0 1 3-3h50a3 3 0 0 1 3 3v17H4z" fill="#006b3f"/>${petals}
-      <circle cx="46" cy="31" r="2.4" fill="#7a2a0a"/></svg>`;
+      `<path d="M0 0C3.4-4 3.6-10 0-15C-3.6-10-3.4-4 0 0z" fill="url(#${u}p)" stroke="#8c1d05" stroke-width="0.5" transform="translate(67 36) rotate(${a})"/>`).join('');
+    const freckles = [30, 90, 150, 210, 270, 330].map(a => {
+      const r = a * Math.PI / 180;
+      return `<circle cx="${(67 + Math.sin(r) * 6).toFixed(1)}" cy="${(36 - Math.cos(r) * 6).toFixed(1)}" r="0.7" fill="#5a1200"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.3" stop-color="#000" stop-opacity="0.16"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.8" stop-color="#000" stop-opacity="0.14"/><stop offset="1" stop-color="#fff" stop-opacity="0.1"/></linearGradient>
+      <radialGradient id="${u}p" cx="0.5" cy="0.2" r="0.9"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#d1300c"/></radialGradient>
+      <linearGradient id="${u}k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b4632"/><stop offset="0.5" stop-color="#b99b78"/><stop offset="1" stop-color="#4a3826"/></linearGradient>
+      <radialGradient id="${u}o" cx="0.35" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff4b0"/><stop offset="1" stop-color="#b8860b"/></radialGradient></defs>
+      <rect x="12" y="10" width="4.5" height="66" rx="2" fill="url(#${u}k)"/><circle cx="14.25" cy="9" r="4.6" fill="url(#${u}o)" stroke="#7a5200" stroke-width="0.8"/>
+      <path d="M16.5 14C36 7 58 21 88 12V36C58 45 36 31 16.5 38z" fill="#00703c"/>
+      <path d="M16.5 38C36 31 58 45 88 36V60C58 69 36 55 16.5 62z" fill="#fcd116"/>
+      <path d="M16.5 14C36 7 58 21 88 12V60C58 69 36 55 16.5 62z" fill="url(#${u}s)" stroke="rgba(0,0,0,0.3)" stroke-width="0.8"/>
+      <path d="M67 37c-6 4-9 10-8 17M67 37c5 5 7 10 6 16" fill="none" stroke="#1d5e20" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M60 48c-4-1-7 1-8 4 4 1 7-1 8-4zM73 47c4-1 7 1 8 4-4 1-7-1-8-4z" fill="#2e7d32"/>
+      ${petals}${freckles}<circle cx="67" cy="36" r="2.4" fill="#ffd27a" stroke="#8c1d05" stroke-width="0.6"/>
+      ${banner(72, 'MASTER ANGLER', '#0b4f6c', '#ffffff', 8, 56)}</svg>`;
   }
-  const fish = x => `<path d="M${x - 7} 16c3-4 9-4 12 0c-3 4-9 4-12 0zM${x + 5} 16l4-3v6z" fill="#fff"/>`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#0b4f6c" stroke="#06364a" stroke-width="3"/>
-    ${fish(17)}${fish(32)}${fish(47)}<text x="32" y="50" ${f} font-size="28" fill="#fff">3</text></svg>`;
+
+  // Big 3 Day: a big gold 3 on a gold-rimmed crest
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9bc4"/><stop offset="1" stop-color="#083c53"/></linearGradient>
+    <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="0.5" stop-color="#e8b923"/><stop offset="1" stop-color="#8a5f00"/></linearGradient>
+    <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="0.45" stop-color="#f4cf3a"/><stop offset="1" stop-color="#a87400"/></linearGradient></defs>
+    <path d="M50 4L89 22.5V58C89 77 72 89 50 96C28 89 11 77 11 58V22.5z" fill="url(#${u}r)"/>
+    <path d="M50 9L84 25.5V58C84 74 69 84.5 50 91C31 84.5 16 74 16 58V25.5z" fill="url(#${u}b)"/>
+    <path d="M50 9L84 25.5V40C66 34 34 34 16 40V25.5z" fill="#fff" opacity="0.12"/>
+    <text x="51.5" y="67.5" ${font} font-size="58" fill="#04232f" opacity="0.55">3</text>
+    <text x="50" y="65.5" ${font} font-size="58" fill="url(#${u}t)" stroke="#6e4b00" stroke-width="1.4" paint-order="stroke">3</text>
+    <path d="M24 30l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2zM76 34l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#ffe680"/>
+    ${banner(70, 'BIG 3 DAY', '#e8b923', '#4a3000', 10, 48)}</svg>`;
 }
 
 function crewHookMini(mid, year) {
