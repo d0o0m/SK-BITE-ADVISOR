@@ -1256,7 +1256,16 @@
   .badge-mini { display: inline-block; vertical-align: -4px; margin-left: 6px; }
   .badge-mini svg { width: 24px; height: 24px; display: block; }
   .badge-pop-icon svg { width: 150px; height: 150px; display: block; margin: 4px auto 10px; }
-  .badge-key { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 10px; }
+  .badge-legend { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .badge-legend-btn { width: 100%; background: var(--water-deep); border: none; padding: 11px 14px; cursor: pointer; text-align: left;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: white; }
+  .badge-legend-btn span { font-weight: 400; opacity: 0.75; }
+  .badge-legend-body { padding: 4px 12px 8px; }
+  .badge-legend-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .badge-legend-row:first-child { border-top: none; }
+  .badge-legend-row svg { width: 48px; height: 48px; flex: none; }
+  .badge-legend-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .badge-legend-rule { font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -5962,10 +5971,7 @@ function renderCrewBadges() {
   const all = computeBadges();
   const mids = Object.keys(all).sort((a, b) => (a === currentAngler.member_id ? -1 : b === currentAngler.member_id ? 1 : 0)
     || all[b].length - all[a].length || crewName(a).localeCompare(crewName(b)));
-  const key = `<div class="badge-key">Hooks: Bronze 50 · Silver 100 · Gold 150 fish from tallies in a season.
-    Champion: longest fish of a species in an ended contest. Master Angler: a catch at or over the
-    program size (Refs → Records &amp; Programs). Big 3 Day: walleye, pike and perch on the same day.
-    Skunk Leader: most skunked days in a season (at least ${SKUNK_MIN}).</div>`;
+  const key = crewBadgeLegend();
   if (!mids.length) {
     panel.innerHTML = `<div class="angler-msg">No badges yet. Log tallies and catches to earn them.</div>${key}${crewUpdatedLine()}`;
     return;
@@ -5975,6 +5981,27 @@ function renderCrewBadges() {
       <div class="badge-shelf">${all[mid].map((bd, i) =>
         `<button class="badge-btn" onclick="openBadge('${escHtml(mid)}', ${i})">${badgeSvg(bd)}<span class="badge-cap">${escHtml(badgeCaption(bd))}</span></button>`).join('')}</div>
     </div>`).join('') + key + crewUpdatedLine();
+}
+
+// "How to earn badges": a collapsed picture legend of every badge (shown even before anyone earns one)
+let crewLegendOpen = false;
+function toggleCrewLegend() { crewLegendOpen = !crewLegendOpen; renderCrewBadges(); }
+function crewBadgeLegend() {
+  const y = reginaDate(Date.now()).slice(0, 4);
+  const rows = [
+    [{ type: 'hook', tier: 'Bronze', year: y }, 'Bronze Hook', '50 fish from tallies in a season (Jan 1 – Dec 31)'],
+    [{ type: 'hook', tier: 'Silver', year: y }, 'Silver Hook', '100 fish from tallies in a season'],
+    [{ type: 'hook', tier: 'Gold', year: y }, 'Gold Hook', '150 fish from tallies in a season. Each season shows your best hook'],
+    [{ type: 'champ', species: 'Walleye', year: y }, 'Contest Champion', 'Longest fish of a species when a contest ends (one per species)'],
+    [{ type: 'ma', species: 'Walleye' }, 'Master Angler', 'A logged catch at or over the program size for its species (Refs → Records &amp; Programs)'],
+    [{ type: 'big3', count: 1 }, 'Big 3 Day', 'Walleye, Northern Pike and Yellow Perch on the same day, from tallies and catches'],
+    [{ type: 'skunk', year: y, count: SKUNK_MIN }, 'Skunk Leader', `Most skunked days in a season (at least ${SKUNK_MIN}). It moves to whoever passes the leader until the year ends`]
+  ];
+  return `<div class="badge-legend">
+    <button class="badge-legend-btn" onclick="toggleCrewLegend()">How to earn badges: <span>${crewLegendOpen ? 'Click to hide' : 'Click to view'}</span></button>
+    ${crewLegendOpen ? `<div class="badge-legend-body">${rows.map(([bd, name, rule]) => `<div class="badge-legend-row">
+      ${badgeSvg(bd)}<div><div class="badge-legend-name">${name}</div><div class="badge-legend-rule">${rule}</div></div></div>`).join('')}</div>` : ''}
+  </div>`;
 }
 
 // Badge details in the catch details pop-up (its own Close button and tap-outside)
