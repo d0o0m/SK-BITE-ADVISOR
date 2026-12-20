@@ -99,7 +99,8 @@ create table if not exists public.contests (
 );
 
 -- Tallies ("Log a Tally"): a quick day count, e.g. Blackstrap, 1 pike, 8 perch.
--- No photo or length; never counts in contests. counts = {"Yellow Perch": 8, ...}
+-- No photo or length; never counts in contests. counts = {"Yellow Perch": 8, ...},
+-- or {} for a skunked day (fished, no fish; Dec 2026).
 create or replace function public.valid_tally_counts(c jsonb) returns boolean
 language plpgsql immutable set search_path = public as $$
 declare e record; n int := 0;
@@ -117,7 +118,7 @@ begin
       return false;
     end if;
   end loop;
-  return n between 1 and 18;
+  return n between 0 and 18;   -- {} = a skunked day (fished, no fish)
 end $$;
 
 create table if not exists public.tallies (

@@ -2190,9 +2190,17 @@
             <button type="button" data-v="Open Water" onclick="setTallyWater('Open Water')">Open water</button>
           </div>
         </div>
-        <div class="log-field"><label>Fish caught</label></div>
+        <div class="log-field">
+          <label>Fish caught</label>
+          <div class="coach-toggle" id="tallySkunkToggle">
+            <button type="button" data-v="0" onclick="setTallySkunk(false)">Caught fish</button>
+            <button type="button" data-v="1" onclick="setTallySkunk(true)">Skunked 🦨</button>
+          </div>
+        </div>
+        <div id="tallyFishBox">
         <div id="tallyRows"></div>
         <button type="button" class="tally-add-btn" id="tallyAddBtn" onclick="addTallyRow()">+ Add another species</button>
+        </div>
         <div class="log-field" style="margin:12px 0 14px;">
           <label>Notes <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
           <textarea id="tallyNotes" maxlength="2000" placeholder="Spot, bait, who you fished with..."></textarea>
@@ -5122,6 +5130,7 @@ const TALLY_CACHE_KEY = 'sk_tally_cache_v1';   // own tallies, for no-signal vie
 let tallyRows = null;          // signed-in angler's tallies from Supabase, or null
 let tallyFormOpen = false;
 let tallyWater = null;         // 'Ice / Hard Water' | 'Open Water'
+let tallySkunk = false;        // true = a day fished with no fish (counts {})
 let tallyEditing = null;       // the tally being edited, or null for a new one
 let tallyUploading = false;
 let tallyYear = null;          // year shown in My Season
@@ -5166,6 +5175,15 @@ function collapseTallyForm() { showTallyForm(false); }
 function setTallyWater(w) {
   tallyWater = w;
   document.querySelectorAll('#tallyWaterToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === w));
+}
+
+// Skunked: a day fished with no fish. Hides the species rows; counts saves as {}
+function setTallySkunk(on) {
+  tallySkunk = !!on;
+  document.querySelectorAll('#tallySkunkToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === (tallySkunk ? '1' : '0')));
+  document.getElementById('tallyFishBox').style.display = tallySkunk ? 'none' : 'block';
+  const rows = document.getElementById('tallyRows');
+  if (!tallySkunk && rows && !rows.children.length) addTallyRow();
 }
 
 function tallySpeciesList() { return Object.keys(skRecords); }   // all 18, same order as the catch form
@@ -5220,6 +5238,7 @@ function resetTallyForm() {
   setTallyWater(coachAutoWater(m) === 'ice' ? 'Ice / Hard Water' : 'Open Water');
   document.getElementById('tallyRows').innerHTML = '';
   addTallyRow();
+  setTallySkunk(false);
   document.getElementById('tallySaveBtn').textContent = 'Save tally';
   document.getElementById('tallyCancelBtn').style.display = 'none';
 }
@@ -5238,6 +5257,7 @@ function fmtTallyDate(iso, withYear) {
     withYear ? { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
 }
 function tallyFishText(counts) {
+  if (!Object.keys(counts || {}).length) return 'Skunked 🦨';
   return Object.entries(counts || {}).sort((a, b) => b[1] - a[1]).map(([sp, n]) => `${n} ${sp}`).join(', ');
 }
 
@@ -5249,7 +5269,7 @@ function saveTally() {
   if (date > today) { showToast("⚠️ That date hasn't happened yet"); return; }
   const counts = {};
   let bad = false;
-  document.querySelectorAll('#tallyRows .tally-row').forEach(r => {
+  if (!tallySkunk) document.querySelectorAll('#tallyRows .tally-row').forEach(r => {
     const sp = r.querySelector('.tally-sp').value;
     const raw = r.querySelector('.tally-n').value.trim();
     if (!sp && !raw) return;                    // empty row: ignore
@@ -5258,7 +5278,7 @@ function saveTally() {
     counts[sp] = n;
   });
   if (bad) { showToast('⚠️ Each row needs a species and how many (1–999)'); return; }
-  if (!Object.keys(counts).length) { showToast('⚠️ Add at least one species and how many you caught'); return; }
+  if (!tallySkunk && !Object.keys(counts).length) { showToast('⚠️ Add at least one species and how many you caught, or pick Skunked'); return; }
   const lake = document.getElementById('tallyLake').value.trim().slice(0, 100);
   const depth = document.getElementById('tallyDepth').value.trim().slice(0, 50);
   const notes = document.getElementById('tallyNotes').value.trim().slice(0, 2000);
@@ -5405,15 +5425,15 @@ function renderTallySeason() {
     byDay[t.fished_on].n += fish;
     if (lk) byDay[t.fished_on].lakes.add(lk);
   });
-  const topLake = Object.values(byLake).sort((a, b) => b.n - a.n)[0];
-  const best = Object.entries(byDay).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))[0];
+  const topLake = Object.values(byLake).filter(l => l.n > 0).sort((a, b) => b.n - a.n)[0];
+  const best = Object.entries(byDay).filter(d => d[1].n > 0).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))[0];   // skunked days never count
   h += `<div class="tally-stats">
     <div class="tally-stat"><b>${Object.keys(byDay).length}</b><span>days fished</span></div>
     <div class="tally-stat"><b>${total}</b><span>fish caught</span></div>
     ${topLake ? `<div class="tally-stat tally-stat-wide"><b>${escHtml(topLake.name)}</b><span>top lake · ${topLake.n} fish</span></div>` : ''}
-    <div class="tally-stat tally-stat-wide"><b>${escHtml(fmtTallyDate(best[0]))} · ${best[1].n} fish</b><span>best day${best[1].lakes.size ? ' · ' + escHtml([...best[1].lakes].join(', ')) : ''}</span></div>
+    ${best ? `<div class="tally-stat tally-stat-wide"><b>${escHtml(fmtTallyDate(best[0]))} · ${best[1].n} fish</b><span>best day${best[1].lakes.size ? ' · ' + escHtml([...best[1].lakes].join(', ')) : ''}</span></div>` : ''}
   </div>`;
-  h += `<div class="pb-sub-header" style="margin-top:4px;">By species</div>`;
+  if (total) h += `<div class="pb-sub-header" style="margin-top:4px;">By species</div>`;   // none when every day was skunked
   h += Object.entries(bySp).sort((a, b) => b[1] - a[1])
     .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('');
   h += `<div class="pb-sub-header" style="margin-top:16px;">Days</div>`;
@@ -5449,6 +5469,7 @@ function editTally(clientId) {
   setTallyWater(t.water_type || 'Open Water');
   document.getElementById('tallyRows').innerHTML = '';
   Object.entries(t.counts || {}).forEach(([sp, n]) => addTallyRow(sp, n));
+  setTallySkunk(!Object.keys(t.counts || {}).length);
   document.getElementById('tallySaveBtn').textContent = 'Save changes';
   document.getElementById('tallyCancelBtn').style.display = 'block';
   document.getElementById('tallyCtaBtn').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5588,8 +5609,8 @@ function renderCrewFeed() {
   crewData.tallies.forEach(t => {
     if (t.fished_on < since) return;
     items.push({ day: t.fished_on, ts: t.created_at || '', html:
-      `<div class="crew-item"><div class="crew-item-head">${escHtml(crewName(t.member_id))} · ${crewFishTotal(t.counts)} fish</div>
-       <div class="crew-item-sub">${escHtml(tallyFishText(t.counts))}</div></div>` });
+      `<div class="crew-item"><div class="crew-item-head">${escHtml(crewName(t.member_id))} · ${crewFishTotal(t.counts) ? crewFishTotal(t.counts) + ' fish' : 'Skunked 🦨'}</div>
+       ${crewFishTotal(t.counts) ? `<div class="crew-item-sub">${escHtml(tallyFishText(t.counts))}</div>` : ''}</div>` });
   });
   crewData.catches.forEach(c => {
     const day = reginaDate(new Date(c.caught_at).getTime());
@@ -5667,10 +5688,10 @@ function renderCrewStandings() {
   h += list.map(s => {
     const me = s.member_id === currentAngler.member_id;
     const open = crewOpenMember === s.member_id;
-    const detail = open ? `<div class="crew-stand-detail">${Object.entries(s.bySp).sort((a, b) => b[1] - a[1])
-      .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('')}</div>` : '';
+    const detail = open ? `<div class="crew-stand-detail">${s.total ? Object.entries(s.bySp).sort((a, b) => b[1] - a[1])
+      .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('') : '<div class="tally-sp-row"><span>Skunked 🦨 days only</span></div>'}</div>` : '';
     return `<div class="contest-row" onclick="toggleCrewMember('${escHtml(s.member_id)}')">
-        <div class="contest-rank">${medal(s.rank)}</div>
+        <div class="contest-rank">${s.total ? medal(s.rank) : '–'}</div>
         <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}${crewHookMini(s.member_id, crewYear)}</div>
           <div class="contest-sub">${s.days.size} day${s.days.size === 1 ? '' : 's'} fished · tap for species</div></div>
         <div class="contest-len">${s.total}</div>

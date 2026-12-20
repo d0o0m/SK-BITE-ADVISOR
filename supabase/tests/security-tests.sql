@@ -141,6 +141,7 @@ select 'pin stored hashed' t, left(pin_hash,4), length(pin_hash) from members wh
 \echo '=== 8. Tallies (Log a Tally) ==='
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c',false) \gset
 select 'stranger reads tallies' t, count(*) from tallies;
+select 'stranger skunk as Kirk' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'xs','2027-01-10','{}')$$, :'kirk', :'grp')) r;
 select 'stranger inserts as Kirk' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'x','2027-01-10','{"Walleye":1}')$$, :'kirk', :'grp')) r;
 reset role;
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false) \gset
@@ -152,7 +153,9 @@ select 'bad: zero' t, t_err(format($$insert into tallies(member_id,group_id,clie
 select 'bad: 1000' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b3','2027-01-10','{"Walleye":1000}')$$, :'kirk', :'grp')) r;
 select 'bad: 2.5' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b4','2027-01-10','{"Walleye":2.5}')$$, :'kirk', :'grp')) r;
 select 'bad: text value' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b5','2027-01-10','{"Walleye":"8"}')$$, :'kirk', :'grp')) r;
-select 'bad: empty' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b6','2027-01-10','{}')$$, :'kirk', :'grp')) r;
+select 'skunked: empty {} ok' t, t_rows(format($$insert into tallies(member_id,group_id,client_id,fished_on,lake,counts) values (%L,%L,'s1','2027-01-12','Pike Lake','{}')$$, :'kirk', :'grp')) r;
+select 'skunked: delete own' t, t_rows($$delete from tallies where client_id='s1' and member_id=my_member_id()$$) r;
+select 'bad: null counts' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b6','2027-01-10',null)$$, :'kirk', :'grp')) r;
 select 'bad: array' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b7','2027-01-10','[1,2]')$$, :'kirk', :'grp')) r;
 select 'bad: lake 101 chars' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,lake,counts) values (%L,%L,'b8','2027-01-10',repeat('x',101),'{"Walleye":1}')$$, :'kirk', :'grp')) r;
 select 'insert with id col' t, t_err(format($$insert into tallies(id,member_id,group_id,client_id,fished_on,counts) values (gen_random_uuid(),%L,%L,'b9','2027-01-10','{"Walleye":1}')$$, :'kirk', :'grp')) r;
