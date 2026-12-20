@@ -59,7 +59,7 @@ rename or reorder tabs unless Kirk asks for it explicitly.
 | 2 | **Tackle** | Species Targeting Coach: pick one of the 18 species, ice / open water, season, clarity and an optional water temperature; sourced advice from the rulebook (`coachRules`) adjusted by today's Bite tab conditions |
 | 3 | **Refs** | Grouped references (Dec 2026): Regulations & Licences; Records & Programs (SCPO provincial records table, hardcoded values; Master Angler program); Lakes & Ice Safety (SaskLakes.ca, Lifesaving Society ice chart, collapsed Saskatchewan Fishing Guides); Social Media & Community; Knot & Rig Resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101); Fishing Science (from the old Library tab: solunar, barometric pressure, lure colour & light, walleye biology, each collapsed) |
 | 4 | **Maps** | Embedded Google My Maps (SK Anglers Map), bathymetry resources (C-Map Genesis, GPS Nautical) |
-| 5 | **Crew** | Reporting (Dec 2026, replaced Library): Personal Bests podium, My Season, Contests. Planned next: live feed, crew season standings, badges |
+| 5 | **Crew** | Reporting (Dec 2026, replaced Library): This Week feed, Season Standings, Contests, Personal Bests podium, My Season. Planned next: badges |
 | 6 | **Log** | Input (was Trophies; hero "Log Book"): sign-in, + Log a Catch (photo, provincial record alerts), + Log a Tally, older-catches box with CSV export, organizer boxes |
 
 **Panel IDs** (the names don't match the tab labels): Bite = `panel-dashboard`,
@@ -185,10 +185,26 @@ Log = input; the items below still apply, wherever they now sit)
   **+ Log a Tally** button → older-catches box (when shown) → Anglers
   (Organizer) → Contests (Organizer); keep the organizer boxes at the
   very bottom
-- **Crew tab order**: "The Crew" hero → Personal Bests podium → My
-  Season → Contests. The podium is shown only on Crew (`switchTab()`
+- **Crew tab order**: "The Crew" hero → This Week → Season Standings →
+  Contests → Personal Bests podium → My Season. The podium is shown only on Crew (`switchTab()`
   expands `pbWrapper` there and collapses it on every other tab). My
   Season's Edit switches to the Log tab and opens the tally form there
+- **This Week** (Crew, always open): the whole group's tallies and
+  visible catches from the last 14 days (Saskatchewan dates), newest
+  first, grouped under Today / Yesterday / date headings, 10 shown then
+  "Show more". Tally: "Name · 12 fish" + the species counts. Catch:
+  "Name · 24" Walleye" with 🥇 when it's that angler's longest of the
+  species; tap opens the catch card (`openContestCatch()`). **No lake
+  names** (Kirk's choice). Hidden catches never show
+- **Season Standings** (Crew, collapsed "Crew Standings"): year dropdown
+  (Jan 1 – Dec 31), every angler with tallies that year ranked by **total
+  tally fish** (totals only), with days fished; equal totals share a rank
+  (🥇🥈🥉 then numbers); "(you)" on your row; tap a row for that angler's
+  fish by species. Counts come from tallies only, like My Season
+- Crew data loads after sign-in, after your own catches or tallies
+  reload (uploads, deletes) and when you open Crew more than 2 minutes
+  after the last load. With no signal it shows the last copy with "📵 No
+  signal: last updated …"; signed out, a sign-in prompt
 - Personal Bests podium: teal "My All-Time Podium" header, **always open**
   (no toggle; Kirk's choice, Dec 2026). Inside: "SK Big 3" (Walleye,
   Northern Pike, Yellow Perch): the all-time 🥇 of each one logged, as the
@@ -677,6 +693,9 @@ block 2115–4867._
   already in the cloud; emptied as they upload) and `sk_tally_cache_v1`
   (`TALLY_CACHE_KEY`: `{ member_id, rows }`, own tallies for no-signal
   viewing, cleared on sign-out). The real record is the `tallies` table.
+  The Crew tab adds `sk_crew_cache_v1` (`CREW_CACHE_KEY`: `{ group_id,
+  at, names, tallies, catches }`, the group's last loaded tallies and
+  visible catches for no-signal viewing, cleared on sign-out).
 - Collapsible section shared CSS classes / toggle function: there is **no
   shared class or shared toggle function**. Each section copies the same
   inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
@@ -795,6 +814,23 @@ block 2115–4867._
   `#tallySeasonCard` (`#tallySeasonToggleLabel`, `#tallySeasonBody`,
   `#tallySeasonPanel`) after `pbWrapper`. CSS `.tally-*` before the
   Personal Bests podium block.
+- Crew feed + standings (Dec 2026), section "CREW" after `deleteTally()`:
+  constants `CREW_CACHE_KEY`, `CREW_FEED_DAYS` (14); state `crewData`,
+  `crewLoadedAt`, `crewOffline`, `crewLoadTimer`, `crewLoading`,
+  `crewLoadFailed`, `crewFeedAll`, `crewYear`, `crewOpenMember`; functions
+  `readCrewCache()` / `clearCrewCache()`, `queueCrewLoad()` (debounced;
+  called by `loadCloudCatches()`, `loadTallies()` and `switchTab('crew')`),
+  `loadCrewData()` (group tallies, catches and member names, filtered by
+  `group_id`; hidden catches dropped), `useCrewCache()`, `crewName(id)`,
+  `crewFishTotal()`, `crewDayLabel()`, `renderCrew()`, `crewNoData()`,
+  `crewUpdatedLine()`, `renderCrewFeed()`, `toggleCrewStandings()`,
+  `pickCrewYear()`, `toggleCrewMember()`, `crewStandingsFor(year)`,
+  `renderCrewStandings()`. Markup in `panel-crew` before Contests:
+  `#crewFeedCard` (`#crewFeedPanel`) and `#crewStandCard`
+  (`#crewStandLabel`, `#crewStandBody`, `#crewStandPanel`). CSS `.crew-*`
+  before the Personal Bests podium block; standings rows reuse
+  `.contest-row`. No schema change: the group could already read tallies,
+  catches and member names.
 
 ---
 
@@ -863,8 +899,10 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    finished contests without a schema change. Log a Tally (Dec 2026)
    adds a second source: yearly tally totals could feed badges such as
    "Century Club" (100 fish in a season) or "Big 3 Day". Crew season
-   totals from the whole group's tallies are parked too (the data is
-   already readable by the group).
+   standings and the This Week feed were built in Dec 2026 (Crew tab).
+   Next approved step: badges (Bronze / Silver / Gold Hook at 50 / 100 /
+   150 tally fish a season, Contest Champion trophy with the year, Master
+   Angler flag with the species, Big 3 Day), computed in the app.
 2. **"What worked for you" (personal patterns).** A Tackle game plan tile
    built from the angler's own logged catches, which already save the
    species, conditions, depth, lure, water type, GPS and date, e.g. "Your

@@ -1233,6 +1233,18 @@
   .tally-day-actions { display: flex; gap: 8px; margin-top: 8px; }
   .tally-day-actions button { flex: 1; min-height: 44px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface); font-size: 15px; font-weight: 600; cursor: pointer; color: var(--text-primary); }
   .tally-day-actions .tally-del { color: var(--accent-orange); }
+  /* ── Crew tab: This Week feed + Season Standings ── */
+  .crew-feed-card { padding: 4px 14px 10px; }
+  .crew-day { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text-muted); padding: 10px 0 2px; }
+  .crew-item { padding: 9px 0; border-top: 1px solid var(--border); }
+  .crew-item.crew-tap { cursor: pointer; }
+  .crew-item-head { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .crew-item-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .crew-more-btn { width: 100%; min-height: 44px; margin-top: 8px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text-secondary); font-size: 15px; font-weight: 600; cursor: pointer; }
+  .crew-updated { font-size: 12px; color: var(--text-muted); padding-top: 8px; }
+  .crew-stand-detail { padding: 2px 0 8px 44px; }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -1958,7 +1970,39 @@
     <div class="tab-hero">
       <div class="tab-hero-label">SK Bite Advisor</div>
       <div class="tab-hero-title">The Crew</div>
-      <div class="tab-hero-sub">Personal bests · Season totals · Contests</div>
+      <div class="tab-hero-sub">This week · Season standings · Contests · Personal bests</div>
+    </div>
+
+    <!-- THIS WEEK: the crew's tallies and catches from the last 14 days (always open) -->
+    <div class="catches-section-header">This Week</div>
+    <div class="card crew-feed-card" id="crewFeedCard">
+      <div id="crewFeedPanel"><div class="angler-msg">Sign in to see what the crew is catching.</div></div>
+    </div>
+
+    <!-- SEASON STANDINGS: anglers ranked by total tally fish (totals only) -->
+    <div class="catches-section-header">Season Standings</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="crewStandCard">
+      <button onclick="toggleCrewStandings()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Crew Standings: <span id="crewStandLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="crewStandBody" style="display:none;padding:14px 16px;">
+        <div id="crewStandPanel"><div class="angler-msg">Sign in to see the standings.</div></div>
+      </div>
+    </div>
+
+    <!-- CONTESTS & LEADERBOARD (phase 5) -->
+    <div class="catches-section-header">Contests</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="contestCard">
+      <button onclick="toggleContests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Contest Leaderboards: <span id="contestToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="contestBody" style="display:none;padding:14px 16px;">
+        <div id="contestPanel"><div class="angler-msg">Sign in to see contests.</div></div>
+      </div>
     </div>
 
     <!-- PERSONAL BESTS -->
@@ -1988,19 +2032,6 @@
       </button>
       <div id="tallySeasonBody" style="display:none;padding:14px 16px;">
         <div id="tallySeasonPanel"><div class="angler-msg">Sign in to see your season.</div></div>
-      </div>
-    </div>
-
-    <!-- CONTESTS & LEADERBOARD (phase 5) -->
-    <div class="catches-section-header">Contests</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="contestCard">
-      <button onclick="toggleContests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Contest Leaderboards: <span id="contestToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-        </div>
-      </button>
-      <div id="contestBody" style="display:none;padding:14px 16px;">
-        <div id="contestPanel"><div class="angler-msg">Sign in to see contests.</div></div>
       </div>
     </div>
 
@@ -4040,6 +4071,8 @@ function switchTab(name, btn) {
   if (name === 'crew') {
     renderCatchCards();
     expandPersonalBests();
+    renderCrew();
+    if (!crewData || Date.now() - crewLoadedAt > 120000) queueCrewLoad();
   } else {
     collapsePersonalBests();
   }
@@ -4438,6 +4471,7 @@ async function loadCloudCatches() {
     }
     cloudCatches = data.map(r => rowToCatch(r, urls[r.photo_path]));
     writePodiumCache();
+    queueCrewLoad();
   } catch (e) {
     const cache = readPodiumCache();
     if (cache && cache.angler && cache.angler.member_id === currentAngler.member_id) cloudCatches = cache.catches || [];
@@ -5040,7 +5074,7 @@ async function deleteContest(id) {
 
 // Called whenever the signed-in angler may have changed (sign in/out, app load).
 async function onAnglerChanged() {
-  if (!currentAngler) { cloudCatches = null; contestList = null; tallyRows = null; renderCatchCards(); renderContests(); renderContestAdmin(); renderTallySeason(); return; }
+  if (!currentAngler) { cloudCatches = null; contestList = null; tallyRows = null; crewData = null; renderCatchCards(); renderContests(); renderContestAdmin(); renderTallySeason(); renderCrew(); return; }
   await flushUploadQueue(false);
   await loadCloudCatches();
   await flushTallyQueue(false);
@@ -5282,6 +5316,7 @@ async function loadTallies() {
       .order('fished_on', { ascending: false });
     if (error) throw error;
     tallyRows = data;
+    queueCrewLoad();
     try { localStorage.setItem(TALLY_CACHE_KEY, JSON.stringify({ member_id: currentAngler.member_id, rows: data })); } catch (e) { /* display copy only */ }
   } catch (e) {
     const cache = readTallyCache();
@@ -5414,6 +5449,199 @@ async function deleteTally(clientId) {
     showToast('Tally deleted');
   } catch (e) { showToast("⚠️ Couldn't delete it. Try again with signal."); return; }
   await loadTallies();
+}
+
+// ===================== CREW: This Week feed + Season Standings =====================
+// The whole group's tallies and catches (row-level security already limits reads to the
+// angler's own group, and hides catches the organizer hid). Standings count tallies only,
+// like My Season; the feed shows totals, never lake names (Kirk, Dec 2026).
+const CREW_CACHE_KEY = 'sk_crew_cache_v1';   // last crew data, for no-signal viewing; cleared on sign-out
+const CREW_FEED_DAYS = 14;
+let crewData = null;        // { group_id, at, names: {id: name}, tallies: [...], catches: [...] }
+let crewLoadedAt = 0;       // when crewData last came from Supabase (ms)
+let crewOffline = false;    // true when showing the cached copy
+let crewLoadTimer = null;
+let crewLoading = false;
+let crewLoadFailed = false; // the last load failed and there was no cached copy
+let crewFeedAll = false;    // "Show more" pressed
+let crewYear = null;        // standings year
+let crewOpenMember = null;  // standings row opened for detail
+
+function readCrewCache() { try { return JSON.parse(localStorage.getItem(CREW_CACHE_KEY) || 'null'); } catch (e) { return null; } }
+function clearCrewCache() { try { localStorage.removeItem(CREW_CACHE_KEY); } catch (e) { /* ignore */ } }
+
+// Several things finish at once after sign-in or an upload: load the crew data once
+function queueCrewLoad() {
+  clearTimeout(crewLoadTimer);
+  crewLoadTimer = setTimeout(loadCrewData, 400);
+}
+
+async function loadCrewData() {
+  if (!currentAngler) { crewData = null; renderCrew(); return; }
+  if (!sbClient) { useCrewCache(); renderCrew(); return; }
+  if (crewLoading) { queueCrewLoad(); return; }
+  crewLoading = true;
+  try {
+    const [t, c, m] = await Promise.all([
+      sbClient.from('tallies').select('member_id,client_id,fished_on,counts,created_at').eq('group_id', currentAngler.group_id),
+      sbClient.from('catches').select('id,member_id,species,length_in,caught_at,hidden').eq('group_id', currentAngler.group_id),
+      sbClient.from('members').select('id,display_name').eq('group_id', currentAngler.group_id)
+    ]);
+    if (t.error || c.error) throw (t.error || c.error);
+    const names = {};
+    (anglerList || []).forEach(a => { names[a.id] = a.display_name; });
+    ((m && m.data) || []).forEach(a => { names[a.id] = a.display_name; });   // removed anglers keep their name
+    crewData = {
+      group_id: currentAngler.group_id, at: new Date().toISOString(), names,
+      tallies: t.data || [],
+      catches: (c.data || []).filter(x => !x.hidden)
+    };
+    crewLoadedAt = Date.now(); crewOffline = false; crewLoadFailed = false;
+    try { localStorage.setItem(CREW_CACHE_KEY, JSON.stringify(crewData)); } catch (e) { /* display copy only */ }
+  } catch (e) {
+    useCrewCache();
+    crewLoadFailed = !crewData;
+  }
+  crewLoading = false;
+  renderCrew();
+}
+
+function useCrewCache() {
+  const cache = readCrewCache();
+  if (cache && currentAngler && cache.group_id === currentAngler.group_id) { crewData = cache; crewOffline = true; }
+}
+
+function crewName(id) {
+  if (crewData && crewData.names[id]) return crewData.names[id];
+  const a = (anglerList || []).find(x => x.id === id);
+  return a ? a.display_name : 'Former angler';
+}
+function crewFishTotal(counts) { return Object.values(counts || {}).reduce((a, b) => a + b, 0); }
+function crewDayLabel(iso) {
+  const today = reginaDate(Date.now());
+  const y = reginaDate(Date.now() - 86400000);
+  return iso === today ? 'Today' : iso === y ? 'Yesterday' : fmtTallyDate(iso);
+}
+
+function renderCrew() { renderCrewFeed(); renderCrewStandings(); }
+
+function crewNoData(panelId, what) {
+  const panel = document.getElementById(panelId);
+  if (!panel) return true;
+  if (!currentAngler) {
+    panel.innerHTML = `<div class="angler-msg">Sign in to see ${what}.</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="openAnglerModal()">Sign in</button>`;
+    return true;
+  }
+  if (!crewData) {
+    panel.innerHTML = crewLoading || (sbClient && !crewLoadFailed)
+      ? '<div class="angler-msg">Loading the crew…</div>'
+      : `<div class="angler-msg">Can't reach the shared catch log right now (no signal?).</div>
+         <button class="btn-secondary" style="width:100%;" onclick="loadCrewData()">Try again</button>`;
+    return true;
+  }
+  return false;
+}
+function crewUpdatedLine() {
+  return crewOffline && crewData ? `<div class="crew-updated">📵 No signal: last updated ${escHtml(new Date(crewData.at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</div>` : '';
+}
+
+function renderCrewFeed() {
+  if (crewNoData('crewFeedPanel', 'what the crew is catching')) return;
+  const panel = document.getElementById('crewFeedPanel');
+  const since = reginaDate(Date.now() - (CREW_FEED_DAYS - 1) * 86400000);
+  // Each angler's longest fish per species, for the 🥇 on catches
+  const best = {};
+  crewData.catches.forEach(c => {
+    const k = c.member_id + '|' + c.species;
+    if (c.length_in != null && (!best[k] || Number(c.length_in) > Number(best[k].length_in))) best[k] = c;
+  });
+  const items = [];
+  crewData.tallies.forEach(t => {
+    if (t.fished_on < since) return;
+    items.push({ day: t.fished_on, ts: t.created_at || '', html:
+      `<div class="crew-item"><div class="crew-item-head">${escHtml(crewName(t.member_id))} · ${crewFishTotal(t.counts)} fish</div>
+       <div class="crew-item-sub">${escHtml(tallyFishText(t.counts))}</div></div>` });
+  });
+  crewData.catches.forEach(c => {
+    const day = reginaDate(new Date(c.caught_at).getTime());
+    if (day < since) return;
+    const len = c.length_in != null ? Number(c.length_in) : null;
+    const gold = best[c.member_id + '|' + c.species] === c ? ' 🥇' : '';
+    items.push({ day, ts: c.caught_at || '', html:
+      `<div class="crew-item crew-tap" onclick="openContestCatch('${escHtml(c.id)}')">
+       <div class="crew-item-head">${escHtml(crewName(c.member_id))} · ${len != null ? escHtml(fmtLen(len)) + ' ' : ''}${escHtml(c.species)}${gold}</div>
+       <div class="crew-item-sub">Trophy catch · tap for details</div></div>` });
+  });
+  items.sort((a, b) => (b.day > a.day ? 1 : b.day < a.day ? -1 : (b.ts > a.ts ? 1 : b.ts < a.ts ? -1 : 0)));
+  if (!items.length) {
+    panel.innerHTML = `<div class="angler-msg" style="margin-top:8px;">Nothing logged by the crew in the last ${CREW_FEED_DAYS} days.</div>` + crewUpdatedLine();
+    return;
+  }
+  const shown = crewFeedAll ? items : items.slice(0, 10);
+  let h = '', lastDay = null;
+  shown.forEach(it => {
+    if (it.day !== lastDay) { h += `<div class="crew-day">${escHtml(crewDayLabel(it.day))}</div>`; lastDay = it.day; }
+    h += it.html;
+  });
+  if (items.length > shown.length) h += `<button class="crew-more-btn" onclick="crewFeedAll = true; renderCrewFeed();">Show more (${items.length - shown.length})</button>`;
+  panel.innerHTML = h + crewUpdatedLine();
+}
+
+function toggleCrewStandings() {
+  const body = document.getElementById('crewStandBody');
+  const label = document.getElementById('crewStandLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+  if (!isOpen) renderCrewStandings();
+}
+function pickCrewYear(y) { crewYear = y; crewOpenMember = null; renderCrewStandings(); }
+function toggleCrewMember(id) { crewOpenMember = crewOpenMember === id ? null : id; renderCrewStandings(); }
+
+// Season standings for one year: tally totals per angler, largest first (ties share a rank)
+function crewStandingsFor(year) {
+  const by = {};
+  crewData.tallies.forEach(t => {
+    if (!t.fished_on.startsWith(year)) return;
+    const s = by[t.member_id] = by[t.member_id] || { member_id: t.member_id, total: 0, days: new Set(), bySp: {} };
+    Object.entries(t.counts || {}).forEach(([sp, n]) => { s.bySp[sp] = (s.bySp[sp] || 0) + n; s.total += n; });
+    s.days.add(t.fished_on);
+  });
+  const list = Object.values(by).sort((a, b) => b.total - a.total || crewName(a.member_id).localeCompare(crewName(b.member_id)));
+  list.forEach((s, i) => { s.rank = i && s.total === list[i - 1].total ? list[i - 1].rank : i + 1; });
+  return list;
+}
+
+function renderCrewStandings() {
+  if (crewNoData('crewStandPanel', 'the standings')) return;
+  const panel = document.getElementById('crewStandPanel');
+  const thisYear = reginaDate(Date.now()).slice(0, 4);
+  const years = [...new Set([thisYear, ...crewData.tallies.map(t => t.fished_on.slice(0, 4))])].sort().reverse();
+  if (!crewYear || !years.includes(crewYear)) crewYear = thisYear;
+  const list = crewStandingsFor(crewYear);
+  let h = `<div class="log-field" style="margin-bottom:4px;"><label>Season</label>
+    <select onchange="pickCrewYear(this.value)">${years.map(y => `<option value="${y}"${y === crewYear ? ' selected' : ''}>${y} (Jan 1 – Dec 31)</option>`).join('')}</select></div>
+    <div class="contest-sub" style="margin:6px 0 4px;">🎣 Ranked by total fish from tallies</div>`;
+  if (!list.length) {
+    panel.innerHTML = h + `<div class="angler-msg" style="margin-top:10px;">No tallies from the crew for ${crewYear} yet.</div>` + crewUpdatedLine();
+    return;
+  }
+  const medal = r => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r);
+  h += list.map(s => {
+    const me = s.member_id === currentAngler.member_id;
+    const open = crewOpenMember === s.member_id;
+    const detail = open ? `<div class="crew-stand-detail">${Object.entries(s.bySp).sort((a, b) => b[1] - a[1])
+      .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('')}</div>` : '';
+    return `<div class="contest-row" onclick="toggleCrewMember('${escHtml(s.member_id)}')">
+        <div class="contest-rank">${medal(s.rank)}</div>
+        <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}</div>
+          <div class="contest-sub">${s.days.size} day${s.days.size === 1 ? '' : 's'} fished · tap for species</div></div>
+        <div class="contest-len">${s.total}</div>
+      </div>${detail}`;
+  }).join('');
+  panel.innerHTML = h + crewUpdatedLine();
 }
 
 // ── MEDALS ──
@@ -5972,7 +6200,7 @@ async function anglerSignOut() {
   try { await sbClient.rpc('angler_sign_out'); } catch (e) { /* signed out locally below either way */ }
   currentAngler = null; anglerPick = null; anglerMessage = '';
   cloudCatches = null; clearPodiumCache();
-  tallyRows = null; clearTallyCache();
+  tallyRows = null; clearTallyCache(); crewData = null; clearCrewCache();
   closeAnglerModal();
   showToast('Signed out');
   await refreshAngler();
