@@ -1245,6 +1245,18 @@
     background: var(--surface); color: var(--text-secondary); font-size: 15px; font-weight: 600; cursor: pointer; }
   .crew-updated { font-size: 12px; color: var(--text-muted); padding-top: 8px; }
   .crew-stand-detail { padding: 2px 0 8px 44px; }
+  /* ── Crew badges ── */
+  .badge-angler { padding: 10px 0 6px; border-top: 1px solid var(--border); }
+  .badge-angler:first-child { border-top: none; padding-top: 0; }
+  .badge-angler-name { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .badge-shelf { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge-btn { width: 66px; background: none; border: none; padding: 4px 0; cursor: pointer; text-align: center; }
+  .badge-btn svg { width: 54px; height: 54px; display: block; margin: 0 auto; }
+  .badge-cap { display: block; font-size: 11px; line-height: 1.25; color: var(--text-secondary); margin-top: 3px; }
+  .badge-mini { display: inline-block; vertical-align: -4px; margin-left: 6px; }
+  .badge-mini svg { width: 24px; height: 24px; display: block; }
+  .badge-pop-icon svg { width: 150px; height: 150px; display: block; margin: 4px auto 10px; }
+  .badge-key { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 10px; }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -1970,7 +1982,7 @@
     <div class="tab-hero">
       <div class="tab-hero-label">SK Bite Advisor</div>
       <div class="tab-hero-title">The Crew</div>
-      <div class="tab-hero-sub">This week · Season standings · Contests · Personal bests</div>
+      <div class="tab-hero-sub">This week · Season standings · Badges · Contests · Personal bests</div>
     </div>
 
     <!-- THIS WEEK: the crew's tallies and catches from the last 14 days (always open) -->
@@ -1989,6 +2001,19 @@
       </button>
       <div id="crewStandBody" style="display:none;padding:14px 16px;">
         <div id="crewStandPanel"><div class="angler-msg">Sign in to see the standings.</div></div>
+      </div>
+    </div>
+
+    <!-- BADGES: worked out in the app from the crew's tallies, catches and contests -->
+    <div class="catches-section-header">Badges</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="crewBadgeCard">
+      <button onclick="toggleCrewBadges()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Crew Badges: <span id="crewBadgeLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="crewBadgeBody" style="display:none;padding:14px 16px;">
+        <div id="crewBadgePanel"><div class="angler-msg">Sign in to see the crew's badges.</div></div>
       </div>
     </div>
 
@@ -5482,17 +5507,20 @@ async function loadCrewData() {
   if (crewLoading) { queueCrewLoad(); return; }
   crewLoading = true;
   try {
-    const [t, c, m] = await Promise.all([
+    const [t, c, m, k] = await Promise.all([
       sbClient.from('tallies').select('member_id,client_id,fished_on,counts,created_at').eq('group_id', currentAngler.group_id),
       sbClient.from('catches').select('id,member_id,species,length_in,caught_at,hidden').eq('group_id', currentAngler.group_id),
-      sbClient.from('members').select('id,display_name').eq('group_id', currentAngler.group_id)
+      sbClient.from('members').select('id,display_name,active').eq('group_id', currentAngler.group_id),
+      sbClient.from('contests').select('id,name,starts_on,ends_on,species').eq('group_id', currentAngler.group_id)
     ]);
     if (t.error || c.error) throw (t.error || c.error);
     const names = {};
     (anglerList || []).forEach(a => { names[a.id] = a.display_name; });
     ((m && m.data) || []).forEach(a => { names[a.id] = a.display_name; });   // removed anglers keep their name
+    const active = m && m.data ? m.data.filter(a => a.active).map(a => a.id) : (anglerList || []).map(a => a.id);
     crewData = {
-      group_id: currentAngler.group_id, at: new Date().toISOString(), names,
+      group_id: currentAngler.group_id, at: new Date().toISOString(), names, active,
+      contests: (k && !k.error && k.data) || [],
       tallies: t.data || [],
       catches: (c.data || []).filter(x => !x.hidden)
     };
@@ -5523,7 +5551,7 @@ function crewDayLabel(iso) {
   return iso === today ? 'Today' : iso === y ? 'Yesterday' : fmtTallyDate(iso);
 }
 
-function renderCrew() { renderCrewFeed(); renderCrewStandings(); }
+function renderCrew() { crewBadgeCache = null; renderCrewFeed(); renderCrewStandings(); renderCrewBadges(); }
 
 function crewNoData(panelId, what) {
   const panel = document.getElementById(panelId);
@@ -5573,6 +5601,13 @@ function renderCrewFeed() {
        <div class="crew-item-head">${escHtml(crewName(c.member_id))} · ${len != null ? escHtml(fmtLen(len)) + ' ' : ''}${escHtml(c.species)}${gold}</div>
        <div class="crew-item-sub">Trophy catch · tap for details</div></div>` });
   });
+  Object.entries(computeBadges()).forEach(([mid, list]) => list.forEach((bd, i) => {
+    if (!bd.date || bd.date < since || bd.date > reginaDate(Date.now())) return;
+    items.push({ day: bd.date, ts: bd.date + 'T23:59:59', html:
+      `<div class="crew-item crew-tap" onclick="openBadge('${escHtml(mid)}', ${i})">
+       <div class="crew-item-head">🏅 ${escHtml(crewName(mid))} earned ${escHtml(badgeTitle(bd))}</div>
+       <div class="crew-item-sub">Badge · tap for details</div></div>` });
+  }));
   items.sort((a, b) => (b.day > a.day ? 1 : b.day < a.day ? -1 : (b.ts > a.ts ? 1 : b.ts < a.ts ? -1 : 0)));
   if (!items.length) {
     panel.innerHTML = `<div class="angler-msg" style="margin-top:8px;">Nothing logged by the crew in the last ${CREW_FEED_DAYS} days.</div>` + crewUpdatedLine();
@@ -5636,12 +5671,261 @@ function renderCrewStandings() {
       .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('')}</div>` : '';
     return `<div class="contest-row" onclick="toggleCrewMember('${escHtml(s.member_id)}')">
         <div class="contest-rank">${medal(s.rank)}</div>
-        <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}</div>
+        <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}${crewHookMini(s.member_id, crewYear)}</div>
           <div class="contest-sub">${s.days.size} day${s.days.size === 1 ? '' : 's'} fished · tap for species</div></div>
         <div class="contest-len">${s.total}</div>
       </div>${detail}`;
   }).join('');
   panel.innerHTML = h + crewUpdatedLine();
+}
+
+// ── BADGES ── worked out in the app from crewData (nothing stored), so they always
+// match the tallies and catches. Kirk's set (Dec 2026):
+//   Hooks: Bronze 50 / Silver 100 / Gold 150 tally fish in a season (best tier per year)
+//   Contest Champion: #1 of a species in an ended contest (same rule as contest_leaderboard)
+//   Master Angler: first catch of a species at or over masterAnglerSizes
+//   Big 3 Day: Walleye, Northern Pike and Yellow Perch on the same day (tallies + catches)
+const HOOK_TIERS = [[150, 'Gold'], [100, 'Silver'], [50, 'Bronze']];
+const BIG3 = ['Walleye', 'Northern Pike', 'Yellow Perch'];
+let crewBadgeCache = null;
+
+function computeBadges() {
+  if (crewBadgeCache) return crewBadgeCache;
+  const out = {};
+  if (!crewData) return out;
+  const add = (mid, bd) => { (out[mid] = out[mid] || []).push(bd); };
+  const catchDay = c => reginaDate(new Date(c.caught_at).getTime());
+  const today = reginaDate(Date.now());
+  // Contest champions: longest fish per species, ties to the earlier catch, active anglers only
+  const active = new Set(crewData.active || []);
+  (crewData.contests || []).filter(k => contestState(k) === 'ended').forEach(k => {
+    (k.species || []).forEach(sp => {
+      const win = crewData.catches
+        .filter(c => c.species === sp && c.length_in != null && active.has(c.member_id))
+        .filter(c => { const d = catchDay(c); return d >= k.starts_on && d <= k.ends_on; })
+        .sort((a, b) => Number(b.length_in) - Number(a.length_in) || (a.caught_at < b.caught_at ? -1 : 1))[0];
+      if (win) add(win.member_id, { type: 'champ', species: sp, year: k.ends_on.slice(0, 4), contest: k.name, date: k.ends_on, length: Number(win.length_in) });
+    });
+  });
+  // Hooks: per angler per season, the day the running total crossed the best tier reached
+  const seasons = {};
+  crewData.tallies.forEach(t => {
+    const key = t.member_id + '|' + t.fished_on.slice(0, 4);
+    (seasons[key] = seasons[key] || []).push(t);
+  });
+  Object.entries(seasons).forEach(([key, list]) => {
+    const [mid, year] = key.split('|');
+    list.sort((a, b) => (a.fished_on < b.fished_on ? -1 : a.fished_on > b.fished_on ? 1 : ((a.created_at || '') < (b.created_at || '') ? -1 : 1)));
+    const total = list.reduce((n, t) => n + crewFishTotal(t.counts), 0);
+    const tier = HOOK_TIERS.find(([n]) => total >= n);
+    if (!tier) return;
+    let run = 0, date = null;
+    for (const t of list) { run += crewFishTotal(t.counts); if (run >= tier[0]) { date = t.fished_on; break; } }
+    add(mid, { type: 'hook', tier: tier[1], need: tier[0], year, total, date });
+  });
+  // Master Angler: first qualifying catch of each species
+  const ma = {};
+  crewData.catches.filter(c => c.length_in != null && isMasterAngler(c.species, Number(c.length_in)))
+    .sort((a, b) => (a.caught_at < b.caught_at ? -1 : 1))
+    .forEach(c => { const k = c.member_id + '|' + c.species; if (!ma[k]) ma[k] = c; });
+  Object.values(ma).forEach(c => add(c.member_id, { type: 'ma', species: c.species, date: catchDay(c), length: Number(c.length_in) }));
+  // Big 3 Day: the three species on one day, from tallies and catches together
+  const days = {};
+  const mark = (mid, day, sp) => { if (!BIG3.includes(sp)) return; const k = mid + '|' + day; (days[k] = days[k] || new Set()).add(sp); };
+  crewData.tallies.forEach(t => Object.keys(t.counts || {}).forEach(sp => mark(t.member_id, t.fished_on, sp)));
+  crewData.catches.forEach(c => mark(c.member_id, catchDay(c), c.species));
+  const big3 = {};
+  Object.entries(days).forEach(([k, set]) => {
+    if (set.size < 3) return;
+    const [mid, day] = k.split('|');
+    big3[mid] = big3[mid] || { type: 'big3', count: 0, date: '' };
+    big3[mid].count++;
+    if (day > big3[mid].date) big3[mid].date = day;
+  });
+  Object.entries(big3).forEach(([mid, bd]) => add(mid, bd));
+  // Shelf order: champions, hooks (newest first), Master Angler (A–Z), Big 3 Day
+  const order = { champ: 0, hook: 1, ma: 2, big3: 3 };
+  Object.values(out).forEach(list => list.sort((a, b) => order[a.type] - order[b.type]
+    || (a.type === 'ma' ? a.species.localeCompare(b.species) : (b.date || '').localeCompare(a.date || ''))));
+  crewBadgeCache = out;
+  return out;
+}
+
+function badgeTitle(bd) {
+  if (bd.type === 'hook') return `${bd.tier} Hook ${bd.year}`;
+  if (bd.type === 'champ') return `${bd.year} ${bd.species} Champion`;
+  if (bd.type === 'ma') return `Master Angler: ${bd.species}`;
+  return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
+}
+function badgeCaption(bd) {
+  if (bd.type === 'hook') return `${bd.tier} Hook`;
+  if (bd.type === 'champ') return `${bd.species} Champion`;
+  if (bd.type === 'ma') return 'Master Angler';
+  return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
+}
+
+// Badge pictures, drawn here (no image files). viewBox 100 × 100. Each picture gets
+// its own gradient ids (badgeSeq), because many badges share one page.
+let badgeSeq = 0;
+function badgeSvg(bd) {
+  const u = 'bg' + (++badgeSeq);
+  const font = `font-family="'Barlow Condensed',sans-serif" font-weight="800" text-anchor="middle"`;
+  // Scroll banner across the bottom (used by every badge)
+  const banner = (y, txt, fill, ink, size, fit) => `
+    <path d="M20 ${y + 2}l-9 4.5 4 4.5-4 4.5 9 3z" fill="${fill}" filter="brightness(0.7)"/>
+    <path d="M80 ${y + 2}l9 4.5-4 4.5 4 4.5-9 3z" fill="${fill}" filter="brightness(0.7)"/>
+    <path d="M16 ${y}Q50 ${y - 6} 84 ${y}v13Q50 ${y + 7} 16 ${y + 13}z" fill="${fill}" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/>
+    <text x="50" y="${y + 9.6}" ${font} font-size="${size}" letter-spacing="0.6" fill="${ink}"${fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : ''}>${txt}</text>`;
+
+  if (bd.type === 'hook') {
+    const m = { Gold: ['#fff4b0', '#e8b923', '#9a6b00', '#6e4b00'], Silver: ['#ffffff', '#cdd5dc', '#7f8b96', '#55606a'],
+                Bronze: ['#ffd8b0', '#c27a3c', '#7a4316', '#552b0b'] }[bd.tier];
+    const n = String((HOOK_TIERS.find(t => t[1] === bd.tier) || [''])[0]);
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset="0.45" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient>
+      <radialGradient id="${u}f" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="${m[0]}"/><stop offset="0.55" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></radialGradient>
+      <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b4f6c"/><stop offset="0.5" stop-color="#1786ad"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient>
+      <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${m[0]}"/></linearGradient></defs>
+      <path d="M30 2h16l12 40H42z" fill="url(#${u}r)"/><path d="M70 2H54L42 42h16z" fill="url(#${u}r)"/>
+      <path d="M36 2h4l11 38h-4zM60 2h4L53 40h-4z" fill="${m[1]}" opacity="0.9"/>
+      <circle cx="50" cy="58" r="31" fill="url(#${u}m)" stroke="${m[3]}" stroke-width="1.5"/>
+      <circle cx="50" cy="58" r="27.5" fill="none" stroke="${m[0]}" stroke-width="1.6" stroke-dasharray="1.4 2.3" opacity="0.9"/>
+      <circle cx="50" cy="58" r="24" fill="url(#${u}f)" stroke="${m[3]}" stroke-width="1" stroke-opacity="0.6"/>
+      <ellipse cx="40" cy="44" rx="13" ry="6" fill="#fff" opacity="0.28" transform="rotate(-30 40 44)"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#fff" stroke-opacity="0.55" transform="translate(-0.7 -0.7)"><circle cx="57" cy="36" r="3.6" stroke-width="2.6"/><path d="M57 39.6V63a9.5 9.5 0 0 1-19 0V56.5" stroke-width="4.2"/></g>
+        <g stroke="${m[3]}"><circle cx="57" cy="36" r="3.6" stroke-width="2.6"/><path d="M57 39.6V63a9.5 9.5 0 0 1-19 0V56.5" stroke-width="4.2"/></g></g>
+      <path d="M35.6 58L38 48.5l2.4 9.5z" fill="${m[3]}"/>
+      <path d="M39.8 57.2l5 3.6-5.2-0.2z" fill="${m[3]}"/>
+      <text x="50.8" y="58.4" ${font} font-size="${n.length > 2 ? 19 : 22}" fill="#000" opacity="0.35"${n.length > 2 ? ' textLength="31" lengthAdjust="spacingAndGlyphs"' : ''}>${n}</text>
+      <text x="50" y="57.6" ${font} font-size="${n.length > 2 ? 19 : 22}" fill="#ffffff" stroke="${m[3]}" stroke-width="1.6" paint-order="stroke"${n.length > 2 ? ' textLength="31" lengthAdjust="spacingAndGlyphs"' : ''}>${n}</text>
+      ${banner(80, escHtml(bd.year), '#0b4f6c', '#ffffff', 11)}</svg>`;
+  }
+
+  if (bd.type === 'champ') {
+    // Laurel: pointed leaves in pairs splaying off each branch, smaller toward the top
+    const leaf = (x, y, r, k) => `<path d="M0 0C${2.6 * k} ${-3 * k} ${2.6 * k} ${-8.5 * k} 0 ${-12 * k}C${-2.6 * k} ${-8.5 * k} ${-2.6 * k} ${-3 * k} 0 0z" fill="url(#${u}l)" stroke="#7a5a00" stroke-width="0.5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})"/>`;
+    const leaves = side => [0, 1, 2, 3, 4, 5].map(i => {
+      const th = (238 - i * 19) * Math.PI / 180;               // left branch, bottom to top
+      const y = 52 - Math.sin(th) * 34;
+      const bx = side < 0 ? 50 + Math.cos(th) * 37 : 50 - Math.cos(th) * 37;
+      const rb = Math.atan2(Math.sin(th), -Math.cos(th)) * 180 / Math.PI;   // along the branch (left side)
+      const k = 1 - i * 0.07;
+      const outer = side < 0 ? rb - 42 : -(rb - 42), inner = side < 0 ? rb + 38 : -(rb + 38);
+      return leaf(bx, y, outer, k) + leaf(bx, y, inner, k * 0.85);
+    }).join('') + leaf(50 + side * 22, 22, side * 20, 0.8);
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5f00"/><stop offset="0.3" stop-color="#ffe680"/><stop offset="0.55" stop-color="#e8b923"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
+      <linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d35e"/><stop offset="1" stop-color="#b08a1e"/></linearGradient>
+      <linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f1d"/><stop offset="1" stop-color="#2e1a0b"/></linearGradient></defs>
+      <path d="M34 83C14 76 9 50 22 24" fill="none" stroke="#9c7a1a" stroke-width="1.8"/><path d="M66 83C86 76 91 50 78 24" fill="none" stroke="#9c7a1a" stroke-width="1.8"/>
+      ${leaves(-1)}${leaves(1)}
+      <path d="M32 24C19 23 18 42 34 45" fill="none" stroke="url(#${u}g)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M68 24C81 23 82 42 66 45" fill="none" stroke="url(#${u}g)" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M30 17h40v15c0 15-9 24-20 24s-20-9-20-24z" fill="url(#${u}g)" stroke="#6e4b00" stroke-width="1"/>
+      <ellipse cx="50" cy="17" rx="20" ry="3.4" fill="#fff1a8" stroke="#6e4b00" stroke-width="1"/>
+      <path d="M36 22c0 14 3 23 9 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>
+      <text x="50.8" y="41.8" ${font} font-size="14" fill="#fff6c8" opacity="0.8" textLength="24" lengthAdjust="spacingAndGlyphs">${escHtml(bd.year)}</text>
+      <text x="50" y="41" ${font} font-size="14" fill="#6e4b00" textLength="24" lengthAdjust="spacingAndGlyphs">${escHtml(bd.year)}</text>
+      <path d="M45 56h10l2 9H43z" fill="url(#${u}g)" stroke="#6e4b00" stroke-width="0.8"/>
+      <rect x="37" y="65" width="26" height="5" rx="1.5" fill="url(#${u}g)" stroke="#6e4b00" stroke-width="0.8"/>
+      <rect x="31" y="70" width="38" height="15" rx="2.5" fill="url(#${u}w)"/>
+      <rect x="37" y="73.5" width="26" height="8" rx="1" fill="url(#${u}g)"/>
+      <text x="50" y="79.6" ${font} font-size="5.6" fill="#4a3000" textLength="21" lengthAdjust="spacingAndGlyphs">CHAMPION</text>
+      <path d="M84 10l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM15 8l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#ffe680"/></svg>`;
+  }
+
+  if (bd.type === 'ma') {
+    // Simplified Saskatchewan flag (green over gold, western red lily), waving on a pole.
+    // The provincial shield of arms is left off on purpose (protected symbol; unreadable this small).
+    const petals = [0, 60, 120, 180, 240, 300].map(a =>
+      `<path d="M0 0C3.4-4 3.6-10 0-15C-3.6-10-3.4-4 0 0z" fill="url(#${u}p)" stroke="#8c1d05" stroke-width="0.5" transform="translate(67 36) rotate(${a})"/>`).join('');
+    const freckles = [30, 90, 150, 210, 270, 330].map(a => {
+      const r = a * Math.PI / 180;
+      return `<circle cx="${(67 + Math.sin(r) * 6).toFixed(1)}" cy="${(36 - Math.cos(r) * 6).toFixed(1)}" r="0.7" fill="#5a1200"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.3" stop-color="#000" stop-opacity="0.16"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.8" stop-color="#000" stop-opacity="0.14"/><stop offset="1" stop-color="#fff" stop-opacity="0.1"/></linearGradient>
+      <radialGradient id="${u}p" cx="0.5" cy="0.2" r="0.9"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#d1300c"/></radialGradient>
+      <linearGradient id="${u}k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b4632"/><stop offset="0.5" stop-color="#b99b78"/><stop offset="1" stop-color="#4a3826"/></linearGradient>
+      <radialGradient id="${u}o" cx="0.35" cy="0.35" r="0.7"><stop offset="0" stop-color="#fff4b0"/><stop offset="1" stop-color="#b8860b"/></radialGradient></defs>
+      <rect x="12" y="10" width="4.5" height="66" rx="2" fill="url(#${u}k)"/><circle cx="14.25" cy="9" r="4.6" fill="url(#${u}o)" stroke="#7a5200" stroke-width="0.8"/>
+      <path d="M16.5 14C36 7 58 21 88 12V36C58 45 36 31 16.5 38z" fill="#00703c"/>
+      <path d="M16.5 38C36 31 58 45 88 36V60C58 69 36 55 16.5 62z" fill="#fcd116"/>
+      <path d="M16.5 14C36 7 58 21 88 12V60C58 69 36 55 16.5 62z" fill="url(#${u}s)" stroke="rgba(0,0,0,0.3)" stroke-width="0.8"/>
+      <g transform="translate(15.6 7.6) scale(0.82)">
+      <path d="M67 37c-6 4-9 10-8 17M67 37c5 5 7 10 6 16" fill="none" stroke="#1d5e20" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M60 48c-4-1-7 1-8 4 4 1 7-1 8-4zM73 47c4-1 7 1 8 4-4 1-7-1-8-4z" fill="#2e7d32"/>
+      ${petals}${freckles}<circle cx="67" cy="36" r="2.4" fill="#ffd27a" stroke="#8c1d05" stroke-width="0.6"/></g>
+      <text x="40.4" y="50.6" ${font} font-size="30" fill="#000" opacity="0.35" textLength="34" lengthAdjust="spacingAndGlyphs">MA</text>
+      <text x="39" y="49" ${font} font-size="30" fill="url(#${u}o)" stroke="#4a3000" stroke-width="1.5" paint-order="stroke" textLength="34" lengthAdjust="spacingAndGlyphs">MA</text>
+      ${banner(72, escHtml(bd.species.toUpperCase()), '#0b4f6c', '#ffffff', 8, bd.species.length > 9 ? 56 : 0)}</svg>`;
+  }
+
+  // Big 3 Day: a big gold 3 on a gold-rimmed crest
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9bc4"/><stop offset="1" stop-color="#083c53"/></linearGradient>
+    <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="0.5" stop-color="#e8b923"/><stop offset="1" stop-color="#8a5f00"/></linearGradient>
+    <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="0.45" stop-color="#f4cf3a"/><stop offset="1" stop-color="#a87400"/></linearGradient></defs>
+    <path d="M50 4L89 22.5V58C89 77 72 89 50 96C28 89 11 77 11 58V22.5z" fill="url(#${u}r)"/>
+    <path d="M50 9L84 25.5V58C84 74 69 84.5 50 91C31 84.5 16 74 16 58V25.5z" fill="url(#${u}b)"/>
+    <path d="M50 9L84 25.5V40C66 34 34 34 16 40V25.5z" fill="#fff" opacity="0.12"/>
+    <text x="51.5" y="67.5" ${font} font-size="58" fill="#04232f" opacity="0.55">3</text>
+    <text x="50" y="65.5" ${font} font-size="58" fill="url(#${u}t)" stroke="#6e4b00" stroke-width="1.4" paint-order="stroke">3</text>
+    <path d="M24 30l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2zM76 34l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#ffe680"/>
+    ${banner(70, 'BIG 3 DAY', '#e8b923', '#4a3000', 10, 48)}</svg>`;
+}
+
+function crewHookMini(mid, year) {
+  const bd = (computeBadges()[mid] || []).find(b => b.type === 'hook' && b.year === year);
+  return bd ? `<span class="badge-mini" title="${escHtml(badgeTitle(bd))}">${badgeSvg(bd)}</span>` : '';
+}
+
+function toggleCrewBadges() {
+  const body = document.getElementById('crewBadgeBody');
+  const label = document.getElementById('crewBadgeLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+  if (!isOpen) renderCrewBadges();
+}
+
+function renderCrewBadges() {
+  if (crewNoData('crewBadgePanel', "the crew's badges")) return;
+  const panel = document.getElementById('crewBadgePanel');
+  const all = computeBadges();
+  const mids = Object.keys(all).sort((a, b) => (a === currentAngler.member_id ? -1 : b === currentAngler.member_id ? 1 : 0)
+    || all[b].length - all[a].length || crewName(a).localeCompare(crewName(b)));
+  const key = `<div class="badge-key">Hooks: Bronze 50 · Silver 100 · Gold 150 fish from tallies in a season.
+    Champion: longest fish of a species in an ended contest. Master Angler: a catch at or over the
+    program size (Refs → Records &amp; Programs). Big 3 Day: walleye, pike and perch on the same day.</div>`;
+  if (!mids.length) {
+    panel.innerHTML = `<div class="angler-msg">No badges yet. Log tallies and catches to earn them.</div>${key}${crewUpdatedLine()}`;
+    return;
+  }
+  panel.innerHTML = mids.map(mid => `<div class="badge-angler">
+      <div class="badge-angler-name">${escHtml(crewName(mid))}${mid === currentAngler.member_id ? ' (you)' : ''}</div>
+      <div class="badge-shelf">${all[mid].map((bd, i) =>
+        `<button class="badge-btn" onclick="openBadge('${escHtml(mid)}', ${i})">${badgeSvg(bd)}<span class="badge-cap">${escHtml(badgeCaption(bd))}</span></button>`).join('')}</div>
+    </div>`).join('') + key + crewUpdatedLine();
+}
+
+// Badge details in the catch details pop-up (its own Close button and tap-outside)
+function openBadge(mid, i) {
+  const bd = (computeBadges()[mid] || [])[i];
+  if (!bd) return;
+  const when = bd.date ? fmtContestDate(bd.date) : '';
+  let text;
+  if (bd.type === 'hook') text = `Reached ${bd.need} fish from tallies in the ${escHtml(bd.year)} season on ${escHtml(when)} (season total so far: ${bd.total}).`;
+  else if (bd.type === 'champ') text = `Longest ${escHtml(bd.species)} in ${escHtml(bd.contest)}: ${escHtml(fmtLen(bd.length))}. The contest ended ${escHtml(when)}.`;
+  else if (bd.type === 'ma') text = `First ${escHtml(bd.species)} at or over the Master Angler size (${masterAnglerSizes[bd.species]}"): ${escHtml(fmtLen(bd.length))} on ${escHtml(when)}.`;
+  else text = `Walleye, Northern Pike and Yellow Perch on the same day${bd.count > 1 ? `, ${bd.count} times` : ''}. Latest: ${escHtml(when)}.`;
+  document.getElementById('contestCatchTitle').textContent = badgeTitle(bd);
+  document.getElementById('contestCatchSub').textContent = crewName(mid);
+  document.getElementById('contestCatchBody').innerHTML = `<div class="badge-pop-icon">${badgeSvg(bd)}</div><div class="contest-detail">${text}</div>`;
+  document.getElementById('contestCatchActions').innerHTML = '';
+  document.getElementById('contestCatchModal').classList.add('open');
 }
 
 // ── MEDALS ──
