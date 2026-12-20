@@ -192,7 +192,8 @@ Log = input; the items below still apply, wherever they now sit)
 - **This Week** (Crew, always open): the whole group's tallies and
   visible catches from the last 14 days (Saskatchewan dates), newest
   first, grouped under Today / Yesterday / date headings, 10 shown then
-  "Show more". Tally: "Name · 12 fish" + the species counts. Catch:
+  "Show more". Tally: "Name · 12 fish" + the species counts, or "Name ·
+  Skunked 🦨" for a day with no fish. Catch:
   "Name · 24" Walleye" with 🥇 when it's that angler's longest of the
   species; tap opens the catch card (`openContestCatch()`). **No lake
   names** (Kirk's choice). Hidden catches never show
@@ -200,7 +201,9 @@ Log = input; the items below still apply, wherever they now sit)
   (Jan 1 – Dec 31), every angler with tallies that year ranked by **total
   tally fish** (totals only), with days fished; equal totals share a rank
   (🥇🥈🥉 then numbers); "(you)" on your row; tap a row for that angler's
-  fish by species. Counts come from tallies only, like My Season
+  fish by species ("Skunked 🦨 days only" for an angler with 0, who shows "–" instead
+  of a rank). Skunked
+  days count as days fished. Counts come from tallies only, like My Season
 - **Badges** (Crew, collapsed "Crew Badges"; Kirk's set, Dec 2026),
   worked out in the app from the crew data, never stored (`computeBadges()`):
   - **Bronze / Silver / Gold Hook**: 50 / 100 / 150 fish from tallies in a
@@ -284,7 +287,10 @@ Log = input; the items below still apply, wherever they now sit)
   lakes used before), Ice / Open water (preset from the month), then
   rows of species dropdown (all 18) + number (1–999) + ✕, "+ Add another
   species" (a species picked in one row drops out of the others), notes.
-  One number per species (caught; no kept count). Save shows a confirm
+  One number per species (caught; no kept count). A "Caught fish /
+  Skunked 🦨" toggle above the rows (Dec 2026): Skunked hides the rows
+  and saves `counts` = `{}`, a day fished with no fish; with Caught fish
+  and no species, save is refused. Save shows a confirm
   summary first. Needs sign-in. Today's tally saves GPS and the Bite tab
   conditions; a past date saves neither. It goes through its own phone
   queue (`sk_tally_queue_v1`) like catches, "⏳" while waiting for
@@ -294,7 +300,9 @@ Log = input; the items below still apply, wherever they now sit)
 - **My Season** (between the podium and Contests, teal "Click to view",
   starts collapsed): year dropdown (season = Jan 1 – Dec 31), days
   fished, fish caught, top lake (lake names grouped ignoring case), best
-  day, fish by species (largest first), then each day newest first; tap
+  day (never a skunked day; hidden if every day was), fish by species
+  (largest first), then each day newest first (a skunked day reads
+  "Skunked 🦨" and counts in days fished); tap
   a day for its details with **Edit** (reopens the tally form, "Save
   changes") and **Delete** (asks to confirm). Totals come from tallies
   only. Signed out: sign-in prompt; no signal: last loaded copy plus
@@ -484,7 +492,8 @@ Everything shares one file, one CSS scope and one global JS scope.
   the group can read, each angler can add, change and delete only their
   own (`my_member_id()`), column-level grants, nothing for `anon`.
   `counts` is checked in the database by `valid_tally_counts()` (only
-  the 18 species, whole numbers 1–999). Edits use `update` (an upsert
+  the 18 species, whole numbers 1–999; `{}` is allowed, a skunked day).
+  Edits use `update` (an upsert
   would need wider update grants); new tallies use an upsert that
   ignores duplicates on `member_id,client_id`
 
@@ -817,11 +826,11 @@ block 2115–4867._
 - Log a Tally (Dec 2026), section "LOG A TALLY" after the `online` /
   `visibilitychange` listeners (~5036–5400): constants `TALLY_QUEUE_KEY`,
   `TALLY_CACHE_KEY`; state `tallyRows` (own cloud tallies), `tallyFormOpen`,
-  `tallyWater`, `tallyEditing`, `tallyUploading`, `tallyYear`,
+  `tallyWater`, `tallySkunk`, `tallyEditing`, `tallyUploading`, `tallyYear`,
   `tallyOpenId`; functions `loadTallyQueue()` / `saveTallyQueue()`,
   `readTallyCache()` / `clearTallyCache()`, `setTallyCta()`,
   `showTallyForm()`, `toggleTallyForm()`, `collapseTallyForm()` (called
-  by `switchTab()`), `setTallyWater()`, `tallySpeciesList()`,
+  by `switchTab()`), `setTallyWater()`, `setTallySkunk(on)`, `tallySpeciesList()`,
   `addTallyRow()`, `removeTallyRow()`, `refreshTallySpeciesLists()`,
   `resetTallyForm()`, `refreshTallyLakeList()`, `fmtTallyDate()`,
   `tallyFishText()`, `saveTally()`, `tallyRowFor()`,
@@ -833,7 +842,7 @@ block 2115–4867._
   (`#tallyCtaLabel`) and `#tallyWrapper` (inline `display:none`) after
   `catchLogWrapper`, with `#tallyFormBody` (`#tallySignInNote`,
   `#tallyDate`, `#tallyDepth`, `#tallyLake` + `#tallyLakeList`,
-  `#tallyWaterToggle`, `#tallyRows`, `#tallyAddBtn`, `#tallyNotes`,
+  `#tallyWaterToggle`, `#tallySkunkToggle`, `#tallyFishBox` (wraps `#tallyRows` and `#tallyAddBtn`), `#tallyNotes`,
   `#tallySaveBtn`, `#tallyCancelBtn`); "My Season" header and
   `#tallySeasonCard` (`#tallySeasonToggleLabel`, `#tallySeasonBody`,
   `#tallySeasonPanel`) after `pbWrapper`. CSS `.tally-*` before the
