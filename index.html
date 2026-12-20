@@ -1178,6 +1178,51 @@
     background: var(--surface); color: var(--text-secondary); box-shadow: none;
     border: 1.5px solid var(--border); font-size: 16px; min-height: 48px; margin-bottom: 10px;
   }
+  /* ── Log a Tally (Trophies): quick day count + My Season ── */
+  .tally-cta-btn {
+    width: 100%; min-height: 58px; margin: -6px 0 16px; padding: 14px;
+    background: var(--surface); color: var(--water-deep);
+    border: 2px solid var(--water-deep); border-radius: var(--radius-sm); cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase; transition: transform 0.15s;
+  }
+  .tally-cta-btn:active { transform: scale(0.98); }
+  .tally-cta-btn.open {
+    color: var(--text-secondary); border: 1.5px solid var(--border);
+    font-size: 16px; min-height: 48px; margin-bottom: 10px;
+  }
+  .tally-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .tally-row .log-field { margin: 0; }
+  .tally-row .tally-n-field { flex: 0 0 82px; }
+  .tally-x {
+    flex: 0 0 44px; height: 46px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text-muted); font-size: 18px; cursor: pointer;
+  }
+  .tally-add-btn {
+    width: 100%; min-height: 46px; margin: 2px 0 4px; border: 1.5px dashed var(--water-mid);
+    border-radius: var(--radius-sm); background: transparent; color: var(--water-mid);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .tally-cancel-btn {
+    width: 100%; min-height: 44px; margin-top: 8px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface); color: var(--text-secondary);
+    font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .tally-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+  .tally-stat { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .tally-stat b { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 26px; color: var(--water-deep); line-height: 1.1; }
+  .tally-stat span { font-size: 12px; color: var(--text-muted); }
+  .tally-stat-wide { grid-column: 1 / -1; }
+  .tally-stat-wide b { font-size: 18px; }
+  .tally-sp-row { display: flex; justify-content: space-between; padding: 8px 2px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-primary); }
+  .tally-sp-row b { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; }
+  .tally-day { border-top: 1px solid var(--border); padding: 10px 2px; cursor: pointer; }
+  .tally-day-head { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .tally-day-fish { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+  .tally-day-more { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-top: 6px; }
+  .tally-day-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .tally-day-actions button { flex: 1; min-height: 44px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface); font-size: 15px; font-weight: 600; cursor: pointer; color: var(--text-primary); }
+  .tally-day-actions .tally-del { color: var(--accent-orange); }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -1877,6 +1922,47 @@
 
     </div><!-- /catchLogWrapper -->
 
+    <!-- LOG A TALLY: quick day count (no photo or length); the form opens under it -->
+    <button class="tally-cta-btn" id="tallyCtaBtn" onclick="toggleTallyForm()"><span id="tallyCtaLabel">+ Log a Tally</span></button>
+    <div id="tallyWrapper" style="display:none;">
+      <div class="card" style="padding:0;overflow:hidden;">
+      <div class="log-form-body" id="tallyFormBody" style="display:none;">
+        <div class="angler-msg" id="tallySignInNote" style="display:none;">👤 <strong>Sign in first</strong> (tap <strong>Sign in</strong> at the top right of the Trophy Room).</div>
+        <div class="log-field-row">
+          <div class="log-field">
+            <label>Date</label>
+            <input type="date" id="tallyDate">
+          </div>
+          <div class="log-field" style="max-width:120px;">
+            <label>Depth</label>
+            <input type="text" id="tallyDepth" maxlength="50" placeholder="e.g. 18 ft">
+          </div>
+        </div>
+        <div class="log-field" style="margin-bottom:12px;">
+          <label>Lake</label>
+          <input type="text" id="tallyLake" maxlength="100" placeholder="e.g. Blackstrap" list="tallyLakeList" autocomplete="off">
+          <datalist id="tallyLakeList"></datalist>
+        </div>
+        <div class="log-field">
+          <label>Water</label>
+          <div class="coach-toggle" id="tallyWaterToggle">
+            <button type="button" data-v="Ice / Hard Water" onclick="setTallyWater('Ice / Hard Water')">Ice</button>
+            <button type="button" data-v="Open Water" onclick="setTallyWater('Open Water')">Open water</button>
+          </div>
+        </div>
+        <div class="log-field"><label>Fish caught</label></div>
+        <div id="tallyRows"></div>
+        <button type="button" class="tally-add-btn" id="tallyAddBtn" onclick="addTallyRow()">+ Add another species</button>
+        <div class="log-field" style="margin:12px 0 14px;">
+          <label>Notes <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
+          <textarea id="tallyNotes" maxlength="2000" placeholder="Spot, bait, who you fished with..."></textarea>
+        </div>
+        <button class="save-btn" id="tallySaveBtn" onclick="saveTally()">Save tally</button>
+        <button type="button" class="tally-cancel-btn" id="tallyCancelBtn" style="display:none;" onclick="resetTallyForm(); collapseTallyForm();">Cancel editing</button>
+      </div>
+      </div>
+    </div><!-- /tallyWrapper -->
+
     <!-- PERSONAL BESTS -->
     <div id="pbWrapper" style="display:none;">
     <div class="catches-section-header">Personal Bests Podium</div>
@@ -1893,6 +1979,19 @@
     </div>
 
     </div><!-- /pbWrapper -->
+
+    <!-- MY SEASON (Log a Tally totals) -->
+    <div class="catches-section-header">My Season</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="tallySeasonCard">
+      <button onclick="toggleTallySeason()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Season Tally: <span id="tallySeasonToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="tallySeasonBody" style="display:none;padding:14px 16px;">
+        <div id="tallySeasonPanel"><div class="angler-msg">Sign in to see your season.</div></div>
+      </div>
+    </div>
 
     <!-- CONTESTS & LEADERBOARD (phase 5) -->
     <div class="catches-section-header">Contests</div>
@@ -3915,10 +4014,12 @@ function switchTab(name, btn) {
   // Collapse log form and personal bests when leaving trophies tab
   if (name !== 'log') {
     collapseLogForm();
+    collapseTallyForm();
     collapsePersonalBests();
   } else {
     // Log form stays collapsed when entering trophies — user opens it deliberately
     collapseLogForm();
+    collapseTallyForm();
     renderCatchCards();
     expandPersonalBests();
   }
@@ -4919,16 +5020,380 @@ async function deleteContest(id) {
 
 // Called whenever the signed-in angler may have changed (sign in/out, app load).
 async function onAnglerChanged() {
-  if (!currentAngler) { cloudCatches = null; contestList = null; renderCatchCards(); renderContests(); renderContestAdmin(); return; }
+  if (!currentAngler) { cloudCatches = null; contestList = null; tallyRows = null; renderCatchCards(); renderContests(); renderContestAdmin(); renderTallySeason(); return; }
   await flushUploadQueue(false);
   await loadCloudCatches();
+  await flushTallyQueue(false);
+  await loadTallies();
   await loadContests();
 }
 
-window.addEventListener('online', () => { if (sbClient && currentAngler) flushUploadQueue(false); });
+window.addEventListener('online', () => { if (sbClient && currentAngler) { flushUploadQueue(false); flushTallyQueue(false); } });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && sbClient && currentAngler) flushUploadQueue(false);
+  if (document.visibilityState === 'visible' && sbClient && currentAngler) { flushUploadQueue(false); flushTallyQueue(false); }
 });
+
+// ===================== LOG A TALLY (quick day count) =====================
+// A day's count with no photo or length ("Blackstrap, 1 pike, 8 perch"). Saved to the
+// phone queue first (sk_tally_queue_v1), then to the Supabase "tallies" table: the whole
+// group can read tallies, each angler changes only their own. Tallies never count in
+// contests or podiums. My Season totals come only from tallies (Kirk, Dec 2026).
+const TALLY_QUEUE_KEY = 'sk_tally_queue_v1';   // tallies waiting for signal (emptied as they upload)
+const TALLY_CACHE_KEY = 'sk_tally_cache_v1';   // own tallies, for no-signal viewing; cleared on sign-out
+let tallyRows = null;          // signed-in angler's tallies from Supabase, or null
+let tallyFormOpen = false;
+let tallyWater = null;         // 'Ice / Hard Water' | 'Open Water'
+let tallyEditing = null;       // the tally being edited, or null for a new one
+let tallyUploading = false;
+let tallyYear = null;          // year shown in My Season
+let tallyOpenId = null;        // day row expanded in My Season
+
+function loadTallyQueue() {
+  try { return JSON.parse(localStorage.getItem(TALLY_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+}
+function saveTallyQueue(q) {
+  try { localStorage.setItem(TALLY_QUEUE_KEY, JSON.stringify(q)); return true; } catch (e) { return false; }
+}
+function readTallyCache() {
+  try { return JSON.parse(localStorage.getItem(TALLY_CACHE_KEY) || 'null'); } catch (e) { return null; }
+}
+function clearTallyCache() {
+  try { localStorage.removeItem(TALLY_CACHE_KEY); } catch (e) { /* nothing to clear */ }
+}
+
+function setTallyCta(open) {
+  const btn = document.getElementById('tallyCtaBtn');
+  const lbl = document.getElementById('tallyCtaLabel');
+  if (btn) btn.classList.toggle('open', open);
+  if (lbl) lbl.textContent = open ? 'Close the tally form' : '+ Log a Tally';
+}
+function showTallyForm(open) {
+  tallyFormOpen = open;
+  const wrapper = document.getElementById('tallyWrapper');
+  const body = document.getElementById('tallyFormBody');
+  if (wrapper) wrapper.style.display = open ? 'block' : 'none';
+  if (body) body.style.display = open ? 'block' : 'none';
+  setTallyCta(open);
+  if (open) {
+    const note = document.getElementById('tallySignInNote');
+    if (note) note.style.display = currentAngler ? 'none' : 'block';
+    if (!document.getElementById('tallyRows').children.length) resetTallyForm();
+    refreshTallyLakeList();
+  }
+}
+function toggleTallyForm() { showTallyForm(!tallyFormOpen); }
+function collapseTallyForm() { showTallyForm(false); }
+
+function setTallyWater(w) {
+  tallyWater = w;
+  document.querySelectorAll('#tallyWaterToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === w));
+}
+
+function tallySpeciesList() { return Object.keys(skRecords); }   // all 18, same order as the catch form
+
+function addTallyRow(species, count) {
+  const rows = document.getElementById('tallyRows');
+  if (!rows || rows.children.length >= tallySpeciesList().length) return;
+  const row = document.createElement('div');
+  row.className = 'tally-row';
+  row.innerHTML = `<div class="log-field"><select class="tally-sp" onchange="refreshTallySpeciesLists()"></select></div>
+    <div class="log-field tally-n-field"><input class="tally-n" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="How many"></div>
+    <button type="button" class="tally-x" onclick="removeTallyRow(this)" aria-label="Remove this species">✕</button>`;
+  rows.appendChild(row);
+  row.querySelector('.tally-sp').dataset.pick = species || '';
+  if (count) row.querySelector('.tally-n').value = count;
+  refreshTallySpeciesLists();
+}
+
+function removeTallyRow(btn) {
+  const rows = document.getElementById('tallyRows');
+  const row = btn.closest('.tally-row');
+  if (rows.children.length <= 1) {   // keep one row: just clear it
+    row.querySelector('.tally-sp').value = '';
+    row.querySelector('.tally-n').value = '';
+  } else row.remove();
+  refreshTallySpeciesLists();
+}
+
+// Each dropdown lists only species no other row has picked, so nothing is counted twice
+function refreshTallySpeciesLists() {
+  const sels = [...document.querySelectorAll('#tallyRows .tally-sp')];
+  const picked = sels.map(s => s.dataset.pick || s.value);   // data-pick: species set by addTallyRow
+  sels.forEach((s, i) => {
+    const taken = new Set(picked.filter((p, j) => p && j !== i));
+    s.innerHTML = '<option value="">Species…</option>' + tallySpeciesList()
+      .filter(sp => !taken.has(sp))
+      .map(sp => `<option value="${escHtml(sp)}"${sp === picked[i] ? ' selected' : ''}>${escHtml(sp)}</option>`).join('');
+    delete s.dataset.pick;
+  });
+  const add = document.getElementById('tallyAddBtn');
+  if (add) add.style.display = sels.length >= tallySpeciesList().length ? 'none' : 'block';
+}
+
+function resetTallyForm() {
+  tallyEditing = null;
+  document.getElementById('tallyDate').value = reginaDate(Date.now());
+  document.getElementById('tallyDate').max = reginaDate(Date.now());
+  document.getElementById('tallyLake').value = '';
+  document.getElementById('tallyDepth').value = '';
+  document.getElementById('tallyNotes').value = '';
+  const m = new Date().getMonth() + 1;
+  setTallyWater(coachAutoWater(m) === 'ice' ? 'Ice / Hard Water' : 'Open Water');
+  document.getElementById('tallyRows').innerHTML = '';
+  addTallyRow();
+  document.getElementById('tallySaveBtn').textContent = 'Save tally';
+  document.getElementById('tallyCancelBtn').style.display = 'none';
+}
+
+// Lakes this angler used before, offered as suggestions
+function refreshTallyLakeList() {
+  const list = document.getElementById('tallyLakeList');
+  if (!list) return;
+  const seen = new Map();
+  getSeasonTallies().forEach(t => { const k = (t.lake || '').trim(); if (k && !seen.has(k.toLowerCase())) seen.set(k.toLowerCase(), k); });
+  list.innerHTML = [...seen.values()].map(l => `<option value="${escHtml(l)}"></option>`).join('');
+}
+
+function fmtTallyDate(iso, withYear) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-CA',
+    withYear ? { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function tallyFishText(counts) {
+  return Object.entries(counts || {}).sort((a, b) => b[1] - a[1]).map(([sp, n]) => `${n} ${sp}`).join(', ');
+}
+
+function saveTally() {
+  if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Trophy Room'); return; }
+  const today = reginaDate(Date.now());
+  const date = document.getElementById('tallyDate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('⚠️ Pick the date you fished'); return; }
+  if (date > today) { showToast("⚠️ That date hasn't happened yet"); return; }
+  const counts = {};
+  let bad = false;
+  document.querySelectorAll('#tallyRows .tally-row').forEach(r => {
+    const sp = r.querySelector('.tally-sp').value;
+    const raw = r.querySelector('.tally-n').value.trim();
+    if (!sp && !raw) return;                    // empty row: ignore
+    const n = Number(raw);
+    if (!sp || !Number.isInteger(n) || n < 1 || n > 999) { bad = true; return; }
+    counts[sp] = n;
+  });
+  if (bad) { showToast('⚠️ Each row needs a species and how many (1–999)'); return; }
+  if (!Object.keys(counts).length) { showToast('⚠️ Add at least one species and how many you caught'); return; }
+  const lake = document.getElementById('tallyLake').value.trim().slice(0, 100);
+  const depth = document.getElementById('tallyDepth').value.trim().slice(0, 50);
+  const notes = document.getElementById('tallyNotes').value.trim().slice(0, 2000);
+  const summary = `${lake || 'No lake'} · ${fmtTallyDate(date, true)}\n${tallyFishText(counts)}`;
+  if (!confirm((tallyEditing ? 'Save changes to this tally?' : 'Save this tally?') + '\n\n' + summary)) return;
+
+  // Today's tally gets GPS and the Bite tab conditions; a past day's would be wrong.
+  // An edit keeps its original ones unless the date changed.
+  const orig = tallyEditing;
+  let conditions = null, lat = null, lon = null;
+  if (orig && orig.fished_on === date) { conditions = orig.conditions || null; lat = orig.lat ?? null; lon = orig.lon ?? null; }
+  else if (date === today) {
+    conditions = getCurrentConditionsString();
+    lat = currentLat ? parseFloat(currentLat.toFixed(4)) : null;
+    lon = currentLon ? parseFloat(currentLon.toFixed(4)) : null;
+  }
+  const clientId = orig ? orig.client_id : ((window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const queue = loadTallyQueue();
+  const queued = queue.find(q => q.client_id === clientId);
+  const item = {
+    client_id: clientId, member_id: currentAngler.member_id, group_id: currentAngler.group_id,
+    fished_on: date, lake: lake || null, water_type: tallyWater, depth: depth || null,
+    notes: notes || null, conditions, lat, lon, counts,
+    edit: queued ? queued.edit : !!(orig && !orig.pending)   // edit = already in the cloud
+  };
+  const next = queue.filter(q => q.client_id !== clientId);
+  next.push(item);
+  if (!saveTallyQueue(next)) { showToast("⚠️ Couldn't save on this phone (storage full)"); return; }
+  resetTallyForm();
+  collapseTallyForm();
+  renderTallySeason();
+  const msg = orig ? '✅ Tally updated.' : '✅ Tally saved.';
+  showToast(msg);
+  flushTallyQueue(msg);
+}
+
+function tallyRowFor(item) {
+  const row = {};
+  ['fished_on', 'lake', 'water_type', 'depth', 'notes', 'conditions', 'lat', 'lon', 'counts'].forEach(k => { row[k] = item[k] ?? null; });
+  return row;
+}
+
+async function flushTallyQueue(savedMsg) {
+  const pendingMsg = savedMsg ? savedMsg + ' ⏳ Saved on this phone: it uploads when you have signal.' : null;
+  if (!sbClient || !currentAngler) { if (pendingMsg) showToast(pendingMsg); return; }
+  if (tallyUploading) return;
+  const mine = loadTallyQueue().filter(q => q.member_id === currentAngler.member_id);
+  if (!mine.length) return;
+  tallyUploading = true;
+  let uploaded = 0, failed = 0;
+  for (const item of mine) {
+    try {
+      const row = tallyRowFor(item);
+      let error;
+      if (item.edit) {
+        ({ error } = await sbClient.from('tallies').update(row)
+          .eq('member_id', item.member_id).eq('client_id', item.client_id));
+      } else {
+        ({ error } = await sbClient.from('tallies').upsert(
+          Object.assign({ member_id: item.member_id, group_id: item.group_id, client_id: item.client_id }, row),
+          { onConflict: 'member_id,client_id', ignoreDuplicates: true }));
+      }
+      if (error) throw error;
+      saveTallyQueue(loadTallyQueue().filter(q => !(q.client_id === item.client_id && JSON.stringify(q) === JSON.stringify(item))));
+      uploaded++;
+    } catch (e) { failed++; }
+  }
+  tallyUploading = false;
+  if (uploaded) await loadTallies(); else renderTallySeason();
+  if (failed && pendingMsg) showToast(pendingMsg);
+}
+
+async function loadTallies() {
+  if (!sbClient || !currentAngler) { renderTallySeason(); return; }
+  try {
+    const { data, error } = await sbClient.from('tallies')
+      .select('id,client_id,fished_on,lake,water_type,depth,notes,conditions,lat,lon,counts')
+      .eq('member_id', currentAngler.member_id)
+      .order('fished_on', { ascending: false });
+    if (error) throw error;
+    tallyRows = data;
+    try { localStorage.setItem(TALLY_CACHE_KEY, JSON.stringify({ member_id: currentAngler.member_id, rows: data })); } catch (e) { /* display copy only */ }
+  } catch (e) {
+    const cache = readTallyCache();
+    if (cache && cache.member_id === currentAngler.member_id) tallyRows = cache.rows || [];
+  }
+  renderTallySeason();
+}
+
+// Cloud tallies + this angler's ones still waiting to upload (a queued edit replaces its row)
+function getSeasonTallies() {
+  if (!currentAngler) return [];
+  if (tallyRows === null) {
+    const cache = readTallyCache();
+    if (cache && cache.member_id === currentAngler.member_id) tallyRows = cache.rows || [];
+  }
+  const queued = loadTallyQueue().filter(q => q.member_id === currentAngler.member_id);
+  const out = (tallyRows || []).filter(r => !queued.some(q => q.client_id === r.client_id));
+  queued.forEach(q => out.push(Object.assign({}, q, { pending: true })));
+  return out.sort((a, b) => (b.fished_on > a.fished_on ? 1 : b.fished_on < a.fished_on ? -1 : 0));
+}
+
+function toggleTallySeason() {
+  const body = document.getElementById('tallySeasonBody');
+  const label = document.getElementById('tallySeasonToggleLabel');
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
+  if (!isOpen) { renderTallySeason(); if (sbClient && currentAngler) loadTallies(); }
+}
+function pickTallyYear(y) { tallyYear = y; tallyOpenId = null; renderTallySeason(); }
+function toggleTallyDay(id) { tallyOpenId = tallyOpenId === id ? null : id; renderTallySeason(); }
+
+function renderTallySeason() {
+  const panel = document.getElementById('tallySeasonPanel');
+  if (!panel) return;
+  if (!currentAngler) {
+    panel.innerHTML = `<div class="angler-msg">Sign in to log tallies and see your season.</div>
+      <button class="btn-primary" style="margin-top:12px;" onclick="openAnglerModal()">Sign in</button>`;
+    return;
+  }
+  const all = getSeasonTallies();
+  const thisYear = reginaDate(Date.now()).slice(0, 4);
+  const years = [...new Set([thisYear, ...all.map(t => t.fished_on.slice(0, 4))])].sort().reverse();
+  if (!tallyYear || !years.includes(tallyYear)) tallyYear = thisYear;
+  const list = all.filter(t => t.fished_on.startsWith(tallyYear));
+  let h = `<div class="log-field" style="margin-bottom:4px;"><label>Season</label>
+    <select onchange="pickTallyYear(this.value)">${years.map(y => `<option value="${y}"${y === tallyYear ? ' selected' : ''}>${y} (Jan 1 – Dec 31)</option>`).join('')}</select></div>`;
+  if (!list.length) {
+    panel.innerHTML = h + `<div class="angler-msg" style="margin-top:10px;">No tallies for ${tallyYear} yet. Tap <strong>+ Log a Tally</strong> after your next trip.</div>`;
+    return;
+  }
+  const bySp = {}, byLake = {}, byDay = {};
+  let total = 0;
+  list.forEach(t => {
+    Object.entries(t.counts || {}).forEach(([sp, n]) => { bySp[sp] = (bySp[sp] || 0) + n; total += n; });
+    const fish = Object.values(t.counts || {}).reduce((a, b) => a + b, 0);
+    const lk = (t.lake || '').trim();
+    if (lk) { const k = lk.toLowerCase(); byLake[k] = byLake[k] || { name: lk, n: 0 }; byLake[k].n += fish; }
+    byDay[t.fished_on] = byDay[t.fished_on] || { n: 0, lakes: new Set() };
+    byDay[t.fished_on].n += fish;
+    if (lk) byDay[t.fished_on].lakes.add(lk);
+  });
+  const topLake = Object.values(byLake).sort((a, b) => b.n - a.n)[0];
+  const best = Object.entries(byDay).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))[0];
+  h += `<div class="tally-stats">
+    <div class="tally-stat"><b>${Object.keys(byDay).length}</b><span>days fished</span></div>
+    <div class="tally-stat"><b>${total}</b><span>fish caught</span></div>
+    ${topLake ? `<div class="tally-stat tally-stat-wide"><b>${escHtml(topLake.name)}</b><span>top lake · ${topLake.n} fish</span></div>` : ''}
+    <div class="tally-stat tally-stat-wide"><b>${escHtml(fmtTallyDate(best[0]))} · ${best[1].n} fish</b><span>best day${best[1].lakes.size ? ' · ' + escHtml([...best[1].lakes].join(', ')) : ''}</span></div>
+  </div>`;
+  h += `<div class="pb-sub-header" style="margin-top:4px;">By species</div>`;
+  h += Object.entries(bySp).sort((a, b) => b[1] - a[1])
+    .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('');
+  h += `<div class="pb-sub-header" style="margin-top:16px;">Days</div>`;
+  h += list.map(t => {
+    const open = tallyOpenId === t.client_id;
+    const more = open ? `<div class="tally-day-more">
+        ${t.water_type ? escHtml(t.water_type) : ''}${t.depth ? ' · ' + escHtml(t.depth) : ''}
+        ${t.notes ? `<br>${escHtml(t.notes)}` : ''}
+        ${t.conditions ? `<br><span style="color:var(--text-muted);">${escHtml(t.conditions)}</span>` : ''}
+      </div>
+      <div class="tally-day-actions">
+        <button onclick="event.stopPropagation(); editTally('${escHtml(t.client_id)}')">Edit</button>
+        <button class="tally-del" onclick="event.stopPropagation(); deleteTally('${escHtml(t.client_id)}')">Delete</button>
+      </div>` : '';
+    return `<div class="tally-day" onclick="toggleTallyDay('${escHtml(t.client_id)}')">
+      <div class="tally-day-head">${escHtml(fmtTallyDate(t.fished_on))}${t.lake ? ' · ' + escHtml(t.lake) : ''}${t.pending ? ' ⏳' : ''}</div>
+      <div class="tally-day-fish">${escHtml(tallyFishText(t.counts))}</div>${more}</div>`;
+  }).join('');
+  panel.innerHTML = h;
+}
+
+function editTally(clientId) {
+  const t = getSeasonTallies().find(x => x.client_id === clientId);
+  if (!t) return;
+  showTallyForm(true);
+  resetTallyForm();
+  tallyEditing = t;
+  document.getElementById('tallyDate').value = t.fished_on;
+  document.getElementById('tallyLake').value = t.lake || '';
+  document.getElementById('tallyDepth').value = t.depth || '';
+  document.getElementById('tallyNotes').value = t.notes || '';
+  setTallyWater(t.water_type || 'Open Water');
+  document.getElementById('tallyRows').innerHTML = '';
+  Object.entries(t.counts || {}).forEach(([sp, n]) => addTallyRow(sp, n));
+  document.getElementById('tallySaveBtn').textContent = 'Save changes';
+  document.getElementById('tallyCancelBtn').style.display = 'block';
+  document.getElementById('tallyCtaBtn').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function deleteTally(clientId) {
+  const t = getSeasonTallies().find(x => x.client_id === clientId);
+  if (!t) return;
+  if (!confirm(`Delete this tally? This can't be undone.\n\n${t.lake || 'No lake'} · ${fmtTallyDate(t.fished_on, true)}\n${tallyFishText(t.counts)}`)) return;
+  const queued = loadTallyQueue().find(q => q.client_id === clientId);
+  if (queued && !queued.edit) {             // never uploaded: just drop it from the phone
+    saveTallyQueue(loadTallyQueue().filter(q => q.client_id !== clientId));
+    tallyOpenId = null; renderTallySeason(); showToast('Tally deleted');
+    return;
+  }
+  if (!sbClient) { showToast("⚠️ Couldn't delete it. Try again with signal."); return; }
+  try {
+    const { error } = await sbClient.from('tallies').delete()
+      .eq('member_id', currentAngler.member_id).eq('client_id', clientId);
+    if (error) throw error;
+    saveTallyQueue(loadTallyQueue().filter(q => q.client_id !== clientId));
+    tallyOpenId = null;
+    showToast('Tally deleted');
+  } catch (e) { showToast("⚠️ Couldn't delete it. Try again with signal."); return; }
+  await loadTallies();
+}
 
 // ── MEDALS ──
 function assignMedals(catchesForSpecies) {
@@ -5476,6 +5941,7 @@ async function anglerSignOut() {
   try { await sbClient.rpc('angler_sign_out'); } catch (e) { /* signed out locally below either way */ }
   currentAngler = null; anglerPick = null; anglerMessage = '';
   cloudCatches = null; clearPodiumCache();
+  tallyRows = null; clearTallyCache();
   closeAnglerModal();
   showToast('Signed out');
   await refreshAngler();
