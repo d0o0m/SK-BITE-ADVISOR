@@ -206,7 +206,7 @@ Log = input; the items below still apply, wherever they now sit)
   - **Bronze / Silver / Gold Hook**: 50 / 100 / 150 fish from tallies in a
     season; one per angler per year showing only the best tier: a bronze /
     silver / gold medal on a ribbon with the fish count (50 / 100 / 150)
-    over a hook and the year on a banner. Dated the day the total
+    over a dark hook and the year on a banner. Dated the day the total
     crossed that tier
   - **Contest Champion**: #1 of each species in an **ended** contest, by the
     same rule as `contest_leaderboard()` (longest, ties to the earlier
@@ -217,7 +217,7 @@ Log = input; the items below still apply, wherever they now sit)
   - **Master Angler**: an angler's first catch of a species at or over
     `masterAnglerSizes`; a simplified Saskatchewan flag (green over gold,
     western red lily, **no provincial coat of arms**) on a pole with a
-    MASTER ANGLER banner, species below
+    big gold MA on the flag and the species on the banner below
   - **Big 3 Day**: Walleye, Northern Pike and Yellow Perch on one
     Saskatchewan day, from tallies and catches together; one badge "×N":
     a big gold 3 on a teal crest with a BIG 3 DAY banner
