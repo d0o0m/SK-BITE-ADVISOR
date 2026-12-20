@@ -1192,6 +1192,9 @@
     font-size: 16px; min-height: 48px; margin-bottom: 10px;
   }
   .tally-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  /* iOS Safari gives date inputs a built-in minimum width that overflows into Depth */
+  #tallyDate { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 46px; }
+  #tallyDate::-webkit-date-and-time-value { text-align: left; }
   .tally-row .log-field { margin: 0; }
   .tally-row .tally-n-field { flex: 0 0 82px; }
   .tally-x {
