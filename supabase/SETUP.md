@@ -87,6 +87,39 @@ organizer name. Then add your family and friends from the Anglers box.
    and PINs are untouched.
 4. Check: **Table Editor** now lists `tallies` (empty).
 
+## Skunked days (tally with no fish), Dec 2026
+A tally can now be a day fished with no fish (`counts` = `{}`). The database
+rule needs one small update. Do this **before** merging the app change (if
+you merge first, a skunked tally just waits on the phone with ⏳ until this
+is run; nothing is lost):
+
+1. Supabase dashboard → your project → **SQL Editor** → **New query**.
+2. Paste this and click **Run**:
+   ```sql
+   create or replace function public.valid_tally_counts(c jsonb) returns boolean
+   language plpgsql immutable set search_path = public as $$
+   declare e record; n int := 0;
+   begin
+     if c is null or jsonb_typeof(c) <> 'object' then return false; end if;
+     for e in select * from jsonb_each(c) loop
+       n := n + 1;
+       if e.key not in ('Walleye','Northern Pike','Yellow Perch','Lake Trout','Lake Whitefish',
+                        'Burbot','Arctic Grayling','Brook Trout','Brown Trout','Rainbow Trout',
+                        'Sauger','Splake','Lake Sturgeon','Channel Catfish','Cutthroat Trout',
+                        'Tiger Trout','Largemouth Bass','Common Carp')
+          or jsonb_typeof(e.value) <> 'number'
+          or (e.value)::numeric <> trunc((e.value)::numeric)
+          or (e.value)::numeric < 1 or (e.value)::numeric > 999 then
+         return false;
+       end if;
+     end loop;
+     return n between 0 and 18;   -- {} = a skunked day (fished, no fish)
+   end $$;
+   ```
+3. You should see "Success. No rows returned". Nothing else changes: the
+   other checks (only the 18 species, whole numbers 1–999) and every
+   security rule stay as they were.
+
 ## Starting fresh: clearing test catches before you share the app
 This deletes **every catch and photo for everyone** and can't be undone.
 Angler names, PINs and the group are kept, so nobody has to sign in again.

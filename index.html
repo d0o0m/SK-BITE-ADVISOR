@@ -1256,7 +1256,16 @@
   .badge-mini { display: inline-block; vertical-align: -4px; margin-left: 6px; }
   .badge-mini svg { width: 24px; height: 24px; display: block; }
   .badge-pop-icon svg { width: 150px; height: 150px; display: block; margin: 4px auto 10px; }
-  .badge-key { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 10px; }
+  .badge-legend { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .badge-legend-btn { width: 100%; background: var(--water-deep); border: none; padding: 11px 14px; cursor: pointer; text-align: left;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: white; }
+  .badge-legend-btn span { font-weight: 400; opacity: 0.75; }
+  .badge-legend-body { padding: 4px 12px 8px; }
+  .badge-legend-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .badge-legend-row:first-child { border-top: none; }
+  .badge-legend-row svg { width: 48px; height: 48px; flex: none; }
+  .badge-legend-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .badge-legend-rule { font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
   /* ── Personal Bests podium (Big 3 cards + species rows) ── */
   .pb-sub-header {
     font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700;
@@ -2190,9 +2199,17 @@
             <button type="button" data-v="Open Water" onclick="setTallyWater('Open Water')">Open water</button>
           </div>
         </div>
-        <div class="log-field"><label>Fish caught</label></div>
+        <div class="log-field">
+          <label>Fish caught</label>
+          <div class="coach-toggle" id="tallySkunkToggle">
+            <button type="button" data-v="0" onclick="setTallySkunk(false)">Caught fish</button>
+            <button type="button" data-v="1" onclick="setTallySkunk(true)">Skunked 🦨</button>
+          </div>
+        </div>
+        <div id="tallyFishBox">
         <div id="tallyRows"></div>
         <button type="button" class="tally-add-btn" id="tallyAddBtn" onclick="addTallyRow()">+ Add another species</button>
+        </div>
         <div class="log-field" style="margin:12px 0 14px;">
           <label>Notes <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
           <textarea id="tallyNotes" maxlength="2000" placeholder="Spot, bait, who you fished with..."></textarea>
@@ -5122,6 +5139,7 @@ const TALLY_CACHE_KEY = 'sk_tally_cache_v1';   // own tallies, for no-signal vie
 let tallyRows = null;          // signed-in angler's tallies from Supabase, or null
 let tallyFormOpen = false;
 let tallyWater = null;         // 'Ice / Hard Water' | 'Open Water'
+let tallySkunk = false;        // true = a day fished with no fish (counts {})
 let tallyEditing = null;       // the tally being edited, or null for a new one
 let tallyUploading = false;
 let tallyYear = null;          // year shown in My Season
@@ -5166,6 +5184,15 @@ function collapseTallyForm() { showTallyForm(false); }
 function setTallyWater(w) {
   tallyWater = w;
   document.querySelectorAll('#tallyWaterToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === w));
+}
+
+// Skunked: a day fished with no fish. Hides the species rows; counts saves as {}
+function setTallySkunk(on) {
+  tallySkunk = !!on;
+  document.querySelectorAll('#tallySkunkToggle button').forEach(b => b.classList.toggle('active', b.dataset.v === (tallySkunk ? '1' : '0')));
+  document.getElementById('tallyFishBox').style.display = tallySkunk ? 'none' : 'block';
+  const rows = document.getElementById('tallyRows');
+  if (!tallySkunk && rows && !rows.children.length) addTallyRow();
 }
 
 function tallySpeciesList() { return Object.keys(skRecords); }   // all 18, same order as the catch form
@@ -5220,6 +5247,7 @@ function resetTallyForm() {
   setTallyWater(coachAutoWater(m) === 'ice' ? 'Ice / Hard Water' : 'Open Water');
   document.getElementById('tallyRows').innerHTML = '';
   addTallyRow();
+  setTallySkunk(false);
   document.getElementById('tallySaveBtn').textContent = 'Save tally';
   document.getElementById('tallyCancelBtn').style.display = 'none';
 }
@@ -5238,6 +5266,7 @@ function fmtTallyDate(iso, withYear) {
     withYear ? { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
 }
 function tallyFishText(counts) {
+  if (!Object.keys(counts || {}).length) return 'Skunked 🦨';
   return Object.entries(counts || {}).sort((a, b) => b[1] - a[1]).map(([sp, n]) => `${n} ${sp}`).join(', ');
 }
 
@@ -5249,7 +5278,7 @@ function saveTally() {
   if (date > today) { showToast("⚠️ That date hasn't happened yet"); return; }
   const counts = {};
   let bad = false;
-  document.querySelectorAll('#tallyRows .tally-row').forEach(r => {
+  if (!tallySkunk) document.querySelectorAll('#tallyRows .tally-row').forEach(r => {
     const sp = r.querySelector('.tally-sp').value;
     const raw = r.querySelector('.tally-n').value.trim();
     if (!sp && !raw) return;                    // empty row: ignore
@@ -5258,7 +5287,7 @@ function saveTally() {
     counts[sp] = n;
   });
   if (bad) { showToast('⚠️ Each row needs a species and how many (1–999)'); return; }
-  if (!Object.keys(counts).length) { showToast('⚠️ Add at least one species and how many you caught'); return; }
+  if (!tallySkunk && !Object.keys(counts).length) { showToast('⚠️ Add at least one species and how many you caught, or pick Skunked'); return; }
   const lake = document.getElementById('tallyLake').value.trim().slice(0, 100);
   const depth = document.getElementById('tallyDepth').value.trim().slice(0, 50);
   const notes = document.getElementById('tallyNotes').value.trim().slice(0, 2000);
@@ -5405,15 +5434,15 @@ function renderTallySeason() {
     byDay[t.fished_on].n += fish;
     if (lk) byDay[t.fished_on].lakes.add(lk);
   });
-  const topLake = Object.values(byLake).sort((a, b) => b.n - a.n)[0];
-  const best = Object.entries(byDay).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))[0];
+  const topLake = Object.values(byLake).filter(l => l.n > 0).sort((a, b) => b.n - a.n)[0];
+  const best = Object.entries(byDay).filter(d => d[1].n > 0).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))[0];   // skunked days never count
   h += `<div class="tally-stats">
     <div class="tally-stat"><b>${Object.keys(byDay).length}</b><span>days fished</span></div>
     <div class="tally-stat"><b>${total}</b><span>fish caught</span></div>
     ${topLake ? `<div class="tally-stat tally-stat-wide"><b>${escHtml(topLake.name)}</b><span>top lake · ${topLake.n} fish</span></div>` : ''}
-    <div class="tally-stat tally-stat-wide"><b>${escHtml(fmtTallyDate(best[0]))} · ${best[1].n} fish</b><span>best day${best[1].lakes.size ? ' · ' + escHtml([...best[1].lakes].join(', ')) : ''}</span></div>
+    ${best ? `<div class="tally-stat tally-stat-wide"><b>${escHtml(fmtTallyDate(best[0]))} · ${best[1].n} fish</b><span>best day${best[1].lakes.size ? ' · ' + escHtml([...best[1].lakes].join(', ')) : ''}</span></div>` : ''}
   </div>`;
-  h += `<div class="pb-sub-header" style="margin-top:4px;">By species</div>`;
+  if (total) h += `<div class="pb-sub-header" style="margin-top:4px;">By species</div>`;   // none when every day was skunked
   h += Object.entries(bySp).sort((a, b) => b[1] - a[1])
     .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('');
   h += `<div class="pb-sub-header" style="margin-top:16px;">Days</div>`;
@@ -5449,6 +5478,7 @@ function editTally(clientId) {
   setTallyWater(t.water_type || 'Open Water');
   document.getElementById('tallyRows').innerHTML = '';
   Object.entries(t.counts || {}).forEach(([sp, n]) => addTallyRow(sp, n));
+  setTallySkunk(!Object.keys(t.counts || {}).length);
   document.getElementById('tallySaveBtn').textContent = 'Save changes';
   document.getElementById('tallyCancelBtn').style.display = 'block';
   document.getElementById('tallyCtaBtn').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5588,8 +5618,8 @@ function renderCrewFeed() {
   crewData.tallies.forEach(t => {
     if (t.fished_on < since) return;
     items.push({ day: t.fished_on, ts: t.created_at || '', html:
-      `<div class="crew-item"><div class="crew-item-head">${escHtml(crewName(t.member_id))} · ${crewFishTotal(t.counts)} fish</div>
-       <div class="crew-item-sub">${escHtml(tallyFishText(t.counts))}</div></div>` });
+      `<div class="crew-item"><div class="crew-item-head">${escHtml(crewName(t.member_id))} · ${crewFishTotal(t.counts) ? crewFishTotal(t.counts) + ' fish' : 'Skunked 🦨'}</div>
+       ${crewFishTotal(t.counts) ? `<div class="crew-item-sub">${escHtml(tallyFishText(t.counts))}</div>` : ''}</div>` });
   });
   crewData.catches.forEach(c => {
     const day = reginaDate(new Date(c.caught_at).getTime());
@@ -5667,10 +5697,10 @@ function renderCrewStandings() {
   h += list.map(s => {
     const me = s.member_id === currentAngler.member_id;
     const open = crewOpenMember === s.member_id;
-    const detail = open ? `<div class="crew-stand-detail">${Object.entries(s.bySp).sort((a, b) => b[1] - a[1])
-      .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('')}</div>` : '';
+    const detail = open ? `<div class="crew-stand-detail">${s.total ? Object.entries(s.bySp).sort((a, b) => b[1] - a[1])
+      .map(([sp, n]) => `<div class="tally-sp-row"><span>${escHtml(sp)}</span><b>${n}</b></div>`).join('') : '<div class="tally-sp-row"><span>Skunked 🦨 days only</span></div>'}</div>` : '';
     return `<div class="contest-row" onclick="toggleCrewMember('${escHtml(s.member_id)}')">
-        <div class="contest-rank">${medal(s.rank)}</div>
+        <div class="contest-rank">${s.total ? medal(s.rank) : '–'}</div>
         <div class="contest-who"><div class="contest-name">${escHtml(crewName(s.member_id))}${me ? ' (you)' : ''}${crewHookMini(s.member_id, crewYear)}</div>
           <div class="contest-sub">${s.days.size} day${s.days.size === 1 ? '' : 's'} fished · tap for species</div></div>
         <div class="contest-len">${s.total}</div>
@@ -5687,6 +5717,7 @@ function renderCrewStandings() {
 //   Big 3 Day: Walleye, Northern Pike and Yellow Perch on the same day (tallies + catches)
 const HOOK_TIERS = [[150, 'Gold'], [100, 'Silver'], [50, 'Bronze']];
 const BIG3 = ['Walleye', 'Northern Pike', 'Yellow Perch'];
+const SKUNK_MIN = 3;   // Skunk Leader needs at least this many skunked days in the season
 let crewBadgeCache = null;
 
 function computeBadges() {
@@ -5743,8 +5774,26 @@ function computeBadges() {
     if (day > big3[mid].date) big3[mid].date = day;
   });
   Object.entries(big3).forEach(([mid, bd]) => add(mid, bd));
-  // Shelf order: champions, hooks (newest first), Master Angler (A–Z), Big 3 Day
-  const order = { champ: 0, hook: 1, ma: 2, big3: 3 };
+  // Skunk Leader: most skunked days in a season (at least SKUNK_MIN; ties share it).
+  // Live: it can move during the season and locks in when the year ends.
+  // A skunked day = a tally with no fish, and no fish logged by that angler that day.
+  const fishDays = new Set();
+  crewData.tallies.forEach(t => { if (crewFishTotal(t.counts)) fishDays.add(t.member_id + '|' + t.fished_on); });
+  crewData.catches.forEach(c => fishDays.add(c.member_id + '|' + catchDay(c)));
+  const skunk = {};   // year -> member -> Set of days
+  crewData.tallies.forEach(t => {
+    if (crewFishTotal(t.counts) || fishDays.has(t.member_id + '|' + t.fished_on)) return;
+    const y = t.fished_on.slice(0, 4);
+    ((skunk[y] = skunk[y] || {})[t.member_id] = skunk[y][t.member_id] || new Set()).add(t.fished_on);
+  });
+  Object.entries(skunk).forEach(([year, by]) => {
+    const most = Math.max(...Object.values(by).map(d => d.size));
+    if (most < SKUNK_MIN) return;
+    Object.entries(by).filter(([, d]) => d.size === most).forEach(([mid, d]) =>
+      add(mid, { type: 'skunk', year, count: most, date: [...d].sort()[most - 1], live: year === today.slice(0, 4) }));
+  });
+  // Shelf order: champions, hooks (newest first), Master Angler (A–Z), Big 3 Day, Skunk Leader
+  const order = { champ: 0, hook: 1, ma: 2, big3: 3, skunk: 4 };
   Object.values(out).forEach(list => list.sort((a, b) => order[a.type] - order[b.type]
     || (a.type === 'ma' ? a.species.localeCompare(b.species) : (b.date || '').localeCompare(a.date || ''))));
   crewBadgeCache = out;
@@ -5755,12 +5804,14 @@ function badgeTitle(bd) {
   if (bd.type === 'hook') return `${bd.tier} Hook ${bd.year}`;
   if (bd.type === 'champ') return `${bd.year} ${bd.species} Champion`;
   if (bd.type === 'ma') return `Master Angler: ${bd.species}`;
+  if (bd.type === 'skunk') return `Skunk Leader ${bd.year}`;
   return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
 }
 function badgeCaption(bd) {
   if (bd.type === 'hook') return `${bd.tier} Hook`;
   if (bd.type === 'champ') return `${bd.species} Champion`;
   if (bd.type === 'ma') return 'Master Angler';
+  if (bd.type === 'skunk') return 'Skunk Leader';
   return bd.count > 1 ? `Big 3 Day ×${bd.count}` : 'Big 3 Day';
 }
 
@@ -5862,6 +5913,29 @@ function badgeSvg(bd) {
       ${banner(72, escHtml(bd.species.toUpperCase()), '#0b4f6c', '#ffffff', 8, bd.species.length > 9 ? 56 : 0)}</svg>`;
   }
 
+  if (bd.type === 'skunk') {
+    // Skunk Leader: a striped skunk, tail up, on a meadow medal; year on the banner
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+<radialGradient id="${u}b" cx="0.45" cy="0.3" r="0.8"><stop offset="0" stop-color="#eaf5dc"/><stop offset="1" stop-color="#9cc47e"/></radialGradient>
+<linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="0.5" stop-color="#e8b923"/><stop offset="1" stop-color="#8a5f00"/></linearGradient>
+<linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b30"/><stop offset="1" stop-color="#050507"/></linearGradient>
+<linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d9de"/></linearGradient>
+<clipPath id="${u}c"><circle cx="50" cy="47" r="34"/></clipPath></defs>
+<circle cx="50" cy="47" r="38" fill="url(#${u}r)"/><circle cx="50" cy="47" r="34" fill="url(#${u}b)"/>
+<g clip-path="url(#${u}c)"><path d="M10 74C30 66 70 66 90 74V90H10z" fill="#6f9a52"/>
+<path d="M18 72l1.5-5 1 5M24 71l1-4 1.2 4M74 71l1.2-5 1 5M80 72l1-4 1 4" stroke="#4f7a38" stroke-width="1" fill="none"/></g>
+<ellipse cx="46" cy="70.6" rx="22" ry="2.2" fill="#000" opacity="0.18"/>
+<g transform="translate(5 6) scale(0.9)"><path d="M61.5 54.6Q61.5 54.6 62.5 54.7Q63.5 54.7 64.6 54.7Q65.6 54.7 66.6 54.5Q67.7 54.4 68.7 54.1Q69.7 53.9 70.7 53.5Q71.6 53.2 72.6 52.8Q73.5 52.3 74.4 51.8Q75.3 51.3 76.2 50.8Q77.0 50.2 77.8 49.5Q78.6 48.9 79.4 48.2Q80.1 47.5 80.8 46.7Q81.5 46.0 82.1 45.1Q82.7 44.3 83.2 43.5Q83.8 42.6 84.2 41.7Q84.7 40.8 85.1 39.9Q85.5 38.9 85.8 37.9Q86.1 37.0 86.3 36.0Q86.5 35.0 86.6 33.9Q86.8 32.9 86.8 31.8Q86.8 30.8 86.7 29.7Q86.7 28.7 86.5 27.6Q86.3 26.5 86.0 25.5Q85.7 24.4 85.3 23.4Q84.8 22.3 84.3 21.4Q83.7 20.4 83.0 19.4Q82.4 18.5 81.6 17.6Q80.8 16.8 79.9 16.0Q79.0 15.3 78.0 14.7Q77.0 14.0 76.0 13.5Q74.9 13.0 73.8 12.7Q72.7 12.3 71.6 12.1Q70.5 11.9 69.4 11.8Q68.3 11.7 67.1 11.8Q66.0 11.8 64.9 12.0Q63.8 12.1 62.7 12.4Q61.6 12.7 60.5 13.1Q59.4 13.4 58.3 13.9Q57.2 14.4 56.2 15.0Q55.1 15.6 54.0 16.3Q53.0 17.0 52.0 18.1Q51.1 19.1 52.0 22.0Q52.9 24.9 54.2 25.2Q55.4 25.6 56.4 25.8Q57.4 26.0 58.3 26.2Q59.2 26.5 59.9 26.7Q60.7 27.0 61.3 27.2Q62.0 27.5 62.5 27.8Q63.0 28.1 63.4 28.4Q63.8 28.7 64.0 28.9Q64.3 29.2 64.4 29.5Q64.6 29.8 64.6 30.0Q64.7 30.3 64.7 30.4Q64.6 30.6 64.5 30.8Q64.4 30.9 64.3 31.0Q64.2 31.1 64.0 31.1Q63.9 31.2 63.7 31.2Q63.6 31.2 63.5 31.2Q63.3 31.1 63.2 31.1Q63.1 31.1 63.1 31.1Q63.0 31.0 62.9 31.0Q62.9 31.0 62.9 31.1Q62.8 31.1 62.8 31.1Q62.8 31.2 62.8 31.3Q62.8 31.4 62.8 31.5Q62.8 31.6 62.8 31.8Q62.9 31.9 62.9 32.1Q62.9 32.3 62.9 32.6Q62.9 32.8 62.9 33.0Q62.9 33.3 62.9 33.5Q62.8 33.8 62.8 34.1Q62.8 34.4 62.7 34.7Q62.7 35.1 62.6 35.4Q62.6 35.7 62.5 36.1Q62.4 36.4 62.3 36.8Q62.2 37.2 62.1 37.6Q61.9 38.0 61.8 38.4Q61.6 38.8 61.4 39.2Q61.2 39.7 61.0 40.1Q60.7 40.5 60.4 41.0Q60.1 41.5 59.8 41.9Q59.4 42.4 59.0 42.9Z" fill="url(#${u}k)" stroke="#111" stroke-width="2.4" stroke-dasharray="0.1 1.6" stroke-linecap="round"/>
+<path d="M60.5 51.0Q60.5 51.0 61.6 50.9Q62.6 50.7 63.6 50.4Q64.6 50.2 65.6 49.8Q66.6 49.5 67.5 49.0Q68.4 48.6 69.3 48.1Q70.2 47.5 71.0 46.9Q71.8 46.3 72.5 45.7Q73.3 45.0 73.9 44.3Q74.6 43.5 75.2 42.8Q75.8 42.0 76.3 41.2Q76.8 40.3 77.2 39.5Q77.6 38.6 78.0 37.7Q78.3 36.8 78.6 35.9Q78.8 35.0 79.0 34.1Q79.1 33.2 79.2 32.2Q79.2 31.3 79.2 30.4Q79.1 29.4 78.9 28.5Q78.8 27.6 78.5 26.7Q78.2 25.8 77.8 25.0Q77.4 24.1 76.9 23.3Q76.4 22.6 75.7 21.8Q75.1 21.1 74.3 20.5Q73.6 19.9 72.8 19.4Q71.9 18.9 71.0 18.6Q70.1 18.2 69.1 17.9Q68.2 17.7 67.1 17.6Q66.1 17.4 65.0 17.4Q64.0 17.4 62.8 17.6Q61.7 17.7 60.5 17.9Q59.4 18.1 58.1 18.5Q56.9 18.8 55.6 19.3Q54.4 19.8 53.0 20.4Q51.7 21.0 52.0 22.0Q52.3 23.0 53.7 22.8Q55.1 22.6 56.3 22.5Q57.6 22.4 58.7 22.3Q59.8 22.3 60.8 22.4Q61.8 22.5 62.7 22.7Q63.6 22.8 64.3 23.0Q65.1 23.3 65.7 23.5Q66.3 23.8 66.8 24.1Q67.3 24.4 67.7 24.7Q68.1 25.1 68.4 25.4Q68.8 25.7 69.0 26.1Q69.2 26.4 69.4 26.8Q69.6 27.1 69.8 27.5Q69.9 27.8 70.0 28.2Q70.1 28.6 70.2 29.0Q70.3 29.4 70.3 29.9Q70.4 30.3 70.4 30.8Q70.4 31.3 70.4 31.8Q70.4 32.3 70.3 32.8Q70.2 33.3 70.1 33.9Q70.0 34.4 69.9 35.0Q69.7 35.5 69.5 36.1Q69.3 36.7 69.1 37.3Q68.8 37.8 68.5 38.4Q68.2 39.0 67.9 39.6Q67.5 40.1 67.1 40.7Q66.7 41.3 66.3 41.8Q65.8 42.3 65.3 42.9Q64.8 43.4 64.2 43.9Q63.7 44.4 63.1 44.9Q62.4 45.3 61.7 45.8Q61.0 46.2 60.2 46.6Z" fill="url(#${u}w)" stroke="#fff" stroke-width="1.4" stroke-dasharray="0.1 1.3" stroke-linecap="round"/>
+<path d="M16 62C17 60.4 19 59.2 21 58.4C22 53.6 26 50.4 31 50.2C36 47.6 43 44.4 50 43.6C58 42.6 65 44.6 68.5 50C71.5 55 70.5 62 67.5 65.5L67 70L62.6 70.4L62 67C55 68.6 46 69 39 67.6L38.4 70.6L34 71L33.6 66.2C29 65.8 24.5 64.6 21 63.6C18.5 63 15.5 62.6 13 61.5Z" fill="url(#${u}k)"/>
+<path d="M28 51.4C28.4 47.6 32 47 32.8 50.2Z" fill="#111"/><path d="M29.2 50.6C29.6 48.8 31.2 48.6 31.6 50Z" fill="#666"/>
+<path d="M20.5 57.8C22.5 55.6 25 53.6 28.5 52.4C33 49.6 41 46 50 45C58 44 64.5 46.2 68.3 50.6C64 49 58.5 48.4 52 48.8C45 49.2 39 50.6 34.5 52.2C31 53.4 28 53.8 25.5 55C23 56.2 20.5 57.4 18.5 58.4Z" fill="url(#${u}w)"/>
+<path d="M42 49.2C49 47 57 46.6 66.5 49.8" stroke="#0a0a0c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="16.2" cy="61.8" rx="1.5" ry="1.2" fill="#000"/><circle cx="24.4" cy="57.4" r="1.25" fill="#000"/><circle cx="24.8" cy="57" r="0.4" fill="#fff"/>
+<path d="M33.6 71h4.6M62.4 70.4h4.6" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></g>
+      ${banner(76, escHtml(bd.year), '#0b4f6c', '#ffffff', 11)}</svg>`;
+  }
+
   // Big 3 Day: a big gold 3 on a gold-rimmed crest
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
     <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9bc4"/><stop offset="1" stop-color="#083c53"/></linearGradient>
@@ -5897,9 +5971,7 @@ function renderCrewBadges() {
   const all = computeBadges();
   const mids = Object.keys(all).sort((a, b) => (a === currentAngler.member_id ? -1 : b === currentAngler.member_id ? 1 : 0)
     || all[b].length - all[a].length || crewName(a).localeCompare(crewName(b)));
-  const key = `<div class="badge-key">Hooks: Bronze 50 · Silver 100 · Gold 150 fish from tallies in a season.
-    Champion: longest fish of a species in an ended contest. Master Angler: a catch at or over the
-    program size (Refs → Records &amp; Programs). Big 3 Day: walleye, pike and perch on the same day.</div>`;
+  const key = crewBadgeLegend();
   if (!mids.length) {
     panel.innerHTML = `<div class="angler-msg">No badges yet. Log tallies and catches to earn them.</div>${key}${crewUpdatedLine()}`;
     return;
@@ -5911,6 +5983,27 @@ function renderCrewBadges() {
     </div>`).join('') + key + crewUpdatedLine();
 }
 
+// "How to earn badges": a collapsed picture legend of every badge (shown even before anyone earns one)
+let crewLegendOpen = false;
+function toggleCrewLegend() { crewLegendOpen = !crewLegendOpen; renderCrewBadges(); }
+function crewBadgeLegend() {
+  const y = reginaDate(Date.now()).slice(0, 4);
+  const rows = [
+    [{ type: 'hook', tier: 'Bronze', year: y }, 'Bronze Hook', '50 fish from tallies in a season (Jan 1 – Dec 31)'],
+    [{ type: 'hook', tier: 'Silver', year: y }, 'Silver Hook', '100 fish from tallies in a season'],
+    [{ type: 'hook', tier: 'Gold', year: y }, 'Gold Hook', '150 fish from tallies in a season. Each season shows your best hook'],
+    [{ type: 'champ', species: 'Walleye', year: y }, 'Contest Champion', 'Longest fish of a species when a contest ends (one per species)'],
+    [{ type: 'ma', species: 'Walleye' }, 'Master Angler', 'A logged catch at or over the program size for its species (Refs → Records &amp; Programs)'],
+    [{ type: 'big3', count: 1 }, 'Big 3 Day', 'Walleye, Northern Pike and Yellow Perch on the same day, from tallies and catches'],
+    [{ type: 'skunk', year: y, count: SKUNK_MIN }, 'Skunk Leader', `Most skunked days in a season (at least ${SKUNK_MIN}). It moves to whoever passes the leader until the year ends`]
+  ];
+  return `<div class="badge-legend">
+    <button class="badge-legend-btn" onclick="toggleCrewLegend()">How to earn badges: <span>${crewLegendOpen ? 'Click to hide' : 'Click to view'}</span></button>
+    ${crewLegendOpen ? `<div class="badge-legend-body">${rows.map(([bd, name, rule]) => `<div class="badge-legend-row">
+      ${badgeSvg(bd)}<div><div class="badge-legend-name">${name}</div><div class="badge-legend-rule">${rule}</div></div></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
 // Badge details in the catch details pop-up (its own Close button and tap-outside)
 function openBadge(mid, i) {
   const bd = (computeBadges()[mid] || [])[i];
@@ -5920,6 +6013,7 @@ function openBadge(mid, i) {
   if (bd.type === 'hook') text = `Reached ${bd.need} fish from tallies in the ${escHtml(bd.year)} season on ${escHtml(when)} (season total so far: ${bd.total}).`;
   else if (bd.type === 'champ') text = `Longest ${escHtml(bd.species)} in ${escHtml(bd.contest)}: ${escHtml(fmtLen(bd.length))}. The contest ended ${escHtml(when)}.`;
   else if (bd.type === 'ma') text = `First ${escHtml(bd.species)} at or over the Master Angler size (${masterAnglerSizes[bd.species]}"): ${escHtml(fmtLen(bd.length))} on ${escHtml(when)}.`;
+  else if (bd.type === 'skunk') text = `Most skunked days in the ${escHtml(bd.year)} season: ${bd.count} days fished with no fish${bd.live ? '. It moves to whoever passes them before the year ends' : ''}. Latest: ${escHtml(when)}.`;
   else text = `Walleye, Northern Pike and Yellow Perch on the same day${bd.count > 1 ? `, ${bd.count} times` : ''}. Latest: ${escHtml(when)}.`;
   document.getElementById('contestCatchTitle').textContent = badgeTitle(bd);
   document.getElementById('contestCatchSub').textContent = crewName(mid);
