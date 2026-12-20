@@ -57,17 +57,16 @@ rename or reorder tabs unless Kirk asks for it explicitly.
 |---|-----|---------|
 | 1 | **Bite** | Live conditions from GPS + weather API, overall bite rating, Conditions Breakdown "stoplight" (red/yellow/green per factor) with science popups |
 | 2 | **Tackle** | Species Targeting Coach: pick one of the 18 species, ice / open water, season, clarity and an optional water temperature; sourced advice from the rulebook (`coachRules`) adjusted by today's Bite tab conditions |
-| 3 | **Refs** | Official Saskatchewan resources and links, social media resources, knot & rig resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101) |
+| 3 | **Refs** | Grouped references (Dec 2026): Regulations & Licences; Records & Programs (SCPO provincial records table, hardcoded values; Master Angler program); Lakes & Ice Safety (SaskLakes.ca, Lifesaving Society ice chart, collapsed Saskatchewan Fishing Guides); Social Media & Community; Knot & Rig Resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101); Fishing Science (from the old Library tab: solunar, barometric pressure, lure colour & light, walleye biology, each collapsed) |
 | 4 | **Maps** | Embedded Google My Maps (SK Anglers Map), bathymetry resources (C-Map Genesis, GPS Nautical) |
-| 5 | **Library** | Reference science: solunar theory, barometric pressure, lure colour / light spectrum by depth, walleye biology, SK resources, ice safety |
-| 6 | **Trophies** | Trophy Room: catch logging with photo, Personal Bests podium, SCPO provincial records table (hardcoded values; no live fetch yet), provincial record alerts, Master Angler program, CSV export |
+| 5 | **Crew** | Reporting (Dec 2026, replaced Library): Personal Bests podium, My Season, Contests. Planned next: live feed, crew season standings, badges |
+| 6 | **Log** | Input (was Trophies; hero "Log Book"): sign-in, + Log a Catch (photo, provincial record alerts), + Log a Tally, older-catches box with CSV export, organizer boxes |
 
 **Panel IDs** (the names don't match the tab labels): Bite = `panel-dashboard`,
 Tackle = `panel-tackle`, Refs = `panel-reference`, Maps = `panel-maps`,
-Library = `panel-regs`, Trophies = `panel-log`. In the HTML the panels appear
-in this order: dashboard, tackle, reference, **regs (Library), maps**, log.
-Library comes before Maps in the HTML even though Maps comes first in the tab
-bar. The tab bar order above is correct.
+Crew = `panel-crew`, Log = `panel-log`. The HTML panels are in tab bar
+order. (The old Library panel `panel-regs` and its `'regs'` tab name are
+gone; its content is in Refs.)
 
 ### Key features to keep working (regression checklist)
 
@@ -155,7 +154,21 @@ in the water with the highest probability of success as fast as I can")
 - A skipped season shows its reason instead of a plan. With no signal a
   line says it's the season's base plan
 
-**Trophies tab**
+**Refs tab** (grouped Dec 2026; Kirk: "clearly groups - records, socials,
+regulatory etc.")
+- Group headings (`.section-divider`), in order: Regulations & Licences →
+  Records & Programs → Lakes & Ice Safety → Social Media & Community →
+  Knot & Rig Resources → Fishing Science
+- Records & Programs holds the SK Provincial Records card and the SK
+  Master Angler Program card (both collapsed, moved from Trophies with
+  their IDs and toggles)
+- Saskatchewan Fishing Guides and each Fishing Science topic are collapsed
+  teal "Click to view" cards (`toggleRefSection(key)`); every card from the
+  old Library tab is there (20 `.lib-card`s), plus the disclaimer at the
+  bottom
+
+**Crew and Log tabs** (Trophies was split in Dec 2026: Crew = reporting,
+Log = input; the items below still apply, wherever they now sit)
 - Catch log with photo upload; Personal Best is decided by **length in
   inches only**; a **length and a photo are required** to save, weight is
   optional. The photo can come from the camera or the photo library (no
@@ -167,12 +180,15 @@ in the water with the highest probability of success as fast as I can")
   queue first, then uploaded to Supabase (photo shrunk to ≤1600 px JPEG).
   With no signal it waits ("⏳ Waiting for signal to upload") and uploads
   when signal returns. Every catch is kept in the cloud, not just the top 3
-- **Trophy Room order** (top to bottom): hero card (with the sign-in
+- **Log tab order** (top to bottom): "Log Book" hero (with the sign-in
   button top right) → gold **+ Log a Catch** button → teal outline
-  **+ Log a Tally** button → Personal Bests podium → My Season →
-  Contests → Master Angler → SK Provincial Records → older-catches
-  box (when shown) → Anglers (Organizer) → Contests (Organizer). Kirk's
-  layout (Dec 2026); keep the organizer boxes at the very bottom
+  **+ Log a Tally** button → older-catches box (when shown) → Anglers
+  (Organizer) → Contests (Organizer); keep the organizer boxes at the
+  very bottom
+- **Crew tab order**: "The Crew" hero → Personal Bests podium → My
+  Season → Contests. The podium is shown only on Crew (`switchTab()`
+  expands `pbWrapper` there and collapses it on every other tab). My
+  Season's Edit switches to the Log tab and opens the tally form there
 - Personal Bests podium: teal "My All-Time Podium" header, **always open**
   (no toggle; Kirk's choice, Dec 2026). Inside: "SK Big 3" (Walleye,
   Northern Pike, Yellow Perch): the all-time 🥇 of each one logged, as the
@@ -263,7 +279,7 @@ in the water with the highest probability of success as fast as I can")
 - The catch form starts **collapsed** behind the full-width gold
   **+ Log a Catch** button (`.log-cta-btn`); open, the button reads
   "Close the catch form"
-- **Sign-in:** a small button at the top right of the Trophy Room hero
+- **Sign-in:** a small button at the top right of the Log tab hero
   (`#anglerChip`) shows "Sign in", or the angler's name once signed in. It
   opens the **Angler Sign-In** pop-up (`#anglerModal`): tap your name →
   choose or enter a 4-digit PIN; signed in it shows "Signed in as …" and
@@ -277,7 +293,7 @@ in the water with the highest probability of success as fast as I can")
   ready-made message: the live app link `APP_URL` +
   `?invite=<angler id>`, Add to Home Screen steps (iPhone and Android) and
   PIN steps. The app sends and stores nothing. Opening an invite link with
-  nobody signed in goes to Trophies with that angler's PIN screen; signed
+  nobody signed in goes to the Log tab with that angler's PIN screen; signed
   in, or an unknown id, it does nothing
 - With no signal, or if the Supabase library can't load, every tab keeps
   working; the sign-in pop-up just says it can't connect and offers Try again.
@@ -343,8 +359,8 @@ fixes:
   `<div>` open/close tags balance, especially around tab panels.
 - **CSS class toggling alone is NOT enough.** Tab switching must set
   `element.style.display` explicitly (`'block'` / `'none'`) on the panels.
-- The Trophies catch log sections are wrapped in `catchLogWrapper` and
-  `pbWrapper` divs with `style="display:none"` **written directly into the
+- The catch log sections are wrapped in `catchLogWrapper` (Log tab) and
+  `pbWrapper` (Crew tab) divs with `style="display:none"` **written directly into the
   HTML**, as one of several independent hiding layers. Do not remove these
   wrappers or their inline styles.
 - Any NEW section added to a tab goes **inside that tab's panel container**,
@@ -448,8 +464,9 @@ Everything shares one file, one CSS scope and one global JS scope.
   token.
 - **Community resources already in the app:** Ice Shanty SK, Sask Fishing
   Club Facebook group, C-Map Genesis, GPS Nautical, and SaskLakes.ca (lake
-  guide, privately run; last link in Refs → Official Resources at Kirk's
-  request).
+  guide, privately run; first link in Refs → Lakes & Ice Safety since the
+  Dec 2026 regrouping; before that it was the last Official Resources link
+  at Kirk's request).
 - **Knots:** the app has no knot instructions of its own. The Refs tab's
   "Knot & Rig Resources" section is three outside links: Fishing Knots by
   Grog (animatedknots.com), Rigs by Dr. Fish, and Outdoor Canada: Walleye
@@ -469,8 +486,8 @@ patterns.
 - **Collapsible sections:** dark teal button header with inline
   "Click to view" / "Click to hide" text. Not pill buttons, not chevron
   icons. Reuse the existing collapsible markup and CSS classes.
-- **Hero cards:** each tab opens with a gradient hero card. Refs, Library,
-  Maps and Trophies use `tab-hero`. Bite uses `bite-hero`, and Tackle uses
+- **Hero cards:** each tab opens with a gradient hero card. Refs, Maps,
+  Crew and Log use `tab-hero`. Bite uses `bite-hero`, and Tackle uses
   `today-tackle` (with `tab-hero-label` / `tab-hero-title` / `tab-hero-sub`
   inside it). New tabs or major sections follow the `tab-hero` pattern.
 - **Card layouts:** compact, consistent spacing, readable outdoors in
@@ -526,11 +543,15 @@ block 2115–4867._
   - Bite: `panel-dashboard` (~1280–1345)
   - Tackle: `panel-tackle` (~1333–1405)
   - Refs: `panel-reference` (~1493–1594)
-  - Library: `panel-regs` (~1597–1747)
-  - Maps: `panel-maps` (~1750–1809)
-  - Trophies: `panel-log` (~1812–2059)
-  - Note: in the HTML, Library (`panel-regs`) comes before Maps, although
-    Maps comes first in the tab bar.
+  - Maps: `panel-maps`
+  - Crew: `panel-crew` (Dec 2026; podium `pbWrapper`, My Season
+    `#tallySeasonCard`, Contests `#contestCard`)
+  - Log: `panel-log` (was Trophies)
+  - The HTML panels are in tab bar order. Refs (`panel-reference`) also
+    holds `#recordsCard` and `#maCard` since Dec 2026, and the old Library
+    cards inside `.ref-sec-card` sections (`#refSec-<key>` /
+    `#refSecLabel-<key>`, keys `skguides`, `solunar`, `pressure`,
+    `colour`, `walleye`; CSS `.ref-sec-*`).
 - Scroll-area container: `<div class="scroll-area">` (~1277–2061), wraps all
   six panels; CSS `.scroll-area` ~line 82.
 - Weather / GPS fetch functions: `initLocation()` (~2144, GPS, falls back to
@@ -615,7 +636,7 @@ block 2115–4867._
   `renderCatchCards()` (~4321, into `#catchCardsContainer`), `showToast()`
   (~4405; stays 3.2–8 s by message length, `toastTimer` restarts it).
 - Personal Bests / medal functions: `assignMedals()` (~4200, sorts by length,
-  🥇🥈🥉); `collapsePersonalBests()` (~3920, on leaving Trophies),
+  🥇🥈🥉); `collapsePersonalBests()` (~3920, on every tab but Crew),
   `expandPersonalBests()` (~3930; shows `pbWrapper` and the podium, always
   open). Since phase 3 nothing is
   trimmed on save; `renderCatchCards()` uses `assignMedals(...).slice(0, 3)`.
@@ -661,18 +682,19 @@ block 2115–4867._
   inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
   with a `Click to view` / `Click to hide` label span, and a body div with
   `style="display:none"`. Toggles: `toggleCoachMore`, `toggleMA`,
-  `toggleRecords`, `toggleLogForm`. Section
+  `toggleRecords`, `toggleLogForm`, `toggleRefSection(key)` (Refs). Section
   titles above the cards use `.catches-section-header` (CSS ~1077).
 - `tab-hero` CSS: `.tab-hero`, `.tab-hero-label`, `.tab-hero-title`,
   `.tab-hero-sub` (~831–870), plus legacy `.lib-hero*` aliases (~871–874).
-  Used by Refs, Library, Maps and Trophies. Bite uses `.bite-hero`; Tackle
+  Used by Refs, Maps, Crew and Log. Bite uses `.bite-hero`; Tackle
   uses `.today-tackle` with `tab-hero-*` children.
 - Base64 icon location (`<link rel="apple-touch-icon">`): line 11 (180×180
   PNG data URI); line 12 is `<link rel="icon">` (192×192, data URI).
 - Unused code (found during mapping, left in place): `regData`,
   `renderRegs()`, `renderRegCards()`, `toggleReg()`, `filterRegs()`
   (~3645–3749) are never called; `.knot-*` CSS (~566–581) has no matching
-  markup.
+  markup; `.lib-section-header` CSS has had no markup since the Library
+  cards moved to Refs (Dec 2026).
 - Supabase backend (not used by `index.html` yet): `supabase/schema.sql`
   (tables `groups`, `members`, `member_devices`, `catches`, `contests`,
   `tallies` (Log a Tally; `counts` jsonb checked by
@@ -683,11 +705,11 @@ block 2115–4867._
   `contest_leaderboard`; private photo bucket `catch-photos` with paths
   `<group_id>/<member_id>/<file>.jpg`). `supabase/SETUP.md` is Kirk's setup
   guide; `supabase/tests/` holds local-only security tests.
-- Angler sign-in (phase 2), Trophies tab: Supabase library `<script async>`
+- Angler sign-in (phase 2), Log tab (was Trophies): Supabase library `<script async>`
   tag just before the main `<script>`; markup: hero button `#anglerChip`
   (`#anglerHeaderName`), pop-up `#anglerModal` (`#anglerPanel`) next to
   `#contestCatchModal`, and `#anglerAdminSection` (`#anglerAdminBody`,
-  `#newAnglerName`, `#anglerAdminList`) near the bottom of Trophies; CSS `.angler-*` at the
+  `#newAnglerName`, `#anglerAdminList`) near the bottom of the Log tab; CSS `.angler-*` at the
   end of the `<style>` block. JS after `toggleMA()`: constants
   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`; state `sbClient`,
   `currentAngler`, `anglerList`, `anglerPick`, `anglerMessage`,
