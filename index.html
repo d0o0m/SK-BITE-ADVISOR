@@ -726,6 +726,13 @@
     border-bottom: 2px solid var(--water-light);
     margin-bottom: 10px;
   }
+  /* Refs: collapsed sections (same teal header as the other "Click to view" cards) */
+  .ref-sec-btn {
+    width: 100%; background: var(--water-deep); border: none; padding: 12px 14px; cursor: pointer;
+    text-align: left; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: white;
+  }
+  .ref-sec-label { font-weight: 400; opacity: 0.75; }
+  .ref-sec-body { padding: 10px 10px 2px; }
   .lib-card {
     display: block;
     background: var(--surface);
@@ -1504,11 +1511,11 @@
     <div class="tab-hero">
       <div class="tab-hero-label">SK Bite Advisor</div>
       <div class="tab-hero-title">Quick References</div>
-      <div class="tab-hero-sub">Official regulations, licences, seasons & community resources for Saskatchewan anglers</div>
+      <div class="tab-hero-sub">Regulations · Records · Lakes &amp; ice safety · Community · Knots · Fishing science</div>
     </div>
 
+    <div class="section-divider">Regulations &amp; Licences</div>
     <div class="card">
-      <div class="card-title">Official Resources</div>
       <a class="link-card" href="https://www.saskatchewan.ca/residents/parks-culture-heritage-and-sport/hunting-trapping-and-angling/angling/regulations" target="_blank">
         <div class="link-card-left">
           <div class="link-card-icon">📖</div>
@@ -1529,7 +1536,7 @@
         </div>
         <div class="link-arrow">›</div>
       </a>
-      <a class="link-card" href="https://www.saskatchewan.ca/residents/parks-culture-heritage-and-sport/hunting-trapping-and-angling/angling/season-dates-and-limits" target="_blank">
+      <a class="link-card" href="https://www.saskatchewan.ca/residents/parks-culture-heritage-and-sport/hunting-trapping-and-angling/angling/season-dates-and-limits" target="_blank" style="margin-bottom:0;">
         <div class="link-card-left">
           <div class="link-card-icon">📅</div>
           <div>
@@ -1539,478 +1546,28 @@
         </div>
         <div class="link-arrow">›</div>
       </a>
-      <a class="link-card" href="https://sasklakes.ca/" target="_blank">
-        <div class="link-card-left">
-          <div class="link-card-icon">🏞️</div>
-          <div>
-            <div class="link-card-title">SaskLakes.ca</div>
-            <div class="link-card-sub">Guide to about 6,000 SK lakes: location, fishing zone and size</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
     </div>
 
-    <div class="card">
-      <div class="card-title">Social Media Resources</div>
-      <a class="link-card" href="https://www.iceshanty.com/ice_fishing/index.php?board=28.0" target="_blank">
-        <div class="link-card-left">
-          <div class="link-card-icon">🧊</div>
-          <div>
-            <div class="link-card-title">Ice Shanty SK</div>
-            <div class="link-card-sub">Saskatchewan ice fishing forum & reports</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-      <a class="link-card" href="https://www.facebook.com/groups/Saskatchewanfishingclub/" target="_blank" style="margin-bottom:0;">
-        <div class="link-card-left">
-          <div class="link-card-icon">📘</div>
-          <div>
-            <div class="link-card-title">Facebook: Sask Fishing Club</div>
-            <div class="link-card-sub">Community reports, tips & catch photos</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-    </div>
-
-    <div class="section-divider">Knot & Rig Resources</div>
-
-    <div class="card">
-      <a class="link-card" href="https://www.animatedknots.com/fishing-knots" target="_blank">
-        <div class="link-card-left">
-          <div class="link-card-icon">🎬</div>
-          <div>
-            <div class="link-card-title">Fishing Knots by Grog</div>
-            <div class="link-card-sub">Animated step-by-step knot tying for every fishing knot</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-      <a class="link-card" href="https://drfishtackle.com/blogs/how-to/how-to-choose-fishing-rigs-9-fishing-rigs-help-you-catch-more-fish?srsltid=AfmBOorm0PcLdD7ByR3Jj1UYTN0r_23UIFmxXK-0MYaXlIV-x75SCw25" target="_blank">
-        <div class="link-card-left">
-          <div class="link-card-icon">🎣</div>
-          <div>
-            <div class="link-card-title">Rigs by Dr. Fish</div>
-            <div class="link-card-sub">9 essential fishing rigs — how to choose and tie them</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-      <a class="link-card" href="https://www.outdoorcanada.ca/bottom-bouncing-for-walleye-your-complete-guide/2/" target="_blank" style="margin-bottom:0;">
-        <div class="link-card-left">
-          <div class="link-card-icon">🇨🇦</div>
-          <div>
-            <div class="link-card-title">Outdoor Canada: Walleye Bottom Bouncing 101</div>
-            <div class="link-card-sub">Complete guide to bottom bouncing for walleye</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-    </div>
-
-  </div>
-
-  <!-- ===== LIBRARY ===== -->
-  <div class="panel" id="panel-regs" style="display:none;">
-
-    <div class="tab-hero">
-      <div class="tab-hero-label">SK Bite Advisor</div>
-      <div class="tab-hero-title">Reference Library</div>
-      <div class="tab-hero-sub">The science & Saskatchewan knowledge behind every recommendation in this app</div>
-    </div>
-
-    <!-- SOLUNAR THEORY -->
-    <div class="lib-section-header">Solunar Theory</div>
-
-    <a class="lib-card" href="https://en.wikipedia.org/wiki/Solunar_theory" target="_blank">
-      <div class="lib-card-tag">Wikipedia</div>
-      <div class="lib-card-title">Solunar Theory — Overview</div>
-      <div class="lib-card-body">The foundational Wikipedia article on John Alden Knight's 1926 theory: how sun and moon positions drive major and minor feeding windows for fish and wildlife.</div>
-    </a>
-
-    <a class="lib-card" href="https://solunarforecast.com/solunartheory.aspx" target="_blank">
-      <div class="lib-card-tag">Science</div>
-      <div class="lib-card-title">Knight's Original Solunar Research</div>
-      <div class="lib-card-body">Knight examined 200 record catches — over 90% occurred during new moon and within active solunar periods. Explains major periods (moon overhead/underfoot) and minor periods (moonrise/moonset).</div>
-    </a>
-
-    <a class="lib-card" href="https://mackslure.com/blogs/mack-attack/evolution-of-the-solunar-tables-theory-for-fishing" target="_blank">
-      <div class="lib-card-tag">Research</div>
-      <div class="lib-card-title">Evolution of Solunar Tables</div>
-      <div class="lib-card-body">How Knight's theory has been refined over decades, including Dr. Frank Brown's oyster experiments in the 1950s that independently confirmed lunar influence on biological rhythms.</div>
-    </a>
-
-    <a class="lib-card" href="https://tides4fishing.com/solunar-tables/solunar-theory" target="_blank">
-      <div class="lib-card-tag">Reference</div>
-      <div class="lib-card-title">Major vs. Minor Periods Explained</div>
-      <div class="lib-card-body">Clear breakdown of the 4 daily solunar periods: 2-hour major windows when moon is overhead or underfoot, and 1-hour minor windows at moonrise and moonset.</div>
-    </a>
-
-    <!-- BAROMETRIC PRESSURE -->
-    <div class="lib-section-header">Barometric Pressure & Fish Behaviour</div>
-
-    <a class="lib-card" href="https://virtualangling.com/fish/walleye/barometric-pressure-what-it-means-for-fish-and-fishing/" target="_blank">
-      <div class="lib-card-tag">Walleye</div>
-      <div class="lib-card-title">Barometric Pressure & the Swim Bladder</div>
-      <div class="lib-card-body">Guide Brian Brosdahl explains how pressure changes affect walleye swim bladders, why stable pressure produces the best bite, and what readings (29.90–30.05 inHg) signal peak conditions.</div>
-    </a>
-
-    <a class="lib-card" href="https://www.outdoorsfirst.com/walleye/article/walleyes-and-weather/" target="_blank">
-      <div class="lib-card-tag">Science</div>
-      <div class="lib-card-title">Walleyes and Weather — NWS Meteorologist</div>
-      <div class="lib-card-body">A 20-year National Weather Service meteorologist explains how the "hand of the atmosphere" analogy works for walleye, why falling pressure triggers the best bites, and how wind direction correlates with feeding.</div>
-    </a>
-
-    <a class="lib-card" href="https://mackslure.com/blogs/mack-attack/the-science-of-barometric-pressure-on-fall-winter-walleye" target="_blank">
-      <div class="lib-card-tag">Tactics</div>
-      <div class="lib-card-title">Pressure Science for Fall & Winter Walleye</div>
-      <div class="lib-card-body">Specific lure and presentation adjustments for high, falling, and rising pressure systems. Explains how plankton rise during low pressure drives the full food chain upward.</div>
-    </a>
-
-    <a class="lib-card" href="https://inthespread.com/blog/weather-patterns-fishing-how-barometric-pressure-affects-fish-behavior-346" target="_blank">
-      <div class="lib-card-tag">Science</div>
-      <div class="lib-card-title">Weather Patterns & Fish Behaviour</div>
-      <div class="lib-card-body">Species-specific pressure responses: walleye, trout, pike, and others. Research from the Gulf of Mexico on yellowfin tuna demonstrates strong pressure/catch rate correlations.</div>
-    </a>
-
-    <!-- LURE COLOUR SCIENCE -->
-    <div class="lib-section-header">Lure Colour & Light Science</div>
-
-    <a class="lib-card" href="https://www.fix.com/blog/view-from-below-lures-underwater/" target="_blank">
-      <div class="lib-card-tag">Physics</div>
-      <div class="lib-card-title">View From Below: How Lures Look Underwater</div>
-      <div class="lib-card-body">Red disappears within 15–20ft, orange next, then yellow, green, and finally blue. At 40–50ft the world appears entirely grey-blue-black. A foundational read on light attenuation and what fish actually see.</div>
-    </a>
-
-    <a class="lib-card" href="https://fishingword.com/newbie-guide/lure-color-science-underwater-visibility/" target="_blank">
-      <div class="lib-card-tag">Science</div>
-      <div class="lib-card-title">Lure Color Science: Depth & Visibility Guide</div>
-      <div class="lib-card-body">Detailed breakdown of colour penetration depths in freshwater, how tannin-stained water reverses standard rules (warm colours actually penetrate furthest in tea-coloured water), and when contrast matters more than colour.</div>
-    </a>
-
-    <a class="lib-card" href="https://www.glangler.com/blogs/articles/lure-visibility" target="_blank">
-      <div class="lib-card-tag">Great Lakes</div>
-      <div class="lib-card-title">Lure Visibility — Jim Bedford, Great Lakes Angler</div>
-      <div class="lib-card-body">Precise colour penetration depths: red 15ft, orange 20ft, yellow 45ft, green 65ft, blue 110ft, violet 70ft. Covers UV light, fluorescent finishes, and chemiluminescent options for walleye and trout.</div>
-    </a>
-
-    <a class="lib-card" href="https://masterfishingmag.com/how-do-fish-see-underwater/" target="_blank">
-      <div class="lib-card-tag">Biology</div>
-      <div class="lib-card-title">How Fish See Underwater — Spectral Science</div>
-      <div class="lib-card-body">Advanced dive into spectral attenuation, polarized light, UV vision in salmonids, Snell's Window, and why metallic hammered finishes outperform flat mirror finishes at depth.</div>
-    </a>
-
-    <!-- WALLEYE BIOLOGY -->
-    <div class="lib-section-header">Walleye Vision & Biology</div>
-
-    <a class="lib-card" href="https://www.si.com/onsi/fishing/freshwater/why-walleye-eyes-glow-catch-more-fish" target="_blank">
-      <div class="lib-card-tag">Biology</div>
-      <div class="lib-card-title">Why Walleye Eyes Glow — Tapetum Lucidum</div>
-      <div class="lib-card-body">The tapetum lucidum — the reflective layer behind the walleye's retina — gives photoreceptors a second chance to capture light. Small walleye lack it and feed on zooplankton in daylight; adults develop it and become low-light predators.</div>
-    </a>
-
-    <a class="lib-card" href="https://verticaljigsandlures.com/blogs/walleye-fishing/walleye-and-weather-whats-the-deal" target="_blank">
-      <div class="lib-card-tag">Tactics</div>
-      <div class="lib-card-title">Walleye Vision, Temperature & Weather</div>
-      <div class="lib-card-body">Optimal walleye temperature range (55–70°F / 13–21°C), how the tapetum lucidum drives low-light feeding behaviour, and depth migration rules based on water temperature and light penetration.</div>
-    </a>
-
-    <!-- SASKATCHEWAN SPECIFIC -->
-    <div class="lib-section-header">Saskatchewan Fishing Resources</div>
-
-    <a class="lib-card" href="https://fishhunt.tourismsaskatchewan.com/stories/2023/02/15/guide-to-ice-fishing-in-saskatchewan" target="_blank">
-      <div class="lib-card-tag">Saskatchewan</div>
-      <div class="lib-card-title">Tourism SK — Ice Fishing Guide</div>
-      <div class="lib-card-body">Official Tourism Saskatchewan ice fishing overview: top lakes (Tobin, Qu'Appelle, Lac La Ronge, Candle), species guides, gear recommendations, and outfitter contacts. World-record walleye context.</div>
-    </a>
-
-    <a class="lib-card" href="https://windrider.com/blogs/tips-and-tricks/saskatchewan-ice-fishing-trophy-pike-walleye-on-northern-shield-lakes" target="_blank">
-      <div class="lib-card-tag">Saskatchewan</div>
-      <div class="lib-card-title">Trophy Pike & Walleye — Northern Shield Lakes</div>
-      <div class="lib-card-body">Why SK Shield lakes produce heavier pike than prairie pothole systems, how clear Shield lake water changes lure selection (30ft visibility!), ice thickness guidelines, and why Lac La Ronge is the anchor of northern fishing.</div>
-    </a>
-
-    <a class="lib-card" href="https://midwestoutdoors.com/fishing/saskatchewan-smorgasbord/" target="_blank">
-      <div class="lib-card-tag">Saskatchewan</div>
-      <div class="lib-card-title">Saskatchewan Smorgasbord — MidWest Outdoors</div>
-      <div class="lib-card-body">40-year SK veteran Dave Csanda on the difference between prairie and shield lakes, why northern pike require versatile tackle (not just spoons), and specific jig setups for river-mouth walleye.</div>
-    </a>
-
-    <a class="lib-card" href="https://www.ncresort.com/fishing.html" target="_blank">
-      <div class="lib-card-tag">Saskatchewan</div>
-      <div class="lib-card-title">Northern SK Walleye Behaviour — Spring to Fall</div>
-      <div class="lib-card-body">Practical seasonal walleye movement guide for northern SK Shield lakes: spring shallow spawning beds, summer depth migration by temperature, fall patterns, and why aggressive walleye hit bright colours to defend spawning territory.</div>
-    </a>
-
-    <a class="lib-card" href="https://northhuntfishclub.com/%F0%9F%8E%A3-saskatchewan-ice-fishing-guide/" target="_blank">
-      <div class="lib-card-tag">Ice Fishing</div>
-      <div class="lib-card-title">Saskatchewan Ice Fishing — Lakes, Gear & Tips</div>
-      <div class="lib-card-body">Comprehensive SK ice fishing guide covering Tobin, Candle, and northern lakes. Includes burbot night fishing tactics, ice thickness safety guidelines, and species-specific setups.</div>
-    </a>
-
-    <!-- ICE SAFETY -->
-    <div class="lib-section-header">Ice Safety</div>
-
-    <a class="lib-card" href="https://www.lifesavingsociety.sk.ca/education/watersmart/check-the-ice" target="_blank">
-      <div class="lib-card-tag">Safety</div>
-      <div class="lib-card-title">Lifesaving Society SK: Check the Ice</div>
-      <div class="lib-card-body">Minimum thickness of new, clear, hard ice: 3" (7 cm) or less, stay off. 4" (10 cm) for one person walking or ice fishing. 5–7" (12–18 cm) for one snowmobile or ATV. 8–12" (20–30 cm) for one car or a group. 12–15" (30–38 cm) for one medium truck. No ice is ever 100% safe.</div>
-    </a>
-
-    <div style="font-size:11px;color:var(--text-muted);padding:12px 4px;line-height:1.6;border-top:1px solid var(--border);margin-top:8px;">
-      ⚠️ All external links open in your browser. Content is provided for educational reference only. Always verify regulations directly with the Saskatchewan government before fishing. Ice safety guidelines are minimums only — always test ice locally.
-    </div>
-
-  </div>
-
-  <!-- ===== MAPS ===== -->
-  <div class="panel" id="panel-maps" style="display:none;">
-
-    <div class="tab-hero">
-      <div class="tab-hero-label">SK Bite Advisor</div>
-      <div class="tab-hero-title">Saskatchewan Lakes</div>
-      <div class="tab-hero-sub">Interactive angler map · Bathymetry charts · Lake depth contours</div>
-    </div>
-
-    <div class="card" style="padding:0;overflow:hidden;">
-      <div style="padding:12px 14px 10px;background:var(--water-deep);">
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:white;margin-bottom:4px;">Saskatchewan Anglers Map</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.6;">
-          🔵 Native species (pike, walleye, perch, whitefish) &nbsp;·&nbsp;
-          🔴 Exotic trout (brook, rainbow, brown, splake)<br>
-          🔷 Lake trout / mixed species &nbsp;·&nbsp;
-          🟣 Native + stocked trout or grayling &nbsp;·&nbsp;
-          ⬜ Poor survey / winterkill
-        </div>
-      </div>
-      <iframe
-        src="https://www.google.com/maps/d/embed?mid=1nVfv1sZmtjZuZO_Nh7Mub5dQVn4&ehbc=2E312F"
-        style="width:100%;height:520px;border:none;display:block;"
-        loading="lazy"
-        title="Saskatchewan Anglers Map">
-      </iframe>
-      <div style="padding:10px 14px 14px;font-size:11px;color:var(--text-muted);line-height:1.6;border-top:1px solid var(--border);">
-        Pinch to zoom · Tap any marker for lake details · Faded markers indicate poor survey results or winter/summer kill.<br>
-        <a href="https://saskborder.com/fishing" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">Full map legend & info at saskborder.com →</a>
-      </div>
-    </div>
-
-    <div style="height:16px;"></div>
-
-    <div class="card">
-      <div class="card-title">Bathymetry Resources</div>
-      <a class="link-card" href="https://www.genesismaps.com/SocialMap" target="_blank">
-        <div class="link-card-left">
-          <div class="link-card-icon">🗺</div>
-          <div>
-            <div class="link-card-title">C-Map Genesis</div>
-            <div class="link-card-sub">Crowd-sourced lake depth maps & contours</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-      <a class="link-card" href="https://www.gpsnauticalcharts.com/main/nautical-charts-folio/ca/saskatchewan_fishing_maps-saskatchewan-fishing-maps-nautical-charts-folio.html" target="_blank" style="margin-bottom:0;">
-        <div class="link-card-left">
-          <div class="link-card-icon">📡</div>
-          <div>
-            <div class="link-card-title">GPS Nautical</div>
-            <div class="link-card-sub">Saskatchewan fishing maps & nautical charts</div>
-          </div>
-        </div>
-        <div class="link-arrow">›</div>
-      </a>
-    </div>
-
-    <div style="height:16px;"></div>
-
-  </div>
-
-  <!-- ===== TROPHIES ===== -->
-  <div class="panel" id="panel-log" style="display:none;">
-
-    <div class="tab-hero">
-      <div class="tab-hero-label">SK Bite Advisor</div>
-      <!-- ANGLER SIGN-IN: small button, opens #anglerModal -->
-      <button class="angler-chip" id="anglerChip" onclick="openAnglerModal()"><span id="anglerHeaderName">Sign in</span></button>
-      <div class="tab-hero-title">Trophy Room</div>
-      <div class="tab-hero-sub">Log your top catches · Chase SK provincial records · Track personal bests by species</div>
-    </div>
-
-    <!-- LOG A CATCH: call-to-action button; the form opens under it -->
-    <button class="log-cta-btn" id="logCtaBtn" onclick="toggleLogForm()"><span id="logFormChevron">+ Log a Catch</span></button>
-    <div id="catchLogWrapper" style="display:none;">
-      <div class="card" style="padding:0;overflow:hidden;">
-      <div class="log-form-body" id="logFormBody" style="display:none;">
-
-        <div class="angler-msg" id="logSignInNote" style="display:none;">👤 <strong>Sign in first</strong> (tap <strong>Sign in</strong> at the top right of the Trophy Room). Your catches are saved to your account, even with no signal: they upload when you're back in range.</div>
-
-        <!-- PHOTO UPLOAD -->
-        <div class="photo-upload-zone" id="photoUploadZone" onclick="document.getElementById('photoInput').click()">
-          <span style="font-size:32px;">📷</span>
-          <div class="photo-upload-label">Tap to add photo (required)</div>
-          <div class="photo-upload-sub">📐 Landscape orientation looks best</div>
-        </div>
-        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
-
-        <!-- SPECIES -->
-        <div class="log-field" style="margin-bottom:12px;">
-          <label>Species</label>
-          <select id="logSpecies" onchange="updateRecordAlert()">
-            <option value="">Select species...</option>
-          </select>
-        </div>
-
-        <!-- LENGTH + WEIGHT -->
-        <div class="log-field-row">
-          <div class="log-field">
-            <label>Length (in) <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;color:var(--accent-gold);">★ required</span></label>
-            <input type="number" id="logLength" placeholder="e.g. 19 · PB" step="0.1" min="0" oninput="updateRecordAlert()">
-          </div>
-          <div class="log-field">
-            <label>Weight (lbs) <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;">optional</span></label>
-            <input type="number" id="logWeight" placeholder="e.g. 2.5" step="0.1" min="0" oninput="updateRecordAlert()">
-          </div>
-        </div>
-
-        <!-- RECORD ALERT (shown dynamically) -->
-        <div id="logRecordAlert" style="display:none;"></div>
-
-        <!-- LURE + DEPTH -->
-        <div class="log-field-row">
-          <div class="log-field">
-            <label>Lure / Bait Used</label>
-            <input type="text" id="logLure" placeholder="e.g. 1/4oz jig, white">
-          </div>
-          <div class="log-field" style="max-width:110px;">
-            <label>Depth (ft)</label>
-            <input type="number" id="logDepth" placeholder="e.g. 22" min="0">
-          </div>
-        </div>
-
-        <!-- WATER TYPE -->
-        <div class="log-field" style="margin-bottom:12px;">
-          <label>Water Type</label>
-          <select id="logWaterType">
-            <option value="Open Water">Open Water</option>
-            <option value="Ice / Hard Water">Ice / Hard Water</option>
-          </select>
-        </div>
-
-        <!-- NOTES / LOCATION -->
-        <div class="log-field" style="margin-bottom:14px;">
-          <label>Notes / Location</label>
-          <textarea id="logNotes" placeholder="Lake name, conditions, tips..."></textarea>
-        </div>
-
-        <!-- CONDITIONS AUTO-IMPORT -->
-        <div class="conditions-import-box">
-          <div class="ci-header">
-            <div class="ci-label">⚡ Auto-import from Bite Tab</div>
-            <label class="ci-toggle">
-              <input type="checkbox" id="ciToggle" checked onchange="toggleConditionsImport()">
-              <span id="ciToggleLabel">On</span>
-            </label>
-          </div>
-          <div class="ci-data" id="ciDataDisplay">Loading conditions...</div>
-          <div class="ci-warn" id="ciWarn" style="display:none;">
-            ⚠️ Conditions not imported — please describe the weather, pressure and conditions manually in Notes / Location above.
-          </div>
-        </div>
-
-        <button class="save-btn" onclick="saveCatch()">🏆 Save to Trophy Room</button>
-      </div>
-    </div>
-
-    </div><!-- /catchLogWrapper -->
-
-    <!-- LOG A TALLY: quick day count (no photo or length); the form opens under it -->
-    <button class="tally-cta-btn" id="tallyCtaBtn" onclick="toggleTallyForm()"><span id="tallyCtaLabel">+ Log a Tally</span></button>
-    <div id="tallyWrapper" style="display:none;">
-      <div class="card" style="padding:0;overflow:hidden;">
-      <div class="log-form-body" id="tallyFormBody" style="display:none;">
-        <div class="angler-msg" id="tallySignInNote" style="display:none;">👤 <strong>Sign in first</strong> (tap <strong>Sign in</strong> at the top right of the Trophy Room).</div>
-        <div class="log-field-row">
-          <div class="log-field">
-            <label>Date</label>
-            <input type="date" id="tallyDate">
-          </div>
-          <div class="log-field" style="max-width:120px;">
-            <label>Depth</label>
-            <input type="text" id="tallyDepth" maxlength="50" placeholder="e.g. 18 ft">
-          </div>
-        </div>
-        <div class="log-field" style="margin-bottom:12px;">
-          <label>Lake</label>
-          <input type="text" id="tallyLake" maxlength="100" placeholder="e.g. Blackstrap" list="tallyLakeList" autocomplete="off">
-          <datalist id="tallyLakeList"></datalist>
-        </div>
-        <div class="log-field">
-          <label>Water</label>
-          <div class="coach-toggle" id="tallyWaterToggle">
-            <button type="button" data-v="Ice / Hard Water" onclick="setTallyWater('Ice / Hard Water')">Ice</button>
-            <button type="button" data-v="Open Water" onclick="setTallyWater('Open Water')">Open water</button>
-          </div>
-        </div>
-        <div class="log-field"><label>Fish caught</label></div>
-        <div id="tallyRows"></div>
-        <button type="button" class="tally-add-btn" id="tallyAddBtn" onclick="addTallyRow()">+ Add another species</button>
-        <div class="log-field" style="margin:12px 0 14px;">
-          <label>Notes <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
-          <textarea id="tallyNotes" maxlength="2000" placeholder="Spot, bait, who you fished with..."></textarea>
-        </div>
-        <button class="save-btn" id="tallySaveBtn" onclick="saveTally()">Save tally</button>
-        <button type="button" class="tally-cancel-btn" id="tallyCancelBtn" style="display:none;" onclick="resetTallyForm(); collapseTallyForm();">Cancel editing</button>
-      </div>
-      </div>
-    </div><!-- /tallyWrapper -->
-
-    <!-- PERSONAL BESTS -->
-    <div id="pbWrapper" style="display:none;">
-    <div class="catches-section-header">Personal Bests Podium</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="pbCard">
-      <div style="background:var(--water-deep);padding:12px 14px;">
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">My All-Time Podium</div>
-      </div>
-      <div id="catchCardsContainer" style="display:none;padding:14px 16px;">
-        <div class="empty-trophy-state">
-          <div class="empty-icon">🏆</div>
-          <p>No catches yet.<br>Log your first catch and start your Trophy Room!</p>
-        </div>
-      </div>
-    </div>
-
-    </div><!-- /pbWrapper -->
-
-    <!-- MY SEASON (Log a Tally totals) -->
-    <div class="catches-section-header">My Season</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="tallySeasonCard">
-      <button onclick="toggleTallySeason()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+    <div class="section-divider">Records &amp; Programs</div>
+    <!-- SK PROVINCIAL RECORDS (moved from Trophies) -->
+    <div class="card" style="padding:0;overflow:hidden;" id="recordsCard">
+      <button onclick="toggleRecords()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
         <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Season Tally: <span id="tallySeasonToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+          <span id="recordsChevron" style="display:none;"></span>
         </div>
       </button>
-      <div id="tallySeasonBody" style="display:none;padding:14px 16px;">
-        <div id="tallySeasonPanel"><div class="angler-msg">Sign in to see your season.</div></div>
-      </div>
-    </div>
-
-    <!-- CONTESTS & LEADERBOARD (phase 5) -->
-    <div class="catches-section-header">Contests</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="contestCard">
-      <button onclick="toggleContests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Contest Leaderboards: <span id="contestToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+      <div id="recordsBody" style="display:none;">
+        <div id="recordsDiffBanner" style="display:none;"></div>
+        <div id="recordsTableWrap"></div>
+        <div style="padding:8px 12px 12px;font-size:11px;color:var(--text-muted);line-height:1.7;border-top:1px solid var(--border);">
+          📅 App data last verified: <strong>March 2026</strong><br>
+          <a href="https://scpo.ca/tip/angling-records/" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">View full records at scpo.ca →</a>
         </div>
-      </button>
-      <div id="contestBody" style="display:none;padding:14px 16px;">
-        <div id="contestPanel"><div class="angler-msg">Sign in to see contests.</div></div>
       </div>
     </div>
 
-    <!-- MASTER ANGLER PROGRAM -->
-    <div class="catches-section-header" style="margin-top:4px;">Saskatchewan Master Angler Program</div>
+    <!-- MASTER ANGLER PROGRAM (moved from Trophies) -->
     <div class="card" style="padding:0;overflow:hidden;" id="maCard">
       <button onclick="toggleMA()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
         <div>
@@ -2109,24 +1666,486 @@
       </div>
     </div>
 
-    <!-- SK PROVINCIAL RECORDS — TOP OF TAB -->
-    <div class="catches-section-header" style="margin-top:4px;">SK Provincial Records</div>
-    <div class="card" style="padding:0;overflow:hidden;" id="recordsCard">
-      <button onclick="toggleRecords()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Official SK Angling Records: <span id="recordsToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
-          <span id="recordsChevron" style="display:none;"></span>
+
+    <div class="section-divider">Lakes &amp; Ice Safety</div>
+    <div class="card">
+      <a class="link-card" href="https://sasklakes.ca/" target="_blank" style="margin-bottom:0;">
+        <div class="link-card-left">
+          <div class="link-card-icon">🏞️</div>
+          <div>
+            <div class="link-card-title">SaskLakes.ca</div>
+            <div class="link-card-sub">Guide to about 6,000 SK lakes: location, fishing zone and size</div>
+          </div>
         </div>
-      </button>
-      <div id="recordsBody" style="display:none;">
-        <div id="recordsDiffBanner" style="display:none;"></div>
-        <div id="recordsTableWrap"></div>
-        <div style="padding:8px 12px 12px;font-size:11px;color:var(--text-muted);line-height:1.7;border-top:1px solid var(--border);">
-          📅 App data last verified: <strong>March 2026</strong><br>
-          <a href="https://scpo.ca/tip/angling-records/" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">View full records at scpo.ca →</a>
+        <div class="link-arrow">›</div>
+      </a>
+    </div>
+    <a class="lib-card" href="https://www.lifesavingsociety.sk.ca/education/watersmart/check-the-ice" target="_blank">
+      <div class="lib-card-tag">Safety</div>
+      <div class="lib-card-title">Lifesaving Society SK: Check the Ice</div>
+      <div class="lib-card-body">Minimum thickness of new, clear, hard ice: 3" (7 cm) or less, stay off. 4" (10 cm) for one person walking or ice fishing. 5–7" (12–18 cm) for one snowmobile or ATV. 8–12" (20–30 cm) for one car or a group. 12–15" (30–38 cm) for one medium truck. No ice is ever 100% safe.</div>
+    </a>
+
+    <div class="card ref-sec-card" style="padding:0;overflow:hidden;">
+      <button class="ref-sec-btn" onclick="toggleRefSection('skguides')">Saskatchewan Fishing Guides: <span id="refSecLabel-skguides" class="ref-sec-label">Click to view</span></button>
+      <div class="ref-sec-body" id="refSec-skguides" style="display:none;">
+        <a class="lib-card" href="https://fishhunt.tourismsaskatchewan.com/stories/2023/02/15/guide-to-ice-fishing-in-saskatchewan" target="_blank">
+          <div class="lib-card-tag">Saskatchewan</div>
+          <div class="lib-card-title">Tourism SK — Ice Fishing Guide</div>
+          <div class="lib-card-body">Official Tourism Saskatchewan ice fishing overview: top lakes (Tobin, Qu'Appelle, Lac La Ronge, Candle), species guides, gear recommendations, and outfitter contacts. World-record walleye context.</div>
+        </a>
+
+        <a class="lib-card" href="https://windrider.com/blogs/tips-and-tricks/saskatchewan-ice-fishing-trophy-pike-walleye-on-northern-shield-lakes" target="_blank">
+          <div class="lib-card-tag">Saskatchewan</div>
+          <div class="lib-card-title">Trophy Pike & Walleye — Northern Shield Lakes</div>
+          <div class="lib-card-body">Why SK Shield lakes produce heavier pike than prairie pothole systems, how clear Shield lake water changes lure selection (30ft visibility!), ice thickness guidelines, and why Lac La Ronge is the anchor of northern fishing.</div>
+        </a>
+
+        <a class="lib-card" href="https://midwestoutdoors.com/fishing/saskatchewan-smorgasbord/" target="_blank">
+          <div class="lib-card-tag">Saskatchewan</div>
+          <div class="lib-card-title">Saskatchewan Smorgasbord — MidWest Outdoors</div>
+          <div class="lib-card-body">40-year SK veteran Dave Csanda on the difference between prairie and shield lakes, why northern pike require versatile tackle (not just spoons), and specific jig setups for river-mouth walleye.</div>
+        </a>
+
+        <a class="lib-card" href="https://www.ncresort.com/fishing.html" target="_blank">
+          <div class="lib-card-tag">Saskatchewan</div>
+          <div class="lib-card-title">Northern SK Walleye Behaviour — Spring to Fall</div>
+          <div class="lib-card-body">Practical seasonal walleye movement guide for northern SK Shield lakes: spring shallow spawning beds, summer depth migration by temperature, fall patterns, and why aggressive walleye hit bright colours to defend spawning territory.</div>
+        </a>
+
+        <a class="lib-card" href="https://northhuntfishclub.com/%F0%9F%8E%A3-saskatchewan-ice-fishing-guide/" target="_blank">
+          <div class="lib-card-tag">Ice Fishing</div>
+          <div class="lib-card-title">Saskatchewan Ice Fishing — Lakes, Gear & Tips</div>
+          <div class="lib-card-body">Comprehensive SK ice fishing guide covering Tobin, Candle, and northern lakes. Includes burbot night fishing tactics, ice thickness safety guidelines, and species-specific setups.</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="section-divider">Social Media &amp; Community</div>
+    <div class="card">
+      <a class="link-card" href="https://www.iceshanty.com/ice_fishing/index.php?board=28.0" target="_blank">
+        <div class="link-card-left">
+          <div class="link-card-icon">🧊</div>
+          <div>
+            <div class="link-card-title">Ice Shanty SK</div>
+            <div class="link-card-sub">Saskatchewan ice fishing forum & reports</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+      <a class="link-card" href="https://www.facebook.com/groups/Saskatchewanfishingclub/" target="_blank" style="margin-bottom:0;">
+        <div class="link-card-left">
+          <div class="link-card-icon">📘</div>
+          <div>
+            <div class="link-card-title">Facebook: Sask Fishing Club</div>
+            <div class="link-card-sub">Community reports, tips & catch photos</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+    </div>
+
+    <div class="section-divider">Knot & Rig Resources</div>
+
+    <div class="card">
+      <a class="link-card" href="https://www.animatedknots.com/fishing-knots" target="_blank">
+        <div class="link-card-left">
+          <div class="link-card-icon">🎬</div>
+          <div>
+            <div class="link-card-title">Fishing Knots by Grog</div>
+            <div class="link-card-sub">Animated step-by-step knot tying for every fishing knot</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+      <a class="link-card" href="https://drfishtackle.com/blogs/how-to/how-to-choose-fishing-rigs-9-fishing-rigs-help-you-catch-more-fish?srsltid=AfmBOorm0PcLdD7ByR3Jj1UYTN0r_23UIFmxXK-0MYaXlIV-x75SCw25" target="_blank">
+        <div class="link-card-left">
+          <div class="link-card-icon">🎣</div>
+          <div>
+            <div class="link-card-title">Rigs by Dr. Fish</div>
+            <div class="link-card-sub">9 essential fishing rigs — how to choose and tie them</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+      <a class="link-card" href="https://www.outdoorcanada.ca/bottom-bouncing-for-walleye-your-complete-guide/2/" target="_blank" style="margin-bottom:0;">
+        <div class="link-card-left">
+          <div class="link-card-icon">🇨🇦</div>
+          <div>
+            <div class="link-card-title">Outdoor Canada: Walleye Bottom Bouncing 101</div>
+            <div class="link-card-sub">Complete guide to bottom bouncing for walleye</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+    </div>
+
+
+    <div class="section-divider">Fishing Science</div>
+    <div class="card ref-sec-card" style="padding:0;overflow:hidden;">
+      <button class="ref-sec-btn" onclick="toggleRefSection('solunar')">Solunar Theory: <span id="refSecLabel-solunar" class="ref-sec-label">Click to view</span></button>
+      <div class="ref-sec-body" id="refSec-solunar" style="display:none;">
+        <a class="lib-card" href="https://en.wikipedia.org/wiki/Solunar_theory" target="_blank">
+          <div class="lib-card-tag">Wikipedia</div>
+          <div class="lib-card-title">Solunar Theory — Overview</div>
+          <div class="lib-card-body">The foundational Wikipedia article on John Alden Knight's 1926 theory: how sun and moon positions drive major and minor feeding windows for fish and wildlife.</div>
+        </a>
+
+        <a class="lib-card" href="https://solunarforecast.com/solunartheory.aspx" target="_blank">
+          <div class="lib-card-tag">Science</div>
+          <div class="lib-card-title">Knight's Original Solunar Research</div>
+          <div class="lib-card-body">Knight examined 200 record catches — over 90% occurred during new moon and within active solunar periods. Explains major periods (moon overhead/underfoot) and minor periods (moonrise/moonset).</div>
+        </a>
+
+        <a class="lib-card" href="https://mackslure.com/blogs/mack-attack/evolution-of-the-solunar-tables-theory-for-fishing" target="_blank">
+          <div class="lib-card-tag">Research</div>
+          <div class="lib-card-title">Evolution of Solunar Tables</div>
+          <div class="lib-card-body">How Knight's theory has been refined over decades, including Dr. Frank Brown's oyster experiments in the 1950s that independently confirmed lunar influence on biological rhythms.</div>
+        </a>
+
+        <a class="lib-card" href="https://tides4fishing.com/solunar-tables/solunar-theory" target="_blank">
+          <div class="lib-card-tag">Reference</div>
+          <div class="lib-card-title">Major vs. Minor Periods Explained</div>
+          <div class="lib-card-body">Clear breakdown of the 4 daily solunar periods: 2-hour major windows when moon is overhead or underfoot, and 1-hour minor windows at moonrise and moonset.</div>
+        </a>
+      </div>
+    </div>
+    <div class="card ref-sec-card" style="padding:0;overflow:hidden;">
+      <button class="ref-sec-btn" onclick="toggleRefSection('pressure')">Barometric Pressure: <span id="refSecLabel-pressure" class="ref-sec-label">Click to view</span></button>
+      <div class="ref-sec-body" id="refSec-pressure" style="display:none;">
+        <a class="lib-card" href="https://virtualangling.com/fish/walleye/barometric-pressure-what-it-means-for-fish-and-fishing/" target="_blank">
+          <div class="lib-card-tag">Walleye</div>
+          <div class="lib-card-title">Barometric Pressure & the Swim Bladder</div>
+          <div class="lib-card-body">Guide Brian Brosdahl explains how pressure changes affect walleye swim bladders, why stable pressure produces the best bite, and what readings (29.90–30.05 inHg) signal peak conditions.</div>
+        </a>
+
+        <a class="lib-card" href="https://www.outdoorsfirst.com/walleye/article/walleyes-and-weather/" target="_blank">
+          <div class="lib-card-tag">Science</div>
+          <div class="lib-card-title">Walleyes and Weather — NWS Meteorologist</div>
+          <div class="lib-card-body">A 20-year National Weather Service meteorologist explains how the "hand of the atmosphere" analogy works for walleye, why falling pressure triggers the best bites, and how wind direction correlates with feeding.</div>
+        </a>
+
+        <a class="lib-card" href="https://mackslure.com/blogs/mack-attack/the-science-of-barometric-pressure-on-fall-winter-walleye" target="_blank">
+          <div class="lib-card-tag">Tactics</div>
+          <div class="lib-card-title">Pressure Science for Fall & Winter Walleye</div>
+          <div class="lib-card-body">Specific lure and presentation adjustments for high, falling, and rising pressure systems. Explains how plankton rise during low pressure drives the full food chain upward.</div>
+        </a>
+
+        <a class="lib-card" href="https://inthespread.com/blog/weather-patterns-fishing-how-barometric-pressure-affects-fish-behavior-346" target="_blank">
+          <div class="lib-card-tag">Science</div>
+          <div class="lib-card-title">Weather Patterns & Fish Behaviour</div>
+          <div class="lib-card-body">Species-specific pressure responses: walleye, trout, pike, and others. Research from the Gulf of Mexico on yellowfin tuna demonstrates strong pressure/catch rate correlations.</div>
+        </a>
+      </div>
+    </div>
+    <div class="card ref-sec-card" style="padding:0;overflow:hidden;">
+      <button class="ref-sec-btn" onclick="toggleRefSection('colour')">Lure Colour &amp; Light: <span id="refSecLabel-colour" class="ref-sec-label">Click to view</span></button>
+      <div class="ref-sec-body" id="refSec-colour" style="display:none;">
+        <a class="lib-card" href="https://www.fix.com/blog/view-from-below-lures-underwater/" target="_blank">
+          <div class="lib-card-tag">Physics</div>
+          <div class="lib-card-title">View From Below: How Lures Look Underwater</div>
+          <div class="lib-card-body">Red disappears within 15–20ft, orange next, then yellow, green, and finally blue. At 40–50ft the world appears entirely grey-blue-black. A foundational read on light attenuation and what fish actually see.</div>
+        </a>
+
+        <a class="lib-card" href="https://fishingword.com/newbie-guide/lure-color-science-underwater-visibility/" target="_blank">
+          <div class="lib-card-tag">Science</div>
+          <div class="lib-card-title">Lure Color Science: Depth & Visibility Guide</div>
+          <div class="lib-card-body">Detailed breakdown of colour penetration depths in freshwater, how tannin-stained water reverses standard rules (warm colours actually penetrate furthest in tea-coloured water), and when contrast matters more than colour.</div>
+        </a>
+
+        <a class="lib-card" href="https://www.glangler.com/blogs/articles/lure-visibility" target="_blank">
+          <div class="lib-card-tag">Great Lakes</div>
+          <div class="lib-card-title">Lure Visibility — Jim Bedford, Great Lakes Angler</div>
+          <div class="lib-card-body">Precise colour penetration depths: red 15ft, orange 20ft, yellow 45ft, green 65ft, blue 110ft, violet 70ft. Covers UV light, fluorescent finishes, and chemiluminescent options for walleye and trout.</div>
+        </a>
+
+        <a class="lib-card" href="https://masterfishingmag.com/how-do-fish-see-underwater/" target="_blank">
+          <div class="lib-card-tag">Biology</div>
+          <div class="lib-card-title">How Fish See Underwater — Spectral Science</div>
+          <div class="lib-card-body">Advanced dive into spectral attenuation, polarized light, UV vision in salmonids, Snell's Window, and why metallic hammered finishes outperform flat mirror finishes at depth.</div>
+        </a>
+      </div>
+    </div>
+    <div class="card ref-sec-card" style="padding:0;overflow:hidden;">
+      <button class="ref-sec-btn" onclick="toggleRefSection('walleye')">Walleye Vision &amp; Biology: <span id="refSecLabel-walleye" class="ref-sec-label">Click to view</span></button>
+      <div class="ref-sec-body" id="refSec-walleye" style="display:none;">
+        <a class="lib-card" href="https://www.si.com/onsi/fishing/freshwater/why-walleye-eyes-glow-catch-more-fish" target="_blank">
+          <div class="lib-card-tag">Biology</div>
+          <div class="lib-card-title">Why Walleye Eyes Glow — Tapetum Lucidum</div>
+          <div class="lib-card-body">The tapetum lucidum — the reflective layer behind the walleye's retina — gives photoreceptors a second chance to capture light. Small walleye lack it and feed on zooplankton in daylight; adults develop it and become low-light predators.</div>
+        </a>
+
+        <a class="lib-card" href="https://verticaljigsandlures.com/blogs/walleye-fishing/walleye-and-weather-whats-the-deal" target="_blank">
+          <div class="lib-card-tag">Tactics</div>
+          <div class="lib-card-title">Walleye Vision, Temperature & Weather</div>
+          <div class="lib-card-body">Optimal walleye temperature range (55–70°F / 13–21°C), how the tapetum lucidum drives low-light feeding behaviour, and depth migration rules based on water temperature and light penetration.</div>
+        </a>
+      </div>
+    </div>
+
+    <div style="font-size:11px;color:var(--text-muted);padding:12px 4px;line-height:1.6;border-top:1px solid var(--border);margin-top:8px;">
+      ⚠️ All external links open in your browser. Content is provided for educational reference only. Always verify regulations directly with the Saskatchewan government before fishing. Ice safety guidelines are minimums only — always test ice locally.
+    </div>
+
+
+  </div>
+
+  <!-- ===== MAPS ===== -->
+  <div class="panel" id="panel-maps" style="display:none;">
+
+    <div class="tab-hero">
+      <div class="tab-hero-label">SK Bite Advisor</div>
+      <div class="tab-hero-title">Saskatchewan Lakes</div>
+      <div class="tab-hero-sub">Interactive angler map · Bathymetry charts · Lake depth contours</div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:12px 14px 10px;background:var(--water-deep);">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:white;margin-bottom:4px;">Saskatchewan Anglers Map</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.6;">
+          🔵 Native species (pike, walleye, perch, whitefish) &nbsp;·&nbsp;
+          🔴 Exotic trout (brook, rainbow, brown, splake)<br>
+          🔷 Lake trout / mixed species &nbsp;·&nbsp;
+          🟣 Native + stocked trout or grayling &nbsp;·&nbsp;
+          ⬜ Poor survey / winterkill
+        </div>
+      </div>
+      <iframe
+        src="https://www.google.com/maps/d/embed?mid=1nVfv1sZmtjZuZO_Nh7Mub5dQVn4&ehbc=2E312F"
+        style="width:100%;height:520px;border:none;display:block;"
+        loading="lazy"
+        title="Saskatchewan Anglers Map">
+      </iframe>
+      <div style="padding:10px 14px 14px;font-size:11px;color:var(--text-muted);line-height:1.6;border-top:1px solid var(--border);">
+        Pinch to zoom · Tap any marker for lake details · Faded markers indicate poor survey results or winter/summer kill.<br>
+        <a href="https://saskborder.com/fishing" target="_blank" style="color:var(--water-mid);font-weight:600;text-decoration:none;">Full map legend & info at saskborder.com →</a>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+
+    <div class="card">
+      <div class="card-title">Bathymetry Resources</div>
+      <a class="link-card" href="https://www.genesismaps.com/SocialMap" target="_blank">
+        <div class="link-card-left">
+          <div class="link-card-icon">🗺</div>
+          <div>
+            <div class="link-card-title">C-Map Genesis</div>
+            <div class="link-card-sub">Crowd-sourced lake depth maps & contours</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+      <a class="link-card" href="https://www.gpsnauticalcharts.com/main/nautical-charts-folio/ca/saskatchewan_fishing_maps-saskatchewan-fishing-maps-nautical-charts-folio.html" target="_blank" style="margin-bottom:0;">
+        <div class="link-card-left">
+          <div class="link-card-icon">📡</div>
+          <div>
+            <div class="link-card-title">GPS Nautical</div>
+            <div class="link-card-sub">Saskatchewan fishing maps & nautical charts</div>
+          </div>
+        </div>
+        <div class="link-arrow">›</div>
+      </a>
+    </div>
+
+    <div style="height:16px;"></div>
+
+  </div>
+
+  <!-- ===== CREW (reporting: podium, season, contests) ===== -->
+  <div class="panel" id="panel-crew" style="display:none;">
+
+    <div class="tab-hero">
+      <div class="tab-hero-label">SK Bite Advisor</div>
+      <div class="tab-hero-title">The Crew</div>
+      <div class="tab-hero-sub">Personal bests · Season totals · Contests</div>
+    </div>
+
+    <!-- PERSONAL BESTS -->
+    <div id="pbWrapper" style="display:none;">
+    <div class="catches-section-header">Personal Bests Podium</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="pbCard">
+      <div style="background:var(--water-deep);padding:12px 14px;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">My All-Time Podium</div>
+      </div>
+      <div id="catchCardsContainer" style="display:none;padding:14px 16px;">
+        <div class="empty-trophy-state">
+          <div class="empty-icon">🏆</div>
+          <p>No catches yet.<br>Log your first catch and start your Trophy Room!</p>
         </div>
       </div>
     </div>
+
+    </div><!-- /pbWrapper -->
+
+    <!-- MY SEASON (Log a Tally totals) -->
+    <div class="catches-section-header">My Season</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="tallySeasonCard">
+      <button onclick="toggleTallySeason()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Season Tally: <span id="tallySeasonToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="tallySeasonBody" style="display:none;padding:14px 16px;">
+        <div id="tallySeasonPanel"><div class="angler-msg">Sign in to see your season.</div></div>
+      </div>
+    </div>
+
+    <!-- CONTESTS & LEADERBOARD (phase 5) -->
+    <div class="catches-section-header">Contests</div>
+    <div class="card" style="padding:0;overflow:hidden;" id="contestCard">
+      <button onclick="toggleContests()" style="width:100%;background:var(--water-deep);border:none;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:white;">Contest Leaderboards: <span id="contestToggleLabel" style="font-weight:400;opacity:0.75;">Click to view</span></div>
+        </div>
+      </button>
+      <div id="contestBody" style="display:none;padding:14px 16px;">
+        <div id="contestPanel"><div class="angler-msg">Sign in to see contests.</div></div>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+
+  </div>
+
+  <!-- ===== LOG (sign-in, catches, tallies, organizer) ===== -->
+  <div class="panel" id="panel-log" style="display:none;">
+
+    <div class="tab-hero">
+      <div class="tab-hero-label">SK Bite Advisor</div>
+      <!-- ANGLER SIGN-IN: small button, opens #anglerModal -->
+      <button class="angler-chip" id="anglerChip" onclick="openAnglerModal()"><span id="anglerHeaderName">Sign in</span></button>
+      <div class="tab-hero-title">Log Book</div>
+      <div class="tab-hero-sub">Sign in · Log catches and tallies · Organizer tools</div>
+    </div>
+
+    <!-- LOG A CATCH: call-to-action button; the form opens under it -->
+    <button class="log-cta-btn" id="logCtaBtn" onclick="toggleLogForm()"><span id="logFormChevron">+ Log a Catch</span></button>
+    <div id="catchLogWrapper" style="display:none;">
+      <div class="card" style="padding:0;overflow:hidden;">
+      <div class="log-form-body" id="logFormBody" style="display:none;">
+
+        <div class="angler-msg" id="logSignInNote" style="display:none;">👤 <strong>Sign in first</strong> (tap <strong>Sign in</strong> at the top right of the Log tab). Your catches are saved to your account, even with no signal: they upload when you're back in range.</div>
+
+        <!-- PHOTO UPLOAD -->
+        <div class="photo-upload-zone" id="photoUploadZone" onclick="document.getElementById('photoInput').click()">
+          <span style="font-size:32px;">📷</span>
+          <div class="photo-upload-label">Tap to add photo (required)</div>
+          <div class="photo-upload-sub">📐 Landscape orientation looks best</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
+
+        <!-- SPECIES -->
+        <div class="log-field" style="margin-bottom:12px;">
+          <label>Species</label>
+          <select id="logSpecies" onchange="updateRecordAlert()">
+            <option value="">Select species...</option>
+          </select>
+        </div>
+
+        <!-- LENGTH + WEIGHT -->
+        <div class="log-field-row">
+          <div class="log-field">
+            <label>Length (in) <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;color:var(--accent-gold);">★ required</span></label>
+            <input type="number" id="logLength" placeholder="e.g. 19 · PB" step="0.1" min="0" oninput="updateRecordAlert()">
+          </div>
+          <div class="log-field">
+            <label>Weight (lbs) <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1;">optional</span></label>
+            <input type="number" id="logWeight" placeholder="e.g. 2.5" step="0.1" min="0" oninput="updateRecordAlert()">
+          </div>
+        </div>
+
+        <!-- RECORD ALERT (shown dynamically) -->
+        <div id="logRecordAlert" style="display:none;"></div>
+
+        <!-- LURE + DEPTH -->
+        <div class="log-field-row">
+          <div class="log-field">
+            <label>Lure / Bait Used</label>
+            <input type="text" id="logLure" placeholder="e.g. 1/4oz jig, white">
+          </div>
+          <div class="log-field" style="max-width:110px;">
+            <label>Depth (ft)</label>
+            <input type="number" id="logDepth" placeholder="e.g. 22" min="0">
+          </div>
+        </div>
+
+        <!-- WATER TYPE -->
+        <div class="log-field" style="margin-bottom:12px;">
+          <label>Water Type</label>
+          <select id="logWaterType">
+            <option value="Open Water">Open Water</option>
+            <option value="Ice / Hard Water">Ice / Hard Water</option>
+          </select>
+        </div>
+
+        <!-- NOTES / LOCATION -->
+        <div class="log-field" style="margin-bottom:14px;">
+          <label>Notes / Location</label>
+          <textarea id="logNotes" placeholder="Lake name, conditions, tips..."></textarea>
+        </div>
+
+        <!-- CONDITIONS AUTO-IMPORT -->
+        <div class="conditions-import-box">
+          <div class="ci-header">
+            <div class="ci-label">⚡ Auto-import from Bite Tab</div>
+            <label class="ci-toggle">
+              <input type="checkbox" id="ciToggle" checked onchange="toggleConditionsImport()">
+              <span id="ciToggleLabel">On</span>
+            </label>
+          </div>
+          <div class="ci-data" id="ciDataDisplay">Loading conditions...</div>
+          <div class="ci-warn" id="ciWarn" style="display:none;">
+            ⚠️ Conditions not imported — please describe the weather, pressure and conditions manually in Notes / Location above.
+          </div>
+        </div>
+
+        <button class="save-btn" onclick="saveCatch()">🏆 Save to Trophy Room</button>
+      </div>
+    </div>
+
+    </div><!-- /catchLogWrapper -->
+
+    <!-- LOG A TALLY: quick day count (no photo or length); the form opens under it -->
+    <button class="tally-cta-btn" id="tallyCtaBtn" onclick="toggleTallyForm()"><span id="tallyCtaLabel">+ Log a Tally</span></button>
+    <div id="tallyWrapper" style="display:none;">
+      <div class="card" style="padding:0;overflow:hidden;">
+      <div class="log-form-body" id="tallyFormBody" style="display:none;">
+        <div class="angler-msg" id="tallySignInNote" style="display:none;">👤 <strong>Sign in first</strong> (tap <strong>Sign in</strong> at the top right of the Log tab).</div>
+        <div class="log-field-row">
+          <div class="log-field">
+            <label>Date</label>
+            <input type="date" id="tallyDate">
+          </div>
+          <div class="log-field" style="max-width:120px;">
+            <label>Depth</label>
+            <input type="text" id="tallyDepth" maxlength="50" placeholder="e.g. 18 ft">
+          </div>
+        </div>
+        <div class="log-field" style="margin-bottom:12px;">
+          <label>Lake</label>
+          <input type="text" id="tallyLake" maxlength="100" placeholder="e.g. Blackstrap" list="tallyLakeList" autocomplete="off">
+          <datalist id="tallyLakeList"></datalist>
+        </div>
+        <div class="log-field">
+          <label>Water</label>
+          <div class="coach-toggle" id="tallyWaterToggle">
+            <button type="button" data-v="Ice / Hard Water" onclick="setTallyWater('Ice / Hard Water')">Ice</button>
+            <button type="button" data-v="Open Water" onclick="setTallyWater('Open Water')">Open water</button>
+          </div>
+        </div>
+        <div class="log-field"><label>Fish caught</label></div>
+        <div id="tallyRows"></div>
+        <button type="button" class="tally-add-btn" id="tallyAddBtn" onclick="addTallyRow()">+ Add another species</button>
+        <div class="log-field" style="margin:12px 0 14px;">
+          <label>Notes <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
+          <textarea id="tallyNotes" maxlength="2000" placeholder="Spot, bait, who you fished with..."></textarea>
+        </div>
+        <button class="save-btn" id="tallySaveBtn" onclick="saveTally()">Save tally</button>
+        <button type="button" class="tally-cancel-btn" id="tallyCancelBtn" style="display:none;" onclick="resetTallyForm(); collapseTallyForm();">Cancel editing</button>
+      </div>
+      </div>
+    </div><!-- /tallyWrapper -->
 
     <!-- OLDER PHONE-ONLY CATCHES: move to cloud / export / remove (shown only while sk_catch_log_v1 has catches) -->
     <div id="legacyCatchesBox" style="display:none;background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;margin-top:4px;">
@@ -2229,13 +2248,13 @@
     <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
     <span class="tab-label">Maps</span>
   </button>
-  <button class="tab-btn" onclick="switchTab('regs', this)">
-    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg></span>
-    <span class="tab-label">Library</span>
+  <button class="tab-btn" onclick="switchTab('crew', this)">
+    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg></span>
+    <span class="tab-label">Crew</span>
   </button>
   <button class="tab-btn" onclick="switchTab('log', this)">
-    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a3 3 0 0 0 2.8 4M16 6h2.5a3 3 0 0 1-2.8 4"/><path d="M12 13v4"/><path d="M8 20.5h8l-1-3.5H9z"/></svg></span>
-    <span class="tab-label">Trophies</span>
+    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l3 3v15H6z"/><path d="M9.5 9h6M9.5 13h6M9.5 17h3.5"/></svg></span>
+    <span class="tab-label">Log</span>
   </button>
 </nav>
 
@@ -4014,17 +4033,15 @@ function switchTab(name, btn) {
   btn.classList.add('active');
   document.querySelector('.scroll-area').scrollTop = 0;
 
-  // Collapse log form and personal bests when leaving trophies tab
-  if (name !== 'log') {
-    collapseLogForm();
-    collapseTallyForm();
-    collapsePersonalBests();
-  } else {
-    // Log form stays collapsed when entering trophies — user opens it deliberately
-    collapseLogForm();
-    collapseTallyForm();
+  // Both log forms stay collapsed on every tab switch (the angler opens them deliberately)
+  collapseLogForm();
+  collapseTallyForm();
+  // The podium lives on the Crew tab: shown there, hidden everywhere else
+  if (name === 'crew') {
     renderCatchCards();
     expandPersonalBests();
+  } else {
+    collapsePersonalBests();
   }
   // Refresh the Targeting Coach (time of day may have moved on)
   if (name === 'tackle' && coachCond) updateTodayTackle(coachLastData);
@@ -4056,7 +4073,7 @@ function collapsePersonalBests() {
   if (container) container.style.display = 'none';
 }
 
-// Entering Trophies shows the podium, always open (Kirk's choice, Dec 2026)
+// Entering Crew shows the podium, always open (Kirk's choice, Dec 2026)
 function expandPersonalBests() {
   const wrapper = document.getElementById('pbWrapper');
   const container = document.getElementById('catchCardsContainer');
@@ -4557,7 +4574,7 @@ function renderLegacyCatchesBox() {
     ? ` ${plural(st.skipped)} with no length (weight only) can't be moved; ${st.skipped === 1 ? 'it goes' : 'they go'} into the CSV backup that downloads when you remove the phone copy.` : '';
   let text, showMove = false, showRemove = false;
   if (!currentAngler) {
-    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Sign in (top right of the Trophy Room) to move them to your account.`;
+    text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Sign in (top right of the Log tab) to move them to your account.`;
   } else if (st.movable.length && st.notMoved.length) {
     text = `<strong>${plural(st.total)}</strong> from before sign-in are saved on this phone only. Move ${plural(st.notMoved.length)} to ${escHtml(currentAngler.display_name)}'s account. Nothing is removed from this phone until you tap Remove later.${skippedNote}`;
     showMove = true;
@@ -4743,7 +4760,7 @@ async function loadChampions(k) {
 function renderContests() {
   const panel = document.getElementById('contestPanel');
   if (!panel) return;
-  if (!currentAngler) { panel.innerHTML = '<div class="angler-msg">Sign in (top right of the Trophy Room) to see contests.</div>'; return; }
+  if (!currentAngler) { panel.innerHTML = '<div class="angler-msg">Sign in (top right of the Log tab) to see contests.</div>'; return; }
   if (!sbClient || (contestLoadError && !contestList)) {
     panel.innerHTML = `<div class="angler-msg">Can't reach the shared catch log right now (no signal?).</div>
       <button class="btn-secondary" style="width:100%;" onclick="loadContests()">Try again</button>`;
@@ -5166,7 +5183,7 @@ function tallyFishText(counts) {
 }
 
 function saveTally() {
-  if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Trophy Room'); return; }
+  if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Log tab'); return; }
   const today = reginaDate(Date.now());
   const date = document.getElementById('tallyDate').value;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('⚠️ Pick the date you fished'); return; }
@@ -5361,6 +5378,7 @@ function renderTallySeason() {
 function editTally(clientId) {
   const t = getSeasonTallies().find(x => x.client_id === clientId);
   if (!t) return;
+  switchTab('log', document.querySelectorAll('.tab-btn')[5]);   // the tally form lives on the Log tab
   showTallyForm(true);
   resetTallyForm();
   tallyEditing = t;
@@ -5421,7 +5439,7 @@ function saveCatch() {
   const hasLength = !isNaN(lengthVal) && lengthVal > 0;
   const hasWeight = !isNaN(weightVal) && weightVal > 0;
   if (!hasLength) { showToast('⚠️ Please enter a length: podiums and contests rank by length'); return; }
-  if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Trophy Room'); return; }
+  if (!currentAngler) { showToast('⚠️ Sign in first: tap Sign in at the top right of the Log tab'); return; }
   if (photoProcessing) { showToast('⏳ Still preparing the photo. Tap Save again in a second.'); return; }
   if (!selectedPhotoBase64) { showToast('📷 Add a photo of your catch to save it'); return; }
 
@@ -5747,6 +5765,16 @@ function isMasterAngler(species, lengthIn) {
   if (!species || !lengthIn || isNaN(parseFloat(lengthIn))) return false;
   const min = masterAnglerSizes[species];
   return min !== undefined && parseFloat(lengthIn) >= min;
+}
+
+// Refs: collapsed sections (Fishing Science, Saskatchewan Fishing Guides)
+function toggleRefSection(key) {
+  const body  = document.getElementById('refSec-' + key);
+  const label = document.getElementById('refSecLabel-' + key);
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (label) label.textContent = isOpen ? 'Click to view' : 'Click to hide';
 }
 
 function toggleMA() {
