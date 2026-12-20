@@ -59,7 +59,7 @@ rename or reorder tabs unless Kirk asks for it explicitly.
 | 2 | **Tackle** | Species Targeting Coach: pick one of the 18 species, ice / open water, season, clarity and an optional water temperature; sourced advice from the rulebook (`coachRules`) adjusted by today's Bite tab conditions |
 | 3 | **Refs** | Grouped references (Dec 2026): Regulations & Licences; Records & Programs (SCPO provincial records table, hardcoded values; Master Angler program); Lakes & Ice Safety (SaskLakes.ca, Lifesaving Society ice chart, collapsed Saskatchewan Fishing Guides); Social Media & Community; Knot & Rig Resources (three outside links: Fishing Knots by Grog, Rigs by Dr. Fish, Outdoor Canada: Walleye Bottom Bouncing 101); Fishing Science (from the old Library tab: solunar, barometric pressure, lure colour & light, walleye biology, each collapsed) |
 | 4 | **Maps** | Embedded Google My Maps (SK Anglers Map), bathymetry resources (C-Map Genesis, GPS Nautical) |
-| 5 | **Crew** | Reporting (Dec 2026, replaced Library): This Week feed, Season Standings, Contests, Personal Bests podium, My Season. Planned next: badges |
+| 5 | **Crew** | Reporting (Dec 2026, replaced Library): This Week feed, Season Standings, Badges, Contests, Personal Bests podium, My Season |
 | 6 | **Log** | Input (was Trophies; hero "Log Book"): sign-in, + Log a Catch (photo, provincial record alerts), + Log a Tally, older-catches box with CSV export, organizer boxes |
 
 **Panel IDs** (the names don't match the tab labels): Bite = `panel-dashboard`,
@@ -186,7 +186,7 @@ Log = input; the items below still apply, wherever they now sit)
   (Organizer) → Contests (Organizer); keep the organizer boxes at the
   very bottom
 - **Crew tab order**: "The Crew" hero → This Week → Season Standings →
-  Contests → Personal Bests podium → My Season. The podium is shown only on Crew (`switchTab()`
+  Badges → Contests → Personal Bests podium → My Season. The podium is shown only on Crew (`switchTab()`
   expands `pbWrapper` there and collapses it on every other tab). My
   Season's Edit switches to the Log tab and opens the tally form there
 - **This Week** (Crew, always open): the whole group's tallies and
@@ -201,6 +201,26 @@ Log = input; the items below still apply, wherever they now sit)
   tally fish** (totals only), with days fished; equal totals share a rank
   (🥇🥈🥉 then numbers); "(you)" on your row; tap a row for that angler's
   fish by species. Counts come from tallies only, like My Season
+- **Badges** (Crew, collapsed "Crew Badges"; Kirk's set, Dec 2026),
+  worked out in the app from the crew data, never stored (`computeBadges()`):
+  - **Bronze / Silver / Gold Hook**: 50 / 100 / 150 fish from tallies in a
+    season; one per angler per year showing only the best tier, with the
+    year on a bronze / silver / gold medallion. Dated the day the total
+    crossed that tier
+  - **Contest Champion**: #1 of each species in an **ended** contest, by the
+    same rule as `contest_leaderboard()` (longest, ties to the earlier
+    catch, hidden catches and removed anglers don't count). Gold trophy
+    with the contest's end year on the cup, species below. Worked out from
+    the crew's catches, so it also shows with no signal
+  - **Master Angler**: an angler's first catch of a species at or over
+    `masterAnglerSizes`; a simplified Saskatchewan flag (green over gold,
+    western red lily, **no provincial coat of arms**) with the species below
+  - **Big 3 Day**: Walleye, Northern Pike and Yellow Perch on one
+    Saskatchewan day, from tallies and catches together; one badge "×N"
+  - Shelf per angler (you first), tap a badge for a pop-up with how it was
+    earned (reuses `#contestCatchModal`). Season Standings rows show that
+    year's hook beside the name. The feed adds "🏅 Name earned …" items
+    on the day earned. Badge pictures are inline SVG in `badgeSvg()`
 - Crew data loads after sign-in, after your own catches or tallies
   reload (uploads, deletes) and when you open Crew more than 2 minutes
   after the last load. With no signal it shows the last copy with "📵 No
@@ -694,7 +714,7 @@ block 2115–4867._
   (`TALLY_CACHE_KEY`: `{ member_id, rows }`, own tallies for no-signal
   viewing, cleared on sign-out). The real record is the `tallies` table.
   The Crew tab adds `sk_crew_cache_v1` (`CREW_CACHE_KEY`: `{ group_id,
-  at, names, tallies, catches }`, the group's last loaded tallies and
+  at, names, active, contests, tallies, catches }`, the group's last loaded tallies and
   visible catches for no-signal viewing, cleared on sign-out).
 - Collapsible section shared CSS classes / toggle function: there is **no
   shared class or shared toggle function**. Each section copies the same
@@ -825,9 +845,17 @@ block 2115–4867._
   `crewFishTotal()`, `crewDayLabel()`, `renderCrew()`, `crewNoData()`,
   `crewUpdatedLine()`, `renderCrewFeed()`, `toggleCrewStandings()`,
   `pickCrewYear()`, `toggleCrewMember()`, `crewStandingsFor(year)`,
-  `renderCrewStandings()`. Markup in `panel-crew` before Contests:
-  `#crewFeedCard` (`#crewFeedPanel`) and `#crewStandCard`
-  (`#crewStandLabel`, `#crewStandBody`, `#crewStandPanel`). CSS `.crew-*`
+  `renderCrewStandings()`. Badges (after the standings code): constants
+  `HOOK_TIERS`, `BIG3`; state `crewBadgeCache` (reset by `renderCrew()`);
+  functions `computeBadges()` (member id → badges `{type: hook | champ |
+  ma | big3, …}`), `badgeTitle()`, `badgeCaption()`, `badgeSvg(bd)`,
+  `crewHookMini(mid, year)`, `toggleCrewBadges()`, `renderCrewBadges()`,
+  `openBadge(mid, i)`. `loadCrewData()` also reads `contests` and each
+  member's `active` flag. Markup in `panel-crew` before Contests:
+  `#crewFeedCard` (`#crewFeedPanel`), `#crewStandCard`
+  (`#crewStandLabel`, `#crewStandBody`, `#crewStandPanel`) and
+  `#crewBadgeCard` (`#crewBadgeLabel`, `#crewBadgeBody`,
+  `#crewBadgePanel`); CSS `.badge-*`. CSS `.crew-*`
   before the Personal Bests podium block; standings rows reuse
   `.contest-row`. No schema change: the group could already read tallies,
   catches and member names.
@@ -899,10 +927,11 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    finished contests without a schema change. Log a Tally (Dec 2026)
    adds a second source: yearly tally totals could feed badges such as
    "Century Club" (100 fish in a season) or "Big 3 Day". Crew season
-   standings and the This Week feed were built in Dec 2026 (Crew tab).
-   Next approved step: badges (Bronze / Silver / Gold Hook at 50 / 100 /
-   150 tally fish a season, Contest Champion trophy with the year, Master
-   Angler flag with the species, Big 3 Day), computed in the app.
+   standings, the This Week feed and the first badges (hooks, Contest
+   Champion, Master Angler, Big 3 Day) were built in Dec 2026 (Crew tab),
+   computed in the app. Still parked: storing badges permanently in
+   Supabase, more badge types, and a crew podium (longest of each species
+   across the group).
 2. **"What worked for you" (personal patterns).** A Tackle game plan tile
    built from the angler's own logged catches, which already save the
    species, conditions, depth, lure, water type, GPS and date, e.g. "Your
