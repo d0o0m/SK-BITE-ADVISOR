@@ -224,6 +224,12 @@ Log = input; the items below still apply, wherever they now sit)
   - **Big 3 Day**: Walleye, Northern Pike and Yellow Perch on one
     Saskatchewan day, from tallies and catches together; one badge "×N":
     a big gold 3 on a teal crest with a BIG 3 DAY banner
+  - **Skunk Leader** (Dec 2026): the most skunked days in a season
+    (Jan 1 – Dec 31), at least `SKUNK_MIN` (3); ties share it. Live: it
+    can move to whoever passes them and locks in when the year ends. A
+    skunked day = a skunked tally on a day that angler logged no fish in
+    any tally or catch. A striped skunk, tail up, on a meadow medal with
+    the year on the banner
   - Shelf per angler (you first), tap a badge for a pop-up with how it was
     earned (reuses `#contestCatchModal`). Season Standings rows show that
     year's hook beside the name. The feed adds "🏅 Name earned …" items
@@ -859,9 +865,9 @@ block 2115–4867._
   `crewUpdatedLine()`, `renderCrewFeed()`, `toggleCrewStandings()`,
   `pickCrewYear()`, `toggleCrewMember()`, `crewStandingsFor(year)`,
   `renderCrewStandings()`. Badges (after the standings code): constants
-  `HOOK_TIERS`, `BIG3`; state `crewBadgeCache` (reset by `renderCrew()`);
+  `HOOK_TIERS`, `BIG3`, `SKUNK_MIN`; state `crewBadgeCache` (reset by `renderCrew()`);
   functions `computeBadges()` (member id → badges `{type: hook | champ |
-  ma | big3, …}`), `badgeTitle()`, `badgeCaption()`, `badgeSvg(bd)`,
+  ma | big3 | skunk, …}`), `badgeTitle()`, `badgeCaption()`, `badgeSvg(bd)`,
   `crewHookMini(mid, year)`, `toggleCrewBadges()`, `renderCrewBadges()`,
   `openBadge(mid, i)`. `loadCrewData()` also reads `contests` and each
   member's `active` flag. Markup in `panel-crew` before Contests:
