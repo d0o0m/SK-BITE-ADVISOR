@@ -138,3 +138,39 @@ select 'leaderboard (Mom removed)' t, string_agg(display_name||' '||length_in, '
 select 'sign out' t, angler_sign_out(); select 'after sign out' t, my_angler();
 reset role;
 select 'pin stored hashed' t, left(pin_hash,4), length(pin_hash) from members where id=:'kirk';
+\echo '=== 8. Tallies (Log a Tally) ==='
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c',false) \gset
+select 'stranger reads tallies' t, count(*) from tallies;
+select 'stranger inserts as Kirk' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'x','2027-01-10','{"Walleye":1}')$$, :'kirk', :'grp')) r;
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false) \gset
+select 'Kirk own tally' t, t_rows(format($$insert into tallies(member_id,group_id,client_id,fished_on,lake,depth,counts) values (%L,%L,'t1','2027-01-10','Blackstrap','18 ft','{"Northern Pike":1,"Yellow Perch":8}')$$, :'kirk', :'grp')) r;
+select 'same client_id twice' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'t1','2027-01-11','{"Walleye":1}')$$, :'kirk', :'grp')) r;
+select 'upsert same client_id' t, t_rows(format($$insert into tallies(member_id,group_id,client_id,fished_on,lake,counts) values (%L,%L,'t1','2027-01-10','Blackstrap','{"Northern Pike":1,"Yellow Perch":9}') on conflict (member_id,client_id) do update set counts=excluded.counts$$, :'kirk', :'grp')) r;
+select 'bad: unknown species' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b1','2027-01-10','{"Goldeye":3}')$$, :'kirk', :'grp')) r;
+select 'bad: zero' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b2','2027-01-10','{"Walleye":0}')$$, :'kirk', :'grp')) r;
+select 'bad: 1000' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b3','2027-01-10','{"Walleye":1000}')$$, :'kirk', :'grp')) r;
+select 'bad: 2.5' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b4','2027-01-10','{"Walleye":2.5}')$$, :'kirk', :'grp')) r;
+select 'bad: text value' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b5','2027-01-10','{"Walleye":"8"}')$$, :'kirk', :'grp')) r;
+select 'bad: empty' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b6','2027-01-10','{}')$$, :'kirk', :'grp')) r;
+select 'bad: array' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'b7','2027-01-10','[1,2]')$$, :'kirk', :'grp')) r;
+select 'bad: lake 101 chars' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,lake,counts) values (%L,%L,'b8','2027-01-10',repeat('x',101),'{"Walleye":1}')$$, :'kirk', :'grp')) r;
+select 'insert with id col' t, t_err(format($$insert into tallies(id,member_id,group_id,client_id,fished_on,counts) values (gen_random_uuid(),%L,%L,'b9','2027-01-10','{"Walleye":1}')$$, :'kirk', :'grp')) r;
+select 'Kirk edits own' t, t_rows($$update tallies set lake='Blackstrap Lake' where client_id='t1'$$) r;
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false) \gset
+select 'Dave sees Kirk tally' t, lake, counts from tallies where member_id=:'kirk';
+select 'Dave updates Kirk tally' t, t_rows(format($$update tallies set counts='{"Walleye":99}' where member_id=%L$$, :'kirk')) r;
+select 'Dave deletes Kirk tally' t, t_rows(format($$delete from tallies where member_id=%L$$, :'kirk')) r;
+select 'Dave inserts as Kirk' t, t_err(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'dx','2027-01-10','{"Walleye":1}')$$, :'kirk', :'grp')) r;
+select 'Dave own tally' t, t_rows(format($$insert into tallies(member_id,group_id,client_id,fished_on,counts) values (%L,%L,'d1','2027-01-11','{"Walleye":3}')$$, :'dave', :'grp')) r;
+select 'Dave moves own to Kirk' t, t_err(format($$update tallies set member_id=%L where client_id='d1'$$, :'kirk')) r;
+select 'Dave deletes own' t, t_rows($$delete from tallies where client_id='d1' and member_id=my_member_id()$$) r;
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000d',false) \gset
+select 'removed Mom reads tallies' t, count(*) from tallies;
+reset role;
+set role anon;
+select 'anon reads tallies' t, t_err('select * from tallies') r;
+reset role;
+select 'tallies left (Kirk t1 only)' t, string_agg(client_id||' '||counts::text, ', ') from tallies;

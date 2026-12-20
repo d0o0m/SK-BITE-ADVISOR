@@ -168,8 +168,9 @@ in the water with the highest probability of success as fast as I can")
   With no signal it waits ("⏳ Waiting for signal to upload") and uploads
   when signal returns. Every catch is kept in the cloud, not just the top 3
 - **Trophy Room order** (top to bottom): hero card (with the sign-in
-  button top right) → gold **+ Log a Catch** button → Personal Bests
-  podium → Contests → Master Angler → SK Provincial Records → older-catches
+  button top right) → gold **+ Log a Catch** button → teal outline
+  **+ Log a Tally** button → Personal Bests podium → My Season →
+  Contests → Master Angler → SK Provincial Records → older-catches
   box (when shown) → Anglers (Organizer) → Contests (Organizer). Kirk's
   layout (Dec 2026); keep the organizer boxes at the very bottom
 - Personal Bests podium: teal "My All-Time Podium" header, **always open**
@@ -219,6 +220,29 @@ in the water with the highest probability of success as fast as I can")
   Clearing all test catches is a dashboard job, in `supabase/SETUP.md`
   ("Starting fresh")
 - Bite conditions are auto-captured on save
+- **Log a Tally** (Dec 2026, a buddy's idea; Kirk's choices): a quick
+  day count with no photo or length, e.g. "Blackstrap, 18 ft, 1 pike, 8
+  perch". Teal outline **+ Log a Tally** button under + Log a Catch;
+  open, it reads "Close the tally form". Form: date (today by default,
+  Saskatchewan time, no future dates), depth, lake (suggestions from
+  lakes used before), Ice / Open water (preset from the month), then
+  rows of species dropdown (all 18) + number (1–999) + ✕, "+ Add another
+  species" (a species picked in one row drops out of the others), notes.
+  One number per species (caught; no kept count). Save shows a confirm
+  summary first. Needs sign-in. Today's tally saves GPS and the Bite tab
+  conditions; a past date saves neither. It goes through its own phone
+  queue (`sk_tally_queue_v1`) like catches, "⏳" while waiting for
+  signal. Tallies are visible to the whole group (for crew totals and
+  badges later) and are **separate from trophy catches**: they never
+  count in the podium, contests or season totals of catches
+- **My Season** (between the podium and Contests, teal "Click to view",
+  starts collapsed): year dropdown (season = Jan 1 – Dec 31), days
+  fished, fish caught, top lake (lake names grouped ignoring case), best
+  day, fish by species (largest first), then each day newest first; tap
+  a day for its details with **Edit** (reopens the tally form, "Save
+  changes") and **Delete** (asks to confirm). Totals come from tallies
+  only. Signed out: sign-in prompt; no signal: last loaded copy plus
+  queued ones
 - Provincial record comparison checks **both** length and weight
   independently; the alert text is exactly **"POTENTIAL PROVINCIAL RECORD!"**
   and links to the SWF record submission page
@@ -399,6 +423,14 @@ Everything shares one file, one CSS scope and one global JS scope.
 - `sk_upload_queue_v1` can hold catches that exist nowhere else yet. Remove
   an item only after its row is confirmed saved in Supabase (or the angler
   deletes it); never clear the whole queue on sign-out or on an error.
+  The same goes for `sk_tally_queue_v1` (Log a Tally).
+- The `tallies` table follows the same security rules as `catches`:
+  the group can read, each angler can add, change and delete only their
+  own (`my_member_id()`), column-level grants, nothing for `anon`.
+  `counts` is checked in the database by `valid_tally_counts()` (only
+  the 18 species, whole numbers 1–999). Edits use `update` (an upsert
+  would need wider update grants); new tallies use an upsert that
+  ignores duplicates on `member_id,client_id`
 
 ---
 
@@ -618,6 +650,12 @@ block 2115–4867._
   emptied as they upload) and `sk_podium_cache_v1` (`PODIUM_CACHE_KEY`:
   `{ angler, catches }` display copy for no-signal viewing, no photos,
   cleared on sign-out). The real record is always the `catches` table.
+  Log a Tally adds `sk_tally_queue_v1` (`TALLY_QUEUE_KEY`: array of
+  `{ client_id, member_id, group_id, fished_on, lake, water_type, depth,
+  notes, conditions, lat, lon, counts, edit }`, `edit` = the tally is
+  already in the cloud; emptied as they upload) and `sk_tally_cache_v1`
+  (`TALLY_CACHE_KEY`: `{ member_id, rows }`, own tallies for no-signal
+  viewing, cleared on sign-out). The real record is the `tallies` table.
 - Collapsible section shared CSS classes / toggle function: there is **no
   shared class or shared toggle function**. Each section copies the same
   inline-styled `<button onclick="toggleX()" style="…background:var(--water-deep)…">`
@@ -636,7 +674,9 @@ block 2115–4867._
   (~3645–3749) are never called; `.knot-*` CSS (~566–581) has no matching
   markup.
 - Supabase backend (not used by `index.html` yet): `supabase/schema.sql`
-  (tables `groups`, `members`, `member_devices`, `catches`, `contests`;
+  (tables `groups`, `members`, `member_devices`, `catches`, `contests`,
+  `tallies` (Log a Tally; `counts` jsonb checked by
+  `valid_tally_counts(jsonb)`);
   row-level security; functions `list_anglers`, `angler_set_pin`,
   `angler_sign_in`, `my_angler`, `angler_sign_out`, `admin_add_angler`,
   `admin_remove_angler`, `admin_reset_pin`, `admin_set_catch_hidden`,
@@ -709,6 +749,30 @@ block 2115–4867._
   the export button and `#legacyRemoveBtn`. `saveCatch()` and `deleteCatch()` (async) now use the
   queue and Supabase; `loadCatches()` / `saveCatches()` only touch the legacy
   key.
+- Log a Tally (Dec 2026), section "LOG A TALLY" after the `online` /
+  `visibilitychange` listeners (~5036–5400): constants `TALLY_QUEUE_KEY`,
+  `TALLY_CACHE_KEY`; state `tallyRows` (own cloud tallies), `tallyFormOpen`,
+  `tallyWater`, `tallyEditing`, `tallyUploading`, `tallyYear`,
+  `tallyOpenId`; functions `loadTallyQueue()` / `saveTallyQueue()`,
+  `readTallyCache()` / `clearTallyCache()`, `setTallyCta()`,
+  `showTallyForm()`, `toggleTallyForm()`, `collapseTallyForm()` (called
+  by `switchTab()`), `setTallyWater()`, `tallySpeciesList()`,
+  `addTallyRow()`, `removeTallyRow()`, `refreshTallySpeciesLists()`,
+  `resetTallyForm()`, `refreshTallyLakeList()`, `fmtTallyDate()`,
+  `tallyFishText()`, `saveTally()`, `tallyRowFor()`,
+  `flushTallyQueue(savedMsg)`, `loadTallies()`, `getSeasonTallies()`,
+  `toggleTallySeason()`, `pickTallyYear()`, `toggleTallyDay()`,
+  `renderTallySeason()`, `editTally(clientId)`, `deleteTally(clientId)`.
+  `onAnglerChanged()` flushes and loads tallies; `anglerSignOut()` clears
+  the tally cache (never the queue). Markup: `#tallyCtaBtn`
+  (`#tallyCtaLabel`) and `#tallyWrapper` (inline `display:none`) after
+  `catchLogWrapper`, with `#tallyFormBody` (`#tallySignInNote`,
+  `#tallyDate`, `#tallyDepth`, `#tallyLake` + `#tallyLakeList`,
+  `#tallyWaterToggle`, `#tallyRows`, `#tallyAddBtn`, `#tallyNotes`,
+  `#tallySaveBtn`, `#tallyCancelBtn`); "My Season" header and
+  `#tallySeasonCard` (`#tallySeasonToggleLabel`, `#tallySeasonBody`,
+  `#tallySeasonPanel`) after `pbWrapper`. CSS `.tally-*` before the
+  Personal Bests podium block.
 
 ---
 
@@ -774,7 +838,11 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    stored in Supabase. Raised by Kirk on 2026-12-16. Phase 5 groundwork:
    "<year> Season" contests (Jan 1 – Dec 31, all 18 species) and ended
    contests keep their #1 per species, so champions can be worked out from
-   finished contests without a schema change.
+   finished contests without a schema change. Log a Tally (Dec 2026)
+   adds a second source: yearly tally totals could feed badges such as
+   "Century Club" (100 fish in a season) or "Big 3 Day". Crew season
+   totals from the whole group's tallies are parked too (the data is
+   already readable by the group).
 2. **"What worked for you" (personal patterns).** A Tackle game plan tile
    built from the angler's own logged catches, which already save the
    species, conditions, depth, lure, water type, GPS and date, e.g. "Your

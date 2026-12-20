@@ -18,7 +18,8 @@
 -- Security rules (row-level security):
 --   * Only signed-in anglers in the group can see its catches, photos,
 --     contests and the angler list with details.
---   * Anglers can add, edit and delete only their own catches and photos.
+--   * Anglers can add, edit and delete only their own catches, photos and
+--     tallies (Log a Tally day counts).
 --   * Only the organizer can add/remove anglers, reset PINs, manage
 --     contests, and hide/un-hide catches.
 -- =====================================================================
@@ -97,6 +98,48 @@ create table if not exists public.contests (
   check (ends_on >= starts_on)
 );
 
+-- Tallies ("Log a Tally"): a quick day count, e.g. Blackstrap, 1 pike, 8 perch.
+-- No photo or length; never counts in contests. counts = {"Yellow Perch": 8, ...}
+create or replace function public.valid_tally_counts(c jsonb) returns boolean
+language plpgsql immutable set search_path = public as $$
+declare e record; n int := 0;
+begin
+  if c is null or jsonb_typeof(c) <> 'object' then return false; end if;
+  for e in select * from jsonb_each(c) loop
+    n := n + 1;
+    if e.key not in ('Walleye','Northern Pike','Yellow Perch','Lake Trout','Lake Whitefish',
+                     'Burbot','Arctic Grayling','Brook Trout','Brown Trout','Rainbow Trout',
+                     'Sauger','Splake','Lake Sturgeon','Channel Catfish','Cutthroat Trout',
+                     'Tiger Trout','Largemouth Bass','Common Carp')
+       or jsonb_typeof(e.value) <> 'number'
+       or (e.value)::numeric <> trunc((e.value)::numeric)
+       or (e.value)::numeric < 1 or (e.value)::numeric > 999 then
+      return false;
+    end if;
+  end loop;
+  return n between 1 and 18;
+end $$;
+
+create table if not exists public.tallies (
+  id          uuid primary key default gen_random_uuid(),
+  member_id   uuid not null references public.members(id) on delete cascade,
+  group_id    uuid not null references public.groups(id) on delete cascade,
+  client_id   text not null,                 -- set by the app; stops double uploads
+  fished_on   date not null,
+  lake        text check (lake is null or char_length(lake) <= 100),
+  water_type  text check (water_type is null or char_length(water_type) <= 50),
+  depth       text check (depth is null or char_length(depth) <= 50),
+  notes       text check (notes is null or char_length(notes) <= 2000),
+  conditions  text check (conditions is null or char_length(conditions) <= 2000),
+  lat         double precision check (lat is null or lat between -90 and 90),
+  lon         double precision check (lon is null or lon between -180 and 180),
+  counts      jsonb not null check (public.valid_tally_counts(counts)),
+  created_at  timestamptz not null default now(),
+  unique (member_id, client_id)
+);
+create index if not exists tallies_group_day_idx on public.tallies (group_id, fished_on);
+create index if not exists tallies_member_idx on public.tallies (member_id);
+
 -- ---------------------------------------------------------------------
 -- Helper functions used by the security rules
 -- ---------------------------------------------------------------------
@@ -132,12 +175,13 @@ alter table public.members        enable row level security;
 alter table public.member_devices enable row level security;
 alter table public.catches        enable row level security;
 alter table public.contests       enable row level security;
+alter table public.tallies        enable row level security;
 
 -- Table privileges: nothing for signed-out visitors; signed-in sessions get
 -- only what the policies below allow. Members and devices change only
 -- through the functions further down.
 revoke all on public.groups, public.members, public.member_devices,
-              public.catches, public.contests from anon, authenticated;
+              public.catches, public.contests, public.tallies from anon, authenticated;
 grant select on public.groups, public.contests to authenticated;
 -- PIN hashes and lockout counters are never readable from the app.
 grant select (id, group_id, display_name, is_organizer, active, created_at)
@@ -150,6 +194,12 @@ grant update (species, length_in, weight_lb, lure, depth, water_type, notes,
               conditions, lat, lon, caught_at, photo_path)
   on public.catches to authenticated;
 grant insert, update, delete on public.contests to authenticated;
+grant select, delete on public.tallies to authenticated;
+grant insert (member_id, group_id, client_id, fished_on, lake, water_type, depth, notes,
+              conditions, lat, lon, counts)
+  on public.tallies to authenticated;
+grant update (fished_on, lake, water_type, depth, notes, conditions, lat, lon, counts)
+  on public.tallies to authenticated;
 
 drop policy if exists groups_select on public.groups;
 create policy groups_select on public.groups for select to authenticated
@@ -185,6 +235,25 @@ drop policy if exists contests_write on public.contests;
 create policy contests_write on public.contests for all to authenticated
   using (group_id = public.my_group_id() and public.i_am_organizer())
   with check (group_id = public.my_group_id() and public.i_am_organizer());
+
+-- Tallies: the whole group can read them; each angler adds, edits and
+-- deletes only their own.
+drop policy if exists tallies_select on public.tallies;
+create policy tallies_select on public.tallies for select to authenticated
+  using (group_id = public.my_group_id());
+
+drop policy if exists tallies_insert on public.tallies;
+create policy tallies_insert on public.tallies for insert to authenticated
+  with check (member_id = public.my_member_id() and group_id = public.my_group_id());
+
+drop policy if exists tallies_update on public.tallies;
+create policy tallies_update on public.tallies for update to authenticated
+  using (member_id = public.my_member_id())
+  with check (member_id = public.my_member_id() and group_id = public.my_group_id());
+
+drop policy if exists tallies_delete on public.tallies;
+create policy tallies_delete on public.tallies for delete to authenticated
+  using (member_id = public.my_member_id());
 
 -- ---------------------------------------------------------------------
 -- Sign-in functions (called by the app)
@@ -375,7 +444,8 @@ grant execute on function public.my_member_id(), public.my_group_id(), public.i_
                           public.my_angler(), public.angler_sign_out(),
                           public.admin_add_angler(text), public.admin_remove_angler(uuid),
                           public.admin_reset_pin(uuid), public.admin_set_catch_hidden(uuid, boolean),
-                          public.contest_leaderboard(uuid, text)
+                          public.contest_leaderboard(uuid, text),
+                          public.valid_tally_counts(jsonb)
   to authenticated;
 
 -- ---------------------------------------------------------------------
