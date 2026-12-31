@@ -185,6 +185,17 @@ Log = input; the items below still apply, wherever they now sit)
   **+ Log a Tally** button → older-catches box (when shown) → Anglers
   (Organizer) → Contests (Organizer); keep the organizer boxes at the
   very bottom
+- **Catch vs tally** (Dec 2026; Kirk's son found it confusing): a grey
+  line under each button (`.log-cta-note`) says what it counts for:
+  Catch "One trophy fish with photo + length. Counts for contests and
+  your podium. Not your season total."; Tally "Your day's fish count.
+  Counts for season totals, standings and hook badges." After a catch is
+  saved, a gold-outlined box (`#tallyNudge`, between the catch form and
+  + Log a Tally) says "🏆 Saved! Trophy catches don't count toward your
+  season total." with **+ Add to today's tally** / Not now. Add opens
+  today's tally (or a new one for today) with that species +1 (a skunked
+  day switches to Caught fish); the angler still taps Save, so nothing
+  is ever counted automatically
 - **Crew tab order**: "The Crew" hero → This Week → Season Standings →
   Badges → Contests → Personal Bests podium → My Season. The podium is shown only on Crew (`switchTab()`
   expands `pbWrapper` there and collapses it on every other tab). My
@@ -860,7 +871,10 @@ block 2115–4867._
   `tallyFishText()`, `saveTally()`, `tallyRowFor()`,
   `flushTallyQueue(savedMsg)`, `loadTallies()`, `getSeasonTallies()`,
   `toggleTallySeason()`, `pickTallyYear()`, `toggleTallyDay()`,
-  `renderTallySeason()`, `editTally(clientId)`, `deleteTally(clientId)`.
+  `renderTallySeason()`, `editTally(clientId)`, `deleteTally(clientId)`;
+  after a catch save: `tallyNudgeSpecies`, `showTallyNudge(species)`
+  (called by `saveCatch()`), `hideTallyNudge()`, `addCatchToTally()`
+  (markup `#tallyNudge`, CSS `.tally-nudge*`, `.log-cta-note`).
   `onAnglerChanged()` flushes and loads tallies; `anglerSignOut()` clears
   the tally cache (never the queue). Markup: `#tallyCtaBtn`
   (`#tallyCtaLabel`) and `#tallyWrapper` (inline `display:none`) after
