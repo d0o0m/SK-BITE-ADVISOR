@@ -192,10 +192,13 @@ Log = input; the items below still apply, wherever they now sit)
 - **This Week** (Crew, always open): a slow news ticker (Kirk, Dec 2026;
   ticker only, no list) of the whole group's tallies, visible catches and
   badges from the last 14 days (Saskatchewan dates), newest first, each
-  with a gold Today / Yesterday / date tag. It scrolls left on a loop
-  (two copies of the items, CSS `crewTicker`, about 40 px a second);
-  press and hold pauses it; with "reduce motion" on it stops and can be
-  swiped. Tally: "Name · 12 fish: " + the species counts, or "Name ·
+  with a gold Today / Yesterday / date tag, on a solid teal strip (no
+  fade at the edges; Kirk didn't like it). It's a normal thumb-scrollable
+  strip (two copies of the items for a seamless loop) that the app nudges
+  left at about 40 px a second (`crewTickerTick()`). It waits 4 s
+  (`CREW_TICKER_WAIT`) when it comes into view and after every thumb
+  scroll, so there's time to read; the thumb can scroll back to read
+  something that passed. With "reduce motion" on it never moves by itself. Tally: "Name · 12 fish: " + the species counts, or "Name ·
   Skunked 🦨" for a day with no fish. Catch:
   "📸 Name · 24" Walleye" with 🥇 when it's that angler's longest of the
   species; tap opens the catch card (`openContestCatch()`); a badge item
@@ -879,9 +882,11 @@ block 2115–4867._
   `crewFishTotal()`, `crewDayLabel()`, `renderCrew()`, `crewNoData()`,
   `crewUpdatedLine()`, `renderCrewFeed()`, `toggleCrewStandings()`,
   `pickCrewYear()`, `toggleCrewMember()`, `crewStandingsFor(year)`,
-  `renderCrewStandings()`. The feed is a ticker (`.crew-ticker`,
-  `.crew-ticker-track`, `.crew-ticker-copy`, `.crew-tick*`, keyframes
-  `crewTicker`). Badges (after the standings code): constants
+  `renderCrewStandings()`. The feed is a ticker (`#crewTicker`,
+  `.crew-ticker`, `.crew-ticker-track`, `.crew-ticker-copy`, `.crew-tick*`;
+  constants `CREW_TICKER_SPEED`, `CREW_TICKER_WAIT`; `startCrewTicker()`
+  (called by `renderCrewFeed()`) and the `requestAnimationFrame` loop
+  `crewTickerTick()`, state `crewTickerRunning`). Badges (after the standings code): constants
   `HOOK_TIERS`, `BIG3`, `SKUNK_MIN`; state `crewBadgeCache` (reset by `renderCrew()`);
   functions `computeBadges()` (member id → badges `{type: hook | champ |
   ma | big3 | skunk, …}`), `badgeTitle()`, `badgeCaption()`, `badgeSvg(bd)`,
