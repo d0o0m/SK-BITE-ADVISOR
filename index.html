@@ -2208,10 +2208,6 @@
             <label>Date</label>
             <input type="date" id="tallyDate">
           </div>
-          <div class="log-field" style="max-width:120px;">
-            <label>Depth</label>
-            <input type="text" id="tallyDepth" maxlength="50" placeholder="e.g. 18 ft">
-          </div>
         </div>
         <div class="log-field" style="margin-bottom:12px;">
           <label>Lake</label>
@@ -2238,7 +2234,7 @@
         </div>
         <div class="log-field" style="margin:12px 0 14px;">
           <label>Notes <span style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;">optional</span></label>
-          <textarea id="tallyNotes" maxlength="2000" placeholder="Spot, bait, who you fished with..."></textarea>
+          <textarea id="tallyNotes" maxlength="2000" placeholder="e.g. walleye 18 ft off the point, pike 12 ft in the weeds, bait, who you fished with..."></textarea>
         </div>
         <button class="save-btn" id="tallySaveBtn" onclick="saveTally()">Save tally</button>
         <button type="button" class="tally-cancel-btn" id="tallyCancelBtn" style="display:none;" onclick="resetTallyForm(); collapseTallyForm();">Cancel editing</button>
@@ -5268,7 +5264,6 @@ function resetTallyForm() {
   document.getElementById('tallyDate').value = reginaDate(Date.now());
   document.getElementById('tallyDate').max = reginaDate(Date.now());
   document.getElementById('tallyLake').value = '';
-  document.getElementById('tallyDepth').value = '';
   document.getElementById('tallyNotes').value = '';
   const m = new Date().getMonth() + 1;
   setTallyWater(coachAutoWater(m) === 'ice' ? 'Ice / Hard Water' : 'Open Water');
@@ -5316,7 +5311,6 @@ function saveTally() {
   if (bad) { showToast('⚠️ Each row needs a species and how many (1–999)'); return; }
   if (!tallySkunk && !Object.keys(counts).length) { showToast('⚠️ Add at least one species and how many you caught, or pick Skunked'); return; }
   const lake = document.getElementById('tallyLake').value.trim().slice(0, 100);
-  const depth = document.getElementById('tallyDepth').value.trim().slice(0, 50);
   const notes = document.getElementById('tallyNotes').value.trim().slice(0, 2000);
   const summary = `${lake || 'No lake'} · ${fmtTallyDate(date, true)}\n${tallyFishText(counts)}`;
   if (!confirm((tallyEditing ? 'Save changes to this tally?' : 'Save this tally?') + '\n\n' + summary)) return;
@@ -5337,7 +5331,8 @@ function saveTally() {
   const queued = queue.find(q => q.client_id === clientId);
   const item = {
     client_id: clientId, member_id: currentAngler.member_id, group_id: currentAngler.group_id,
-    fished_on: date, lake: lake || null, water_type: tallyWater, depth: depth || null,
+    fished_on: date, lake: lake || null, water_type: tallyWater,
+    depth: orig ? (orig.depth || null) : null,   // no depth on the form any more; an older tally keeps its day depth
     notes: notes || null, conditions, lat, lon, counts,
     edit: queued ? queued.edit : !!(orig && !orig.pending)   // edit = already in the cloud
   };
@@ -5544,7 +5539,6 @@ function editTally(clientId) {
   tallyEditing = t;
   document.getElementById('tallyDate').value = t.fished_on;
   document.getElementById('tallyLake').value = t.lake || '';
-  document.getElementById('tallyDepth').value = t.depth || '';
   document.getElementById('tallyNotes').value = t.notes || '';
   setTallyWater(t.water_type || 'Open Water');
   document.getElementById('tallyRows').innerHTML = '';
