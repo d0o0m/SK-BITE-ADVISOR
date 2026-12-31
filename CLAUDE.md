@@ -189,13 +189,17 @@ Log = input; the items below still apply, wherever they now sit)
   Badges → Contests → Personal Bests podium → My Season. The podium is shown only on Crew (`switchTab()`
   expands `pbWrapper` there and collapses it on every other tab). My
   Season's Edit switches to the Log tab and opens the tally form there
-- **This Week** (Crew, always open): the whole group's tallies and
-  visible catches from the last 14 days (Saskatchewan dates), newest
-  first, grouped under Today / Yesterday / date headings, 10 shown then
-  "Show more". Tally: "Name · 12 fish" + the species counts, or "Name ·
+- **This Week** (Crew, always open): a slow news ticker (Kirk, Dec 2026;
+  ticker only, no list) of the whole group's tallies, visible catches and
+  badges from the last 14 days (Saskatchewan dates), newest first, each
+  with a gold Today / Yesterday / date tag. It scrolls left on a loop
+  (two copies of the items, CSS `crewTicker`, about 40 px a second);
+  press and hold pauses it; with "reduce motion" on it stops and can be
+  swiped. Tally: "Name · 12 fish: " + the species counts, or "Name ·
   Skunked 🦨" for a day with no fish. Catch:
-  "Name · 24" Walleye" with 🥇 when it's that angler's longest of the
-  species; tap opens the catch card (`openContestCatch()`). **No lake
+  "📸 Name · 24" Walleye" with 🥇 when it's that angler's longest of the
+  species; tap opens the catch card (`openContestCatch()`); a badge item
+  opens the badge pop-up. **No lake
   names** (Kirk's choice). Hidden catches never show
 - **Season Standings** (Crew, collapsed "Crew Standings"): year dropdown
   (Jan 1 – Dec 31), every angler with tallies that year ranked by **total
@@ -867,7 +871,7 @@ block 2115–4867._
 - Crew feed + standings (Dec 2026), section "CREW" after `deleteTally()`:
   constants `CREW_CACHE_KEY`, `CREW_FEED_DAYS` (14); state `crewData`,
   `crewLoadedAt`, `crewOffline`, `crewLoadTimer`, `crewLoading`,
-  `crewLoadFailed`, `crewFeedAll`, `crewYear`, `crewOpenMember`; functions
+  `crewLoadFailed`, `crewYear`, `crewOpenMember`; functions
   `readCrewCache()` / `clearCrewCache()`, `queueCrewLoad()` (debounced;
   called by `loadCloudCatches()`, `loadTallies()` and `switchTab('crew')`),
   `loadCrewData()` (group tallies, catches and member names, filtered by
@@ -875,7 +879,9 @@ block 2115–4867._
   `crewFishTotal()`, `crewDayLabel()`, `renderCrew()`, `crewNoData()`,
   `crewUpdatedLine()`, `renderCrewFeed()`, `toggleCrewStandings()`,
   `pickCrewYear()`, `toggleCrewMember()`, `crewStandingsFor(year)`,
-  `renderCrewStandings()`. Badges (after the standings code): constants
+  `renderCrewStandings()`. The feed is a ticker (`.crew-ticker`,
+  `.crew-ticker-track`, `.crew-ticker-copy`, `.crew-tick*`, keyframes
+  `crewTicker`). Badges (after the standings code): constants
   `HOOK_TIERS`, `BIG3`, `SKUNK_MIN`; state `crewBadgeCache` (reset by `renderCrew()`);
   functions `computeBadges()` (member id → badges `{type: hook | champ |
   ma | big3 | skunk, …}`), `badgeTitle()`, `badgeCaption()`, `badgeSvg(bd)`,
