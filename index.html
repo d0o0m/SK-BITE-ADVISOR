@@ -1240,22 +1240,18 @@
   .tally-day-actions .tally-del { color: var(--accent-orange); }
   /* ── Crew tab: This Week feed + Season Standings ── */
   .crew-feed-card { padding: 4px 14px 10px; }
-  /* This Week news ticker: two copies of the items slide left forever; press and hold to pause */
-  .crew-ticker { margin-top: 10px; background: var(--water-deep); border-radius: var(--radius-sm); overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
-            mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
-  .crew-ticker-track { display: inline-flex; white-space: nowrap; animation: crewTicker linear infinite; will-change: transform; }
-  .crew-ticker:active .crew-ticker-track, .crew-ticker:hover .crew-ticker-track { animation-play-state: paused; }
+  /* This Week news ticker: a thumb-scrollable strip with two copies of the items; crewTickerTick() nudges it left */
+  .crew-ticker { margin-top: 10px; background: var(--water-deep); border-radius: var(--radius-sm);
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .crew-ticker::-webkit-scrollbar { display: none; }
+  .crew-ticker-track { display: inline-flex; white-space: nowrap; }
   .crew-ticker-copy { display: inline-flex; align-items: center; min-width: min(100vw, 480px); }
   .crew-tick { display: inline-flex; align-items: center; min-height: 48px; padding: 0 4px; color: #fff; font-size: 16px; font-weight: 700; }
   .crew-tick-tap { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
   .crew-tick-day { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
     color: var(--accent-gold); margin-right: 7px; text-decoration: none; }
   .crew-tick-sep { color: var(--accent-gold); padding: 0 12px; font-size: 10px; }
-  @keyframes crewTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) {
-    .crew-ticker { overflow-x: auto; }
-    .crew-ticker-track { animation: none; }
     .crew-ticker-copy + .crew-ticker-copy { display: none; }
   }
   .crew-updated { font-size: 12px; color: var(--text-muted); padding-top: 8px; }
@@ -5654,17 +5650,57 @@ function renderCrewFeed() {
     panel.innerHTML = `<div class="angler-msg" style="margin-top:8px;">Nothing logged by the crew in the last ${CREW_FEED_DAYS} days.</div>` + crewUpdatedLine();
     return;
   }
-  // News ticker, newest first: two copies side by side so the loop is seamless; speed ~40 px a second
-  let chars = 0;
+  // News ticker, newest first: two copies side by side so the loop is seamless (crewTickerTick() moves it)
   const copy = items.map(it => {
     const day = crewDayLabel(it.day);
-    chars += day.length + it.text.length + 4;
     return `<span class="crew-tick${it.tap ? ' crew-tick-tap' : ''}"${it.tap ? ` onclick="${it.tap}"` : ''}>` +
       `<span class="crew-tick-day">${escHtml(day)}</span>${escHtml(it.text)}</span>`;
   }).join('<span class="crew-tick-sep">●</span>') + '<span class="crew-tick-sep">●</span>';
-  const secs = Math.max(15, Math.round(chars * 0.22));
-  panel.innerHTML = `<div class="crew-ticker" ontouchstart=""><div class="crew-ticker-track" style="animation-duration:${secs}s">` +
+  panel.innerHTML = `<div class="crew-ticker" id="crewTicker"><div class="crew-ticker-track">` +
     `<span class="crew-ticker-copy">${copy}</span><span class="crew-ticker-copy" aria-hidden="true">${copy}</span></div></div>` + crewUpdatedLine();
+  startCrewTicker();
+}
+
+// Ticker motion: about 40 px a second to the left. It waits CREW_TICKER_WAIT ms when it first comes
+// into view and after every thumb scroll, so there's time to read; the thumb can scroll back any time.
+const CREW_TICKER_SPEED = 40, CREW_TICKER_WAIT = 4000;
+let crewTickerRunning = false;
+function startCrewTicker() {
+  const el = document.getElementById('crewTicker');
+  if (!el) return;
+  el._pos = 0; el._hold = 0; el._seen = false;
+  const holdOn = () => { el._hold = Infinity; };
+  const holdOff = () => { el._hold = performance.now() + CREW_TICKER_WAIT; };
+  el.addEventListener('touchstart', holdOn, { passive: true });
+  el.addEventListener('touchend', holdOff, { passive: true });
+  el.addEventListener('touchcancel', holdOff, { passive: true });
+  el.addEventListener('mouseenter', holdOn);
+  el.addEventListener('mouseleave', holdOff);
+  el.addEventListener('scroll', () => {             // a scroll we didn't make = the thumb (or its glide)
+    if (Math.abs(el.scrollLeft - el._pos) > 2) {
+      el._pos = el.scrollLeft;
+      if (el._hold !== Infinity) el._hold = performance.now() + CREW_TICKER_WAIT;
+    }
+  }, { passive: true });
+  if (!crewTickerRunning) { crewTickerRunning = true; requestAnimationFrame(crewTickerTick); }
+}
+function crewTickerTick(now) {
+  const el = document.getElementById('crewTicker');
+  if (!el) { crewTickerRunning = false; return; }
+  const dt = Math.min(100, now - (el._last || now));
+  el._last = now;
+  const visible = el.offsetParent !== null && el.clientWidth > 0;
+  if (!visible) el._seen = false;
+  else if (!el._seen) { el._seen = true; el._hold = Math.max(el._hold, now + CREW_TICKER_WAIT); }   // pause first
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (visible && !still && now >= el._hold) {
+    const copyW = el.querySelector('.crew-ticker-copy').offsetWidth;
+    const max = el.scrollWidth - el.clientWidth;
+    el._pos += CREW_TICKER_SPEED * dt / 1000;
+    if (el._pos >= max - 1) el._pos -= copyW;        // same view one copy back: seamless loop
+    el.scrollLeft = el._pos;
+  }
+  requestAnimationFrame(crewTickerTick);
 }
 
 function toggleCrewStandings() {
