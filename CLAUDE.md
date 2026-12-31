@@ -308,13 +308,17 @@ Log = input; the items below still apply, wherever they now sit)
   ("Starting fresh")
 - Bite conditions are auto-captured on save
 - **Log a Tally** (Dec 2026, a buddy's idea; Kirk's choices): a quick
-  day count with no photo or length, e.g. "Blackstrap, 18 ft, 1 pike, 8
+  day count with no photo or length, e.g. "Blackstrap, 1 pike, 8
   perch". Teal outline **+ Log a Tally** button under + Log a Catch;
   open, it reads "Close the tally form". Form: date (today by default,
-  Saskatchewan time, no future dates), depth, lake (suggestions from
+  Saskatchewan time, no future dates), lake (suggestions from
   lakes used before), Ice / Open water (preset from the month), then
   rows of species dropdown (all 18) + number (1–999) + ✕, "+ Add another
   species" (a species picked in one row drops out of the others), notes.
+  **No depth** (Kirk, Jan 2027: one day can span several depths): the
+  notes placeholder suggests writing depths there. New tallies save
+  `depth` null; editing an older tally keeps its day depth, and My
+  Season still shows it. No schema change (the column stays).
   One number per species (caught; no kept count). A "Caught fish /
   Skunked 🦨" toggle above the rows (Dec 2026): Skunked hides the rows
   and saves `counts` = `{}`, a day fished with no fish; with Caught fish
@@ -879,7 +883,7 @@ block 2115–4867._
   the tally cache (never the queue). Markup: `#tallyCtaBtn`
   (`#tallyCtaLabel`) and `#tallyWrapper` (inline `display:none`) after
   `catchLogWrapper`, with `#tallyFormBody` (`#tallySignInNote`,
-  `#tallyDate`, `#tallyDepth`, `#tallyLake` + `#tallyLakeList`,
+  `#tallyDate`, `#tallyLake` + `#tallyLakeList`,
   `#tallyWaterToggle`, `#tallySkunkToggle`, `#tallyFishBox` (wraps `#tallyRows` and `#tallyAddBtn`), `#tallyNotes`,
   `#tallySaveBtn`, `#tallyCancelBtn`); "My Season" header and
   `#tallySeasonCard` (`#tallySeasonToggleLabel`, `#tallySeasonBody`,
