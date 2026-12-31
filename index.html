@@ -1191,6 +1191,16 @@
     border: 1.5px solid var(--border); font-size: 16px; min-height: 48px; margin-bottom: 10px;
   }
   /* ── Log a Tally (Trophies): quick day count + My Season ── */
+  /* Grey line under + Log a Catch / + Log a Tally saying what each one counts for */
+  .log-cta-note { margin: -10px 2px 16px; font-size: 13px; line-height: 1.35; color: var(--text-muted); }
+  .tally-nudge { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface);
+    border: 2px solid var(--accent-gold); }
+  .tally-nudge-head { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .tally-nudge-sub { font-size: 13px; color: var(--text-secondary); margin: 2px 0 10px; }
+  .tally-nudge-btns { display: flex; gap: 8px; }
+  .tally-nudge-btns button { min-height: 44px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 700; cursor: pointer; }
+  .tally-nudge-add { flex: 1; border: none; background: var(--water-deep); color: #fff; }
+  .tally-nudge-no { padding: 0 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-secondary); }
   .tally-cta-btn {
     width: 100%; min-height: 58px; margin: -6px 0 16px; padding: 14px;
     background: var(--surface); color: var(--water-deep);
@@ -2097,6 +2107,7 @@
 
     <!-- LOG A CATCH: call-to-action button; the form opens under it -->
     <button class="log-cta-btn" id="logCtaBtn" onclick="toggleLogForm()"><span id="logFormChevron">+ Log a Catch</span></button>
+    <div class="log-cta-note">One trophy fish with photo + length. Counts for contests and your podium. Not your season total.</div>
     <div id="catchLogWrapper" style="display:none;">
       <div class="card" style="padding:0;overflow:hidden;">
       <div class="log-form-body" id="logFormBody" style="display:none;">
@@ -2182,8 +2193,12 @@
 
     </div><!-- /catchLogWrapper -->
 
+    <!-- After a catch is saved: reminder that trophies don't count in the season total, with one tap to add it to today's tally -->
+    <div class="tally-nudge" id="tallyNudge" style="display:none;"></div>
+
     <!-- LOG A TALLY: quick day count (no photo or length); the form opens under it -->
     <button class="tally-cta-btn" id="tallyCtaBtn" onclick="toggleTallyForm()"><span id="tallyCtaLabel">+ Log a Tally</span></button>
+    <div class="log-cta-note">Your day's fish count. Counts for season totals, standings and hook badges.</div>
     <div id="tallyWrapper" style="display:none;">
       <div class="card" style="padding:0;overflow:hidden;">
       <div class="log-form-body" id="tallyFormBody" style="display:none;">
@@ -5476,6 +5491,50 @@ function renderTallySeason() {
   panel.innerHTML = h;
 }
 
+// After a catch is saved: "Add to today's tally?" (a reminder only; nothing is counted unless the angler saves the tally)
+let tallyNudgeSpecies = null;
+function showTallyNudge(species) {
+  const box = document.getElementById('tallyNudge');
+  if (!box) return;
+  tallyNudgeSpecies = species;
+  box.innerHTML = `<div class="tally-nudge-head">🏆 Saved! Trophy catches don't count toward your season total.</div>
+    <div class="tally-nudge-sub">Add this fish to today's tally so it counts.</div>
+    <div class="tally-nudge-btns"><button type="button" class="tally-nudge-add" onclick="addCatchToTally()">+ Add to today's tally</button>
+    <button type="button" class="tally-nudge-no" onclick="hideTallyNudge()">Not now</button></div>`;
+  box.style.display = 'block';
+}
+function hideTallyNudge() {
+  tallyNudgeSpecies = null;
+  const box = document.getElementById('tallyNudge');
+  if (box) box.style.display = 'none';
+}
+// Opens today's tally (or a new one for today) with this species bumped by 1; the angler taps Save
+function addCatchToTally() {
+  const sp = tallyNudgeSpecies;
+  hideTallyNudge();
+  if (!sp) return;
+  const today = reginaDate(Date.now());
+  const t = getSeasonTallies().find(x => x.fished_on === today);
+  if (t) editTally(t.client_id);
+  else { showTallyForm(true); resetTallyForm(); }
+  setTallySkunk(false);
+  const rows = [...document.querySelectorAll('#tallyRows .tally-row')];
+  const row = rows.find(r => r.querySelector('.tally-sp').value === sp);
+  if (row) {
+    const n = row.querySelector('.tally-n');
+    n.value = Math.min(999, (parseInt(n.value, 10) || 0) + 1);
+  } else {
+    const empty = rows.find(r => !r.querySelector('.tally-sp').value);
+    if (empty) {
+      empty.querySelector('.tally-sp').dataset.pick = sp;
+      empty.querySelector('.tally-n').value = 1;
+      refreshTallySpeciesLists();
+    } else addTallyRow(sp, 1);
+  }
+  document.getElementById('tallyCtaBtn').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`➕ 1 ${sp} added${t ? ' to today\'s tally' : ''}. Check it, then tap ${t ? 'Save changes' : 'Save tally'}.`);
+}
+
 function editTally(clientId) {
   const t = getSeasonTallies().find(x => x.client_id === clientId);
   if (!t) return;
@@ -6141,6 +6200,7 @@ function saveCatch() {
   // Phone already knows it has no signal: say so right away, not after the upload fails
   const knownOffline = !navigator.onLine || !sbClient;
   showToast(knownOffline ? msg + ' ⏳ Saved on this phone: it uploads when you have signal.' : msg);
+  showTallyNudge(species);
   resetLogForm();
   renderCatchCards();
   flushUploadQueue(knownOffline ? null : msg);
