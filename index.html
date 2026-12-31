@@ -5226,7 +5226,7 @@ function addTallyRow(species, count) {
   const row = document.createElement('div');
   row.className = 'tally-row';
   row.innerHTML = `<div class="log-field"><select class="tally-sp" onchange="refreshTallySpeciesLists()"></select></div>
-    <div class="log-field tally-n-field"><input class="tally-n" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="How many"></div>
+    <div class="log-field tally-n-field"><input class="tally-n" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="Qty"></div>
     <button type="button" class="tally-x" onclick="removeTallyRow(this)" aria-label="Remove this species">✕</button>`;
   rows.appendChild(row);
   row.querySelector('.tally-sp').dataset.pick = species || '';
