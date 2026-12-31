@@ -1240,14 +1240,24 @@
   .tally-day-actions .tally-del { color: var(--accent-orange); }
   /* ── Crew tab: This Week feed + Season Standings ── */
   .crew-feed-card { padding: 4px 14px 10px; }
-  .crew-day { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px;
-    text-transform: uppercase; color: var(--text-muted); padding: 10px 0 2px; }
-  .crew-item { padding: 9px 0; border-top: 1px solid var(--border); }
-  .crew-item.crew-tap { cursor: pointer; }
-  .crew-item-head { font-size: 15px; font-weight: 700; color: var(--text-primary); }
-  .crew-item-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-  .crew-more-btn { width: 100%; min-height: 44px; margin-top: 8px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-    background: var(--surface); color: var(--text-secondary); font-size: 15px; font-weight: 600; cursor: pointer; }
+  /* This Week news ticker: two copies of the items slide left forever; press and hold to pause */
+  .crew-ticker { margin-top: 10px; background: var(--water-deep); border-radius: var(--radius-sm); overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
+  .crew-ticker-track { display: inline-flex; white-space: nowrap; animation: crewTicker linear infinite; will-change: transform; }
+  .crew-ticker:active .crew-ticker-track, .crew-ticker:hover .crew-ticker-track { animation-play-state: paused; }
+  .crew-ticker-copy { display: inline-flex; align-items: center; min-width: min(100vw, 480px); }
+  .crew-tick { display: inline-flex; align-items: center; min-height: 48px; padding: 0 4px; color: #fff; font-size: 16px; font-weight: 700; }
+  .crew-tick-tap { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
+  .crew-tick-day { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent-gold); margin-right: 7px; text-decoration: none; }
+  .crew-tick-sep { color: var(--accent-gold); padding: 0 12px; font-size: 10px; }
+  @keyframes crewTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .crew-ticker { overflow-x: auto; }
+    .crew-ticker-track { animation: none; }
+    .crew-ticker-copy + .crew-ticker-copy { display: none; }
+  }
   .crew-updated { font-size: 12px; color: var(--text-muted); padding-top: 8px; }
   .crew-stand-detail { padding: 2px 0 8px 44px; }
   /* ── Crew badges ── */
@@ -5524,7 +5534,6 @@ let crewOffline = false;    // true when showing the cached copy
 let crewLoadTimer = null;
 let crewLoading = false;
 let crewLoadFailed = false; // the last load failed and there was no cached copy
-let crewFeedAll = false;    // "Show more" pressed
 let crewYear = null;        // standings year
 let crewOpenMember = null;  // standings row opened for detail
 
@@ -5623,40 +5632,39 @@ function renderCrewFeed() {
   const items = [];
   crewData.tallies.forEach(t => {
     if (t.fished_on < since) return;
-    items.push({ day: t.fished_on, ts: t.created_at || '', html:
-      `<div class="crew-item"><div class="crew-item-head">${escHtml(crewName(t.member_id))} · ${crewFishTotal(t.counts) ? crewFishTotal(t.counts) + ' fish' : 'Skunked 🦨'}</div>
-       ${crewFishTotal(t.counts) ? `<div class="crew-item-sub">${escHtml(tallyFishText(t.counts))}</div>` : ''}</div>` });
+    const n = crewFishTotal(t.counts);
+    items.push({ day: t.fished_on, ts: t.created_at || '', tap: '',
+      text: crewName(t.member_id) + ' · ' + (n ? n + ' fish: ' + tallyFishText(t.counts) : 'Skunked 🦨') });
   });
   crewData.catches.forEach(c => {
     const day = reginaDate(new Date(c.caught_at).getTime());
     if (day < since) return;
     const len = c.length_in != null ? Number(c.length_in) : null;
     const gold = best[c.member_id + '|' + c.species] === c ? ' 🥇' : '';
-    items.push({ day, ts: c.caught_at || '', html:
-      `<div class="crew-item crew-tap" onclick="openContestCatch('${escHtml(c.id)}')">
-       <div class="crew-item-head">${escHtml(crewName(c.member_id))} · ${len != null ? escHtml(fmtLen(len)) + ' ' : ''}${escHtml(c.species)}${gold}</div>
-       <div class="crew-item-sub">Trophy catch · tap for details</div></div>` });
+    items.push({ day, ts: c.caught_at || '', tap: `openContestCatch('${escHtml(c.id)}')`,
+      text: '📸 ' + crewName(c.member_id) + ' · ' + (len != null ? fmtLen(len) + ' ' : '') + c.species + gold });
   });
   Object.entries(computeBadges()).forEach(([mid, list]) => list.forEach((bd, i) => {
     if (!bd.date || bd.date < since || bd.date > reginaDate(Date.now())) return;
-    items.push({ day: bd.date, ts: bd.date + 'T23:59:59', html:
-      `<div class="crew-item crew-tap" onclick="openBadge('${escHtml(mid)}', ${i})">
-       <div class="crew-item-head">🏅 ${escHtml(crewName(mid))} earned ${escHtml(badgeTitle(bd))}</div>
-       <div class="crew-item-sub">Badge · tap for details</div></div>` });
+    items.push({ day: bd.date, ts: bd.date + 'T23:59:59', tap: `openBadge('${escHtml(mid)}', ${i})`,
+      text: '🏅 ' + crewName(mid) + ' earned ' + badgeTitle(bd) });
   }));
   items.sort((a, b) => (b.day > a.day ? 1 : b.day < a.day ? -1 : (b.ts > a.ts ? 1 : b.ts < a.ts ? -1 : 0)));
   if (!items.length) {
     panel.innerHTML = `<div class="angler-msg" style="margin-top:8px;">Nothing logged by the crew in the last ${CREW_FEED_DAYS} days.</div>` + crewUpdatedLine();
     return;
   }
-  const shown = crewFeedAll ? items : items.slice(0, 10);
-  let h = '', lastDay = null;
-  shown.forEach(it => {
-    if (it.day !== lastDay) { h += `<div class="crew-day">${escHtml(crewDayLabel(it.day))}</div>`; lastDay = it.day; }
-    h += it.html;
-  });
-  if (items.length > shown.length) h += `<button class="crew-more-btn" onclick="crewFeedAll = true; renderCrewFeed();">Show more (${items.length - shown.length})</button>`;
-  panel.innerHTML = h + crewUpdatedLine();
+  // News ticker, newest first: two copies side by side so the loop is seamless; speed ~40 px a second
+  let chars = 0;
+  const copy = items.map(it => {
+    const day = crewDayLabel(it.day);
+    chars += day.length + it.text.length + 4;
+    return `<span class="crew-tick${it.tap ? ' crew-tick-tap' : ''}"${it.tap ? ` onclick="${it.tap}"` : ''}>` +
+      `<span class="crew-tick-day">${escHtml(day)}</span>${escHtml(it.text)}</span>`;
+  }).join('<span class="crew-tick-sep">●</span>') + '<span class="crew-tick-sep">●</span>';
+  const secs = Math.max(15, Math.round(chars * 0.22));
+  panel.innerHTML = `<div class="crew-ticker" ontouchstart=""><div class="crew-ticker-track" style="animation-duration:${secs}s">` +
+    `<span class="crew-ticker-copy">${copy}</span><span class="crew-ticker-copy" aria-hidden="true">${copy}</span></div></div>` + crewUpdatedLine();
 }
 
 function toggleCrewStandings() {
