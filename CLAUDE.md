@@ -977,3 +977,14 @@ each needs a plan first (backend ones in Plan mode, per section 1).
    best windows (dawn, dusk and solunar from `getSolunarPeriods()`).
    Fetching the earlier hours too would also fix known bug #2. Raised
    2026-12-19.
+4. **Hot Tip alerts (APPROVED, NOT BUILT YET).** An angler sends the
+   crew a spot (exact pin and depth), a trolling / bottom-bouncing track
+   (start and end pins, depth, speed) or a lure (photo and notes). It pops
+   up for everyone else on app open for 48 hours and stays in a Crew
+   "Hot Tips" list for 14 days, then it's deleted. Kirk approved the full
+   plan on 2026-12-29 but said "not build yet": it's in
+   `docs/hot-tips-plan.md` (new `hot_tips` table, so Kirk runs the SQL
+   before merging). **Kirk asked to be reminded:** until he builds it or
+   drops it, end every task summary with a one-line reminder, e.g. "🔥
+   Reminder: Hot Tip alerts are approved and ready to build
+   (docs/hot-tips-plan.md)."
