@@ -449,6 +449,13 @@ Everything shares one file, one CSS scope and one global JS scope.
   from (query included). That's why the `?invite=` part is never removed
   from the address: the home screen copy needs it to open the right PIN
   screen.
+- **Tall pop-ups froze on the home screen app** (Dec 2026): the catch
+  details pop-up was taller than the screen, wouldn't scroll with a finger
+  and its Close button was out of reach. `.modal-sheet` now has
+  `-webkit-overflow-scrolling: touch`, `overscroll-behavior: contain` and
+  `80dvh`, and `#contestCatchModal` has a ✕ (`.modal-x`, sticky at the top).
+  Any new bottom-sheet pop-up needs both: a scroll that works on iPhone and
+  a close button you can always reach
 - Test layouts at about 375–430 px wide. Tap targets should be big enough for
   a thumb with cold or wet hands.
 
